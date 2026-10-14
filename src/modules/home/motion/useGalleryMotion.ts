@@ -4,6 +4,7 @@ import { useRef, type RefObject } from 'react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { heroMotion, type GalleryMode } from './hero.motion-config';
+import { createLensRenderer, type LensItem } from './lens-renderer';
 
 interface Options {
   scope: RefObject<HTMLDivElement | null>;
@@ -25,27 +26,53 @@ export function useGalleryMotion({ scope, mode, paused, reducedMotion }: Options
       const cards = [...track.querySelectorAll<HTMLElement>('[data-photo-card]')];
       let groupWidth = group.getBoundingClientRect().width;
       let dragging = false;
-      let hovered = false;
+      let impulse = paused || reducedMotion ? 0 : 1.0;
+      let previous = position.current.current;
+      const canvas = viewport.querySelector<HTMLCanvasElement>('[data-lens-canvas]');
+      const items: LensItem[] = cards.map((card) => ({
+        src: card.dataset.src!,
+        x: card.offsetLeft,
+        width: card.offsetWidth,
+        height: card.offsetHeight,
+        monochrome: card.dataset.mono === 'true',
+        position: (card.dataset.position || '50% 50%')
+          .split(' ')
+          .map((v) => parseFloat(v) / 100) as [number, number],
+      }));
+      const renderer =
+        canvas && !reducedMotion
+          ? createLensRenderer(canvas, items, () => {
+              viewport.dataset.webgl = 'true';
+            })
+          : null;
+      const contextLost = () => {
+        delete viewport.dataset.webgl;
+      };
+      canvas?.addEventListener('webglcontextlost', contextLost);
       let focused = false;
       let lastX = 0;
       let moved = 0;
       let suppressClick = false;
-      const offsets = cards.map((card) => card.offsetLeft + card.offsetWidth / 2);
+      const root = viewport.closest('section')!;
+      const ticks = root.querySelectorAll<HTMLElement>('[data-tick]');
       const measure = () => {
         groupWidth = group.getBoundingClientRect().width;
         cards.forEach((card, index) => {
-          offsets[index] = card.offsetLeft + card.offsetWidth / 2;
+          Object.assign(items[index], {
+            x: card.offsetLeft,
+            width: card.offsetWidth,
+            height: card.offsetHeight,
+          });
         });
       };
       const observer = new ResizeObserver(measure);
       observer.observe(viewport);
       const xTo = gsap.quickSetter(track, 'x', 'px');
-      const ySetters = cards.map((card) => gsap.quickSetter(card, 'y', 'px'));
-      const rotationSetters = cards.map((card) => gsap.quickSetter(card, 'rotation', 'deg'));
+
       const render = (_time: number, delta: number) => {
         if (!groupWidth) return;
         const p = position.current;
-        if (!paused && !reducedMotion && !dragging && !hovered && !focused && !document.hidden) {
+        if (!paused && !reducedMotion && !dragging && !focused && !document.hidden) {
           p.target -= (heroMotion.pixelsPerSecond * Math.min(delta, 50)) / 1000;
         }
         p.current += (p.target - p.current) * (reducedMotion ? 1 : heroMotion.followEase);
@@ -53,12 +80,23 @@ export function useGalleryMotion({ scope, mode, paused, reducedMotion }: Options
           ? p.current
           : (((p.current % groupWidth) + groupWidth) % groupWidth) - groupWidth;
         xTo(x);
-        cards.forEach((_card, index) => {
-          const screenX = offsets[index] + x;
-          const phase = (screenX / viewport.clientWidth) * Math.PI * 2;
-          const wave = mode === 'wave' && !reducedMotion;
-          ySetters[index](wave ? Math.sin(phase) * heroMotion.waveAmplitude : 0);
-          rotationSetters[index](wave ? Math.cos(phase) * 2.8 : 0);
+        const velocity = p.current - previous;
+        previous = p.current;
+        impulse *= Math.pow(0.93, Math.min(delta, 50) / 16.67);
+        const strength = Math.min(Math.abs(velocity) / 42, 0.9) + impulse;
+        const intro = parseFloat(root.style.getPropertyValue('--lens-intro')) || 0;
+        const bend = (mode === 'ribbon' ? -1 : 1) * strength + intro;
+        renderer?.draw(
+          viewport.clientWidth,
+          root.clientHeight,
+          x,
+          bend,
+          Math.min((strength + Math.abs(intro)) * 0.045, 0.065),
+        );
+
+        const phase = (((-p.current / groupWidth) % 1) + 1) % 1;
+        ticks?.forEach((tick, i) => {
+          tick.style.height = `${4 + Math.max(0, 1 - Math.abs(i / (ticks.length - 1) - phase) * 5) * 12}px`;
         });
       };
       gsap.ticker.add(render);
@@ -99,12 +137,7 @@ export function useGalleryMotion({ scope, mode, paused, reducedMotion }: Options
           (Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY) *
           heroMotion.wheelMultiplier;
       };
-      const enter = () => {
-        hovered = true;
-      };
-      const leave = () => {
-        hovered = false;
-      };
+
       const focusIn = (event: FocusEvent) => {
         if (!focused) {
           const x =
@@ -137,14 +170,15 @@ export function useGalleryMotion({ scope, mode, paused, reducedMotion }: Options
       window.addEventListener('pointercancel', up);
       viewport.addEventListener('click', click, true);
       viewport.addEventListener('wheel', wheel, { passive: false });
-      viewport.addEventListener('pointerenter', enter);
-      viewport.addEventListener('pointerleave', leave);
       viewport.addEventListener('focusin', focusIn);
       viewport.addEventListener('focusout', focusOut);
       viewport.addEventListener('dragstart', preventDrag);
       viewport.addEventListener('keydown', key);
       return () => {
         observer.disconnect();
+        renderer?.destroy();
+        delete viewport.dataset.webgl;
+        canvas?.removeEventListener('webglcontextlost', contextLost);
         gsap.ticker.remove(render);
         viewport.removeEventListener('pointerdown', down);
         window.removeEventListener('pointermove', move);
@@ -152,8 +186,6 @@ export function useGalleryMotion({ scope, mode, paused, reducedMotion }: Options
         window.removeEventListener('pointercancel', up);
         viewport.removeEventListener('click', click, true);
         viewport.removeEventListener('wheel', wheel);
-        viewport.removeEventListener('pointerenter', enter);
-        viewport.removeEventListener('pointerleave', leave);
         viewport.removeEventListener('focusin', focusIn);
         viewport.removeEventListener('focusout', focusOut);
         viewport.removeEventListener('dragstart', preventDrag);

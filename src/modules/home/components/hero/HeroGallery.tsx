@@ -11,7 +11,7 @@ interface Props {
   mode: GalleryMode;
   paused: boolean;
   reducedMotion: boolean;
-  onSelect: (photo: HeroPhoto) => void;
+  onSelect: (photo: HeroPhoto, element: HTMLButtonElement) => void;
 }
 
 export function HeroGallery({ mode, paused, reducedMotion, onSelect }: Props) {
@@ -28,6 +28,7 @@ export function HeroGallery({ mode, paused, reducedMotion, onSelect }: Props) {
         aria-label="Galeri foto wisuda. Geser atau gunakan tombol panah."
         tabIndex={0}
       >
+        <canvas className={styles.lensCanvas} data-lens-canvas aria-hidden="true" />
         <div className={styles.galleryTrack} data-gallery-track>
           {[0, 1, 2].map((copy) => (
             <div
@@ -41,8 +42,11 @@ export function HeroGallery({ mode, paused, reducedMotion, onSelect }: Props) {
                   key={`${copy}-${photo.id}`}
                   className={`${styles.photoCard} ${photo.id === 'little-joys' ? styles.monochrome : ''}`}
                   data-photo-card
+                  data-src={photo.src}
+                  data-mono={photo.id === 'little-joys'}
+                  data-position={photo.position}
                   tabIndex={copy === 1 ? 0 : -1}
-                  onClick={() => onSelect(photo)}
+                  onClick={(event) => onSelect(photo, event.currentTarget)}
                   aria-label={`Lihat foto ${photo.title}`}
                 >
                   <Image

@@ -5,9 +5,9 @@
 Satu aplikasi Next.js dengan modul per fitur. Fondasi bersifat design-first: folder ditambahkan ketika ada tanggung jawab konkret, bukan untuk mengisi struktur kosong.
 
 - `app`: routing dan metadata; homepage menyusun Hero.
-- `modules/home/components`: markup, state interaksi tampilan, CSS Modules.
+- `modules/home/components`: intro, hero, dan album; markup, state interaksi tampilan, CSS Modules.
 - `modules/home/content`: data foto ilustrasi, kredit, metadata.
-- `modules/home/motion`: konfigurasi animasi, lifecycle GSAP, input drag/wheel.
+- `modules/home/motion`: konfigurasi animasi, lifecycle GSAP, input drag/wheel, renderer WebGL, serta audio opt-in.
 - `shared`: komponen dan perilaku yang layak dipakai lebih dari satu fitur.
 - `config`: identitas situs.
 

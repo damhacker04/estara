@@ -13,8 +13,22 @@ Detail yang diacu:
 - Tombol Change Animation di tengah atas area galeri.
 - Caption bawah-kiri, penanda garis di bawah-tengah.
 
-Status: komposisi dan interaksi dasar diimplementasikan. Font final menunggu file berlisensi; GSAP DOM motion merupakan pendekatan awal, belum identik dengan WebGL referensi. Belum dinyatakan final atau disetujui secara visual.
+Status: design study 02 menambahkan intro, shader WebGL, transisi album dan grid. Font final menunggu file berlisensi. Belum dinyatakan final atau disetujui secara visual.
 
 ## Prinsip kerja
 
 Desain didahulukan. Struktur folder dapat direfaktor mengikuti kebutuhan desain. Backend ditunda. Preview estara-concept adalah referensi historis, bukan fondasi yang harus dipertahankan tampilannya.
+
+## 02 — Rekaman Sofia, 14 Oktober 2026
+
+Referensi lokal: `20261014-0435-15.6062670.mp4` (59,63 detik, 2122 × 1316, 30 fps). Video tetap di luar repository.
+
+- 2–6 detik: persentase pemuatan, lima foto muncul dalam kolase asimetris, lalu menghilang.
+- 7–12 detik: pilihan masuk dengan/tanpa suara.
+- 12–15 detik: wordmark berkumpul di tengah, huruf berpindah ke sudut; strip foto muncul dengan distorsi lensa dan pemisahan warna.
+- 20–23 detik: foto terpilih membesar, foto album bertumpuk, lalu membuka layout editorial dengan deskripsi di kanan.
+- 29–31 detik: pergantian layout editorial ke grid dengan perpindahan posisi/ukuran foto.
+- 43–46 detik: album ditutup, wordmark kembali berkumpul lalu menyebar menjadi hero.
+- 47–56 detik: efek lensa mengikuti gerakan; Change Animation membalik arah kurva. Foto tidak sekadar bergoyang vertikal.
+
+Implementasi menggunakan foto dan teks Estara. Suara adalah aksen sintetis orisinal; soundtrack referensi tidak disalin. Timing disesuaikan dari pengamatan frame rekaman, bukan dianggap nilai sumber yang pasti.

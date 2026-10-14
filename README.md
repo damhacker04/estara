@@ -17,7 +17,7 @@ Buka http://127.0.0.1:3000. Tidak membutuhkan akun cloud, database, atau environ
 
 - Next.js App Router, React, TypeScript strict.
 - CSS Modules untuk komponen; token warna dan font di `src/styles/tokens.css`.
-- GSAP dan `@gsap/react` untuk entrance, galeri horizontal, dan mode gelombang.
+- GSAP, Flip, dan `@gsap/react` untuk intro, transisi huruf, serta layout album. WebGL untuk distorsi lensa dan pemisahan kanal warna.
 - Font fallback Cormorant Garamond dan DM Sans dibundel lokal melalui Fontsource.
 - GitHub Actions memeriksa typecheck, ESLint, format, dan production build.
 
@@ -25,7 +25,7 @@ Buka http://127.0.0.1:3000. Tidak membutuhkan akun cloud, database, atau environ
 
 ```text
 src/app/                  Routing dan metadata
-src/modules/home/         Komponen hero, konten contoh, motion
+src/modules/home/         Intro, hero, album, konten contoh, motion
 src/shared/ui/            Komponen dialog bersama
 src/shared/motion/        Preferensi reduced motion
 src/styles/               Global reset dan design tokens
@@ -37,17 +37,19 @@ docs/                     Arsitektur, arah desain, anotasi, rencana bisnis
 
 ## Kontrol hero
 
-- Galeri bergerak horizontal; berhenti saat pointer berada di galeri, fokus keyboard masuk, dialog dibuka, atau tab tidak aktif.
+- Intro menampilkan kolase foto dan progres pemuatan, lalu pilihan masuk dengan/tanpa suara. Suara sintetis orisinal hanya aktif setelah opt-in; tombol SOUND mengubah preferensi.
+
+- Galeri bergerak horizontal; berhenti saat fokus keyboard masuk, album/dialog dibuka, atau tab tidak aktif.
 - Drag/swipe, scroll di atas galeri, atau tombol panah untuk menjelajah.
-- `CHANGE ANIMATION` mengganti mode horizontal/gelombang.
+- `CHANGE ANIMATION` mengganti arah distorsi lensa (cembung/cekung). Efek mengikuti kecepatan drag/scroll dan mereda saat diam.
 - `PAUSE MOTION` menghentikan gerak otomatis.
-- Klik foto untuk preview dan kredit; Escape menutup dialog.
+- Klik foto untuk transisi tumpukan menuju album editorial. `GRID` / `GALLERY VIEW` mengubah layout dengan GSAP Flip. `CLOSE` / Escape kembali ke hero.
 - ABOUT dan CONTACT membuka panel. CONTACT menuju Instagram resmi yang diberikan pemilik proyek.
-- Reduced motion menonaktifkan entrance, gerak otomatis, dan efek gelombang.
+- Reduced motion menonaktifkan entrance, gerak otomatis, dan distorsi lensa.
 
 ## Status referensi
 
-Referensi hero: https://www.phsofia.com/. Implementasi ini ditulis ulang untuk Estara. Tidak menggunakan source code, foto, atau file font milik situs referensi. Komposisi mengacu pada anotasi; animasi saat ini adalah pendekatan GSAP berbasis DOM, bukan replika shader WebGL yang identik.
+Referensi hero: https://www.phsofia.com/. Implementasi ini ditulis ulang untuk Estara. Tidak menggunakan source code, foto, atau file font milik situs referensi. Komposisi dan urutan transisi mengacu pada anotasi serta rekaman 59,63 detik yang diberikan pengguna. Shader lensa ditulis khusus untuk Estara; tidak menyalin shader referensi dan tidak mengklaim kesamaan pixel/timing 100%.
 
 Font referensi yang teramati: GT Super Display (judul, weight 300) dan PP Neue Montreal (teks kecil). Keduanya belum disertakan karena file webfont berlisensi belum disediakan. Token sudah menyiapkan nama font final, dengan fallback lokal untuk preview. Warna memakai putih, abu-abu, dan lavender Estara.
 

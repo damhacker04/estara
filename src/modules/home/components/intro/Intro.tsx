@@ -1,0 +1,129 @@
+'use client';
+
+import { useRef, useState } from 'react';
+import Image from 'next/image';
+import gsap from 'gsap';
+import { useGSAP } from '@gsap/react';
+import { heroPhotos } from '../../content/hero.content';
+import { useReducedMotion } from '@/shared/motion/useReducedMotion';
+import styles from './Intro.module.css';
+
+export function Intro({
+  onEnter,
+  onPrepareSound,
+}: {
+  onEnter: () => void;
+  onPrepareSound: (sound: boolean) => void;
+}) {
+  const scope = useRef<HTMLDivElement>(null);
+  const count = useRef<HTMLSpanElement>(null);
+  const [ready, setReady] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const reduced = useReducedMotion();
+  useGSAP(
+    () => {
+      let disposed = false;
+      const progress = { value: 0 };
+      const photos = heroPhotos.slice(0, 5).map(
+        (photo) =>
+          new Promise<void>((resolve) => {
+            const image = new window.Image();
+            image.onload = () => resolve();
+            image.onerror = () => resolve();
+            image.src = photo.src;
+          }),
+      );
+      const tl = gsap.timeline();
+      tl.from('[data-intro-photo]', {
+        opacity: 0,
+        scale: 0.88,
+        y: 32,
+        duration: reduced ? 0 : 1.1,
+        stagger: reduced ? 0 : 0.28,
+        ease: 'power3.out',
+      });
+      tl.to(
+        progress,
+        {
+          value: 90,
+          duration: reduced ? 0 : 2.2,
+          ease: 'power1.out',
+          onUpdate: () => {
+            if (count.current) count.current.textContent = `${Math.round(progress.value)}%`;
+          },
+        },
+        0,
+      );
+      Promise.all(photos).then(() => {
+        if (disposed) return;
+        tl.to(progress, {
+          value: 100,
+          duration: 0.2,
+          onUpdate: () => {
+            if (count.current) count.current.textContent = `${Math.round(progress.value)}%`;
+          },
+        })
+          .to(
+            '[data-intro-photo], [data-loading]',
+            { opacity: 0, duration: reduced ? 0 : 0.65, stagger: 0.04 },
+            '+=.2',
+          )
+          .call(() => setReady(true));
+      });
+      return () => {
+        disposed = true;
+        tl.kill();
+      };
+    },
+    { scope, dependencies: [reduced], revertOnUpdate: true },
+  );
+  const enter = (sound: boolean) => {
+    onPrepareSound(sound);
+    setLeaving(true);
+    gsap.to(scope.current, { opacity: 0, duration: reduced ? 0 : 0.45, onComplete: onEnter });
+  };
+  return (
+    <div ref={scope} className={styles.intro} aria-label="Pembuka Estara">
+      <span ref={count} className={styles.count} data-loading aria-hidden="true">
+        0%
+      </span>
+      {!ready && (
+        <div className="sr-only" role="status">
+          Menyiapkan foto Estara.
+        </div>
+      )}
+      {heroPhotos.slice(0, 5).map((photo, i) => (
+        <div key={photo.id} className={styles.photo} data-intro-photo data-index={i}>
+          <Image
+            src={photo.src}
+            alt=""
+            fill
+            sizes="22vw"
+            priority
+            style={{ objectFit: 'cover', objectPosition: photo.position }}
+          />
+        </div>
+      ))}
+      <span className={styles.loading} data-loading>
+        Experience is loading…
+      </span>
+      {ready && (
+        <div className={styles.gate}>
+          <p>
+            THIS SITE USES SOUND EFFECTS TO
+            <br />
+            ENHANCE THE FEELING OF MEMORIES
+          </p>
+          <div className={styles.choices}>
+            <button disabled={leaving} onClick={() => enter(true)}>
+              START WITH SOUND
+            </button>
+            <button disabled={leaving} onClick={() => enter(false)}>
+              START WITHOUT SOUND
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

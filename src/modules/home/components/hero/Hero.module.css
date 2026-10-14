@@ -167,7 +167,7 @@
   left: 0;
   width: 100%;
   transform: translateY(-50%);
-  overflow: clip;
+  overflow: visible;
   padding: 55px 0;
   cursor: grab;
   touch-action: pan-y;
@@ -542,5 +542,84 @@
   }
   .galleryNavigation {
     bottom: 15%;
+  }
+}
+
+.lensCanvas {
+  position: absolute;
+  width: 100%;
+  height: 100svh;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  pointer-events: none;
+  opacity: 0;
+}
+.galleryViewport[data-webgl='true'] .lensCanvas {
+  opacity: 1;
+}
+.galleryViewport[data-webgl='true'] .photoCard {
+  background: transparent;
+}
+.galleryViewport[data-webgl='true'] .photoCard img {
+  opacity: 0;
+}
+.galleryTrack {
+  position: relative;
+}
+.galleryNavigation {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.galleryNavigation:focus-within,
+.hero:hover .galleryNavigation {
+  opacity: 1;
+}
+.motionControl {
+  top: auto;
+  right: 3.125%;
+  bottom: 1.2%;
+  z-index: 5;
+}
+.motionControl button {
+  font-size: 6px;
+  opacity: 0.5;
+}
+.motionControl button:hover,
+.motionControl button:focus-visible {
+  opacity: 1;
+}
+.previewLabel {
+  font-size: 6px;
+}
+.hero[data-started='false'] {
+  visibility: hidden;
+}
+@media (max-width: 600px) {
+  .lensCanvas {
+    height: 100svh;
+  }
+  .motionControl {
+    bottom: 4.5%;
+    right: 8%;
+  }
+}
+
+.soundToggle {
+  position: absolute;
+  right: 3.125%;
+  bottom: 4%;
+  font-size: 6px;
+  letter-spacing: 0.05em;
+  border: 0;
+  background: transparent;
+  opacity: 0.55;
+  z-index: 5;
+  padding: 8px 0;
+}
+@media (max-width: 600px) {
+  .soundToggle {
+    right: 8%;
+    bottom: 7%;
   }
 }

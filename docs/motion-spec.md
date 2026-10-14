@@ -1,17 +1,20 @@
-# Hero motion — design study 01
+# Hero motion — design study 02
 
-## Teramati dari referensi
+## Urutan pengalaman
 
-Sofia menampilkan galeri horizontal yang berpindah kontinu, tombol Change Animation, dan canvas. Font/posisi huruf diperiksa melalui computed styles DOM. Referensi tidak diekstrak source code atau shader-nya. Screenshot dan interaksi belum cukup untuk menjamin kesamaan easing/shader 100%.
+1. Intro: lima foto tersebar, durasi muncul 1,1 detik dengan stagger 0,28 detik. Persentase menunggu pemuatan aset sebelum mencapai 100%. Fade mengantar pilihan suara.
+2. Pilihan masuk: tanpa suara secara default. AudioContext hanya dibuka setelah opt-in, dengan kontrol SOUND.
+3. Wordmark: E / (S) / T / ARA bergabung di tengah lalu menuju posisi hero selama 1,1 detik. Galeri dan penanda muncul menyusul.
+4. Galeri: tiga kelompok foto, gerak horizontal 23 px/detik, input drag/wheel/panah dengan smoothing 0,09. WebGL memakai mesh 32 segmen per foto; kurva lensa dan pergeseran RGB mengikuti kecepatan input. Tombol mode membalik kurva dan memberi impuls singkat.
+5. Album: posisi foto yang diklik menjadi titik awal. Foto membentuk tumpukan selama 0,55 detik sebelum menyebar ke layout editorial selama 0,95 detik.
+6. Grid: GSAP Flip memindahkan ukuran dan posisi kartu dengan durasi 1,05 detik, stagger 0,035 detik. CLOSE/Escape memudarkan album lalu mengulang transisi wordmark.
+7. Penanda bawah bergerak mengikuti posisi galeri.
 
-## Implementasi awal Estara
+## Aksesibilitas dan lifecycle
 
-- Entrance: huruf fade/translate 24px, durasi 1.15 detik; galeri terbuka dari tengah dengan clip-path selama 1.4 detik.
-- Ribbon: loop horizontal 23 px/detik dengan tiga kelompok foto berulang.
-- Wave: kartu bergeser vertikal menggunakan sinus (amplitudo 34px) dan rotasi maksimal 2.8 derajat.
-- Input: drag/swipe, wheel dan panah; smoothing 0.09 per ticker.
-- Pause: tombol eksplisit, hover, fokus keyboard, dialog aktif, tab tidak terlihat.
-- Reduced motion: tidak ada entrance, autoplay, atau wave; navigasi galeri manual tetap tersedia.
-- GSAP context, ticker, ResizeObserver, dan event listeners dibersihkan saat lifecycle berubah/unmount.
+- Tombol jeda, kontrol suara, keyboard, dan native modal dialog tersedia.
+- Reduced motion melewati entrance, autoplay, distorsi, dan transisi layout panjang; navigasi manual tetap tersedia.
+- Jika WebGL tidak tersedia atau kehilangan context, foto DOM menjadi fallback.
+- Texture, shader, buffer, GSAP context/timeline, ticker, ResizeObserver, listener, dan AudioContext dibersihkan saat tidak diperlukan.
 
-Nilai dapat ditinjau kembali setelah anotasi pengguna berikutnya. WebGL belum ditambahkan pada fondasi ringan ini.
+Shader dan suara ditulis untuk Estara. Ini rekonstruksi berdasarkan rekaman, bukan hasil ekstraksi source referensi. Font berlisensi dan foto final belum tersedia; kesamaan 100% belum diklaim.
