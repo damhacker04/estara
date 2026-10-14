@@ -20,6 +20,15 @@ export function MobileNavigation({
   const id = useId();
 
   useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [open]);
+
+  useEffect(() => {
     const dialog = ref.current!;
     const desktop = window.matchMedia('(min-width: 601px)');
     const reset = () => {

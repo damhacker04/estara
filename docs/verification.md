@@ -1,5 +1,14 @@
 # Pemeriksaan fondasi desain
 
+## Design study 12 — About editorial
+
+- Route `/about` dapat dibuka langsung, melalui tautan desktop, dan menu mobile. About → Index memulihkan galeri tanpa mengulang intro setelah intro pernah diselesaikan pada sesi navigasi tersebut.
+- Desktop 1280 × 720 dan 1651 × 871: judul berganti kata, kolase tiga foto, banner penuh, cerita dua kolom, dan carousel diperiksa di browser.
+- Mobile 384 × 824 dan 430 × 932: satu kolom, judul dan kolase tidak overflow horizontal, menu blur, navigasi ke Contact, dan footer diperiksa. Cormorant Garamond terkonfirmasi pada judul melalui computed styles. Escape menutup menu dan mengembalikan scroll; browser tidak mencatat error.
+- Pergantian carousel memperbarui foto, judul, isi dan hitungan; pemilihan bagian menggulir ke target dan memperbarui indikator aktif.
+- Initial render animasi kata diperbaiki agar putaran tidak meninggalkan kata pertama di bawah mask. Overlay menu tidak lagi menghalangi tautan logo; menu mengunci scroll halaman selama terbuka.
+- Typecheck, lint, format check dan production build lolos. Reduced motion ditangani dalam kode, belum diuji lewat perubahan preferensi sistem. Foto masih berupa ilustrasi dan kredit tersedia pada footer.
+
 Pemeriksaan lokal 14 Oktober 2026:
 
 - TypeScript, ESLint, Prettier, dan production build berhasil.

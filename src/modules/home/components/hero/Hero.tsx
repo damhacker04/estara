@@ -14,15 +14,18 @@ import { HeroWordmark } from './HeroWordmark';
 import { HeroGallery } from './HeroGallery';
 import styles from './Hero.module.css';
 import { MobileNavigation } from '../navigation/MobileNavigation';
+import { usePageNavigation } from '@/shared/motion/usePageNavigation';
+import { useHomeExperience } from '../HomeExperience';
 
-type Panel = 'about' | 'contact' | null;
+type Panel = 'contact' | null;
 
 export function Hero() {
   const scope = useRef<HTMLElement>(null);
   const [mode, setMode] = useState<GalleryMode>('ribbon');
   const [panel, setPanel] = useState<Panel>(null);
   const [selection, setSelection] = useState<AlbumSelection | null>(null);
-  const [started, setStarted] = useState(false);
+  const { started, start } = useHomeExperience();
+  const navigate = usePageNavigation(scope);
   const [entrance, setEntrance] = useState(0);
   const [returning, setReturning] = useState(false);
   const sound = useSound();
@@ -39,7 +42,7 @@ export function Hero() {
             });
           }}
           onEnter={() => {
-            setStarted(true);
+            start();
           }}
         />
       )}
@@ -62,13 +65,23 @@ export function Hero() {
             ( INDEX )
           </Link>
           <span>/</span>
-          <button onClick={() => setPanel('about')}>ABOUT</button>
+          <Link
+            href="/about"
+            onClick={(event) => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              event.preventDefault();
+              navigate('/about');
+            }}
+          >
+            ABOUT
+          </Link>
           <span>/</span>
           <button onClick={() => setPanel('contact')}>CONTACT</button>
         </nav>
         <MobileNavigation
           onNavigate={(destination) => {
             if (destination === 'index') setPanel(null);
+            else if (destination === 'about') navigate('/about');
             else setPanel(destination);
           }}
         />
@@ -122,48 +135,28 @@ export function Hero() {
           yang selalu berarti.
         </p>
         <Dialog open={panel !== null} onClose={() => setPanel(null)} titleId="info-title">
-          {panel === 'about' ? (
-            <div className={styles.info}>
-              <p className={styles.eyebrow}>THE ESTARA FEELING</p>
-              <h2 id="info-title">
-                A chapter worth
-                <br />
-                <em>remembering.</em>
-              </h2>
-              <p>
-                Hari wisuda adalah tentang perjalananmu. Tentang senyum lega, orang-orang yang
-                selalu ada, dan babak baru yang akan dimulai.
-              </p>
-              <p>Estara mengabadikan momen itu. Personal, hangat, dan penuh cerita.</p>
-              <div className={styles.infoNote}>
-                Preview desain awal. Foto di galeri adalah ilustrasi dari Unsplash, bukan portofolio
-                asli Estara.
-              </div>
+          <div className={styles.info}>
+            <p className={styles.eyebrow}>YOUR NEXT CHAPTER</p>
+            <h2 id="info-title">
+              Let’s make it
+              <br />
+              <em>a memory.</em>
+            </h2>
+            <p>Ceritakan hari bahagiamu melalui Instagram Estara.</p>
+            <a
+              className={styles.contactLink}
+              href={site.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {site.instagramHandle}
+              <span aria-hidden="true">↗</span>
+            </a>
+            <div className={styles.infoNote}>
+              Alur pengajuan jadwal dan dashboard admin sedang direncanakan. Preview ini belum
+              menerima booking atau pembayaran.
             </div>
-          ) : (
-            <div className={styles.info}>
-              <p className={styles.eyebrow}>YOUR NEXT CHAPTER</p>
-              <h2 id="info-title">
-                Let’s make it
-                <br />
-                <em>a memory.</em>
-              </h2>
-              <p>Ceritakan hari bahagiamu melalui Instagram Estara.</p>
-              <a
-                className={styles.contactLink}
-                href={site.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {site.instagramHandle}
-                <span aria-hidden="true">↗</span>
-              </a>
-              <div className={styles.infoNote}>
-                Alur pengajuan jadwal dan dashboard admin sedang direncanakan. Preview ini belum
-                menerima booking atau pembayaran.
-              </div>
-            </div>
-          )}
+          </div>
         </Dialog>
       </section>
       {selection && (
@@ -178,7 +171,8 @@ export function Hero() {
           onClose={(destination) => {
             setSelection(null);
             setReturning(false);
-            if (destination && destination !== 'index') setPanel(destination);
+            if (destination === 'about') navigate('/about');
+            else if (destination === 'contact') setPanel(destination);
           }}
         />
       )}
