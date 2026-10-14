@@ -123,7 +123,26 @@
   color: #d7c9e7;
 }
 .gridIcon {
-  font-size: 1.15em;
+  display: block;
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+  animation: iconAppear 0.25s ease-out;
+}
+@keyframes iconAppear {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gridIcon {
+    animation: none;
+  }
 }
 .layout[data-grid='true'] .photos {
   grid-template-columns: repeat(7, minmax(0, 1fr));

@@ -205,9 +205,29 @@ export function Album({
       </div>
       <nav className={styles.view} data-album-ui aria-label="Tampilan album">
         <button aria-pressed={grid} onClick={changeView}>
-          <span className={styles.gridIcon} aria-hidden="true">
-            ⊞
-          </span>{' '}
+          <svg
+            key={grid ? 'gallery' : 'grid'}
+            className={styles.gridIcon}
+            viewBox="0 0 18 18"
+            fill="currentColor"
+            aria-hidden="true"
+            focusable="false"
+          >
+            {grid ? (
+              <>
+                <circle cx="8" cy="4.5" r="2.25" />
+                <circle cx="5" cy="10.5" r="2.25" />
+                <circle cx="12.5" cy="13" r="2.25" />
+              </>
+            ) : (
+              <>
+                <rect x="2" y="2" width="6" height="6" />
+                <rect x="10" y="2" width="6" height="6" />
+                <rect x="2" y="10" width="6" height="6" />
+                <rect x="10" y="10" width="6" height="6" />
+              </>
+            )}
+          </svg>{' '}
           CHANGE VIEW
         </button>
         <button onClick={close}>CLOSE</button>
