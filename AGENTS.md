@@ -1,0 +1,23 @@
+# Estara project guidance
+
+- Prioritaskan desain dan pengalaman pengguna yang disepakati melalui anotasi. Struktur kode boleh disesuaikan untuk mendukung desain.
+- Scope aktif: fondasi frontend dan hero. Jangan menambahkan database, endpoint booking, pembayaran atau autentikasi tanpa permintaan implementasi fitur tersebut.
+- Jaga routes di src/app tetap tipis. Komponen, konten, dan motion spesifik fitur berada di src/modules/<feature>.
+- Gunakan CSS Modules dan token src/styles/tokens.css. UI tidak mengandung aturan bisnis atau kredensial.
+- Tempatkan GSAP di hook motion dengan cleanup listener, ticker, observer, dan context; hormati prefers-reduced-motion.
+- Pertahankan keyboard navigation, tombol pause, semantic controls, dan mobile layout.
+- Jangan menyatakan foto contoh sebagai karya Estara. Pertahankan kredit dan penanda ilustrasi sampai aset resmi tersedia.
+- Font GT Super Display dan PP Neue Montreal hanya dipasang bila file webfont berlisensi diberikan. Jangan mengambil file font dari situs referensi.
+- Jalankan pemeriksaan yang relevan sebelum commit. CI mencakup typecheck, lint, format:check, build.
+- Git root adalah folder estara ini. Jangan stage folder induk, preview lama, secret, build output, atau node_modules.
+- Deployment produksi dan backend ditunda; pengembangan lokal dan GitHub adalah scope saat ini.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

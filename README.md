@@ -1,0 +1,67 @@
+# Estara
+
+Fondasi desain website fotografi wisuda Estara. Saat ini fokus pada hero interaktif dan iterasi desain berdasarkan anotasi pemilik proyek. Backend, booking, pembayaran, dan dashboard admin belum diimplementasikan.
+
+## Menjalankan
+
+Gunakan Node.js 22 dan pnpm 10.30.3.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Buka http://127.0.0.1:3000. Tidak membutuhkan akun cloud, database, atau environment variable. Untuk production lokal, jalankan `pnpm build` kemudian `pnpm start`.
+
+## Fondasi
+
+- Next.js App Router, React, TypeScript strict.
+- CSS Modules untuk komponen; token warna dan font di `src/styles/tokens.css`.
+- GSAP dan `@gsap/react` untuk entrance, galeri horizontal, dan mode gelombang.
+- Font fallback Cormorant Garamond dan DM Sans dibundel lokal melalui Fontsource.
+- GitHub Actions memeriksa typecheck, ESLint, format, dan production build.
+
+## Struktur aktif
+
+```text
+src/app/                  Routing dan metadata
+src/modules/home/         Komponen hero, konten contoh, motion
+src/shared/ui/            Komponen dialog bersama
+src/shared/motion/        Preferensi reduced motion
+src/styles/               Global reset dan design tokens
+src/config/               Identitas dan tautan Estara
+public/brand/             Logo asli dan favicon konsep
+public/images/demo/       Foto contoh dengan kredit
+docs/                     Arsitektur, arah desain, anotasi, rencana bisnis
+```
+
+## Kontrol hero
+
+- Galeri bergerak horizontal; berhenti saat pointer berada di galeri, fokus keyboard masuk, dialog dibuka, atau tab tidak aktif.
+- Drag/swipe, scroll di atas galeri, atau tombol panah untuk menjelajah.
+- `CHANGE ANIMATION` mengganti mode horizontal/gelombang.
+- `PAUSE MOTION` menghentikan gerak otomatis.
+- Klik foto untuk preview dan kredit; Escape menutup dialog.
+- ABOUT dan CONTACT membuka panel. CONTACT menuju Instagram resmi yang diberikan pemilik proyek.
+- Reduced motion menonaktifkan entrance, gerak otomatis, dan efek gelombang.
+
+## Status referensi
+
+Referensi hero: https://www.phsofia.com/. Implementasi ini ditulis ulang untuk Estara. Tidak menggunakan source code, foto, atau file font milik situs referensi. Komposisi mengacu pada anotasi; animasi saat ini adalah pendekatan GSAP berbasis DOM, bukan replika shader WebGL yang identik.
+
+Font referensi yang teramati: GT Super Display (judul, weight 300) dan PP Neue Montreal (teks kecil). Keduanya belum disertakan karena file webfont berlisensi belum disediakan. Token sudah menyiapkan nama font final, dengan fallback lokal untuk preview. Warna memakai putih, abu-abu, dan lavender Estara.
+
+Foto yang digunakan adalah ilustrasi Unsplash, bukan portofolio Estara. Lihat [kredit aset](docs/asset-credits.md).
+
+## Pemeriksaan
+
+```sh
+pnpm typecheck
+pnpm lint
+pnpm format:check
+pnpm build
+```
+
+## Tahap berikutnya
+
+Iterasi desain hero bersama pemilik proyek, kemudian galeri dan pengalaman booking. Modul backend dibuat bertahap setelah kebutuhan tampilan disepakati. Rencana produk tersimpan di [alur booking](docs/booking-flow.md) dan [arsitektur](docs/architecture.md). Deployment produksi dan domain masih ditunda.

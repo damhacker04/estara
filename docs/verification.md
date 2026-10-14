@@ -1,0 +1,14 @@
+# Pemeriksaan fondasi desain
+
+Pemeriksaan lokal 14 Oktober 2026:
+
+- TypeScript, ESLint, Prettier, dan production build berhasil.
+- Hero diperiksa pada desktop 1413 × 871 dan mobile 390 × 844.
+- Tidak ditemukan overflow horizontal halaman atau gambar gagal dimuat pada viewport mobile.
+- Mode horizontal/gelombang dan tombol jeda berfungsi.
+- Panel About, Contact, preview foto, serta penutupan dialog dengan Escape diperiksa.
+- Tautan Contact mengarah ke Instagram Estara.
+- Navigasi keyboard ke foto menampilkan foto yang difokuskan; Enter membuka preview.
+- Console browser tidak mencatat warning/error selama pemeriksaan akhir.
+
+Preferensi reduced motion ditangani dalam kode, tetapi belum diuji dengan emulasi preferensi sistem. Animasi dan tipografi masih memerlukan review visual pemilik proyek terhadap referensi Sofia; pemeriksaan ini tidak menyatakan kesamaan 100%.
