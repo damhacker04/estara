@@ -54,7 +54,7 @@ export function HeroGallery({ mode, reducedMotion, onSelect, onScrollSound }: Pr
                     src={photo.src}
                     alt={copy === 1 ? photo.alt : ''}
                     fill
-                    sizes="(max-width: 600px) 42vw, (max-width: 900px) 24vw, 14vw"
+                    sizes="(max-width: 600px) 45vw, (max-width: 900px) 24vw, 14vw"
                     priority={copy === 0 || copy === 1}
                     draggable={false}
                     style={{ objectPosition: photo.position }}

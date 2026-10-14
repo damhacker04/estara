@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
@@ -20,6 +20,13 @@ export function Intro({
   const [ready, setReady] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const reduced = useReducedMotion();
+  useEffect(() => {
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = overflow;
+    };
+  }, []);
   useGSAP(
     () => {
       let disposed = false;
@@ -64,7 +71,9 @@ export function Intro({
           },
         })
           .to(
-            '[data-intro-photo], [data-loading]',
+            window.matchMedia('(max-width: 600px)').matches
+              ? '[data-loading-caption]'
+              : '[data-intro-photo], [data-loading]',
             { opacity: 0, duration: reduced ? 0 : 0.65, stagger: 0.04 },
             '+=.2',
           )
@@ -104,7 +113,7 @@ export function Intro({
           />
         </div>
       ))}
-      <span className={styles.loading} data-loading>
+      <span className={styles.loading} data-loading data-loading-caption>
         Experience is loading…
       </span>
       {ready && (

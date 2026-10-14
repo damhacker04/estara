@@ -8,9 +8,10 @@ import type { RefObject } from 'react';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
 
-export function useAboutMotion(scope: RefObject<HTMLElement | null>) {
+export function useAboutMotion(scope: RefObject<HTMLElement | null>, enabled: boolean) {
   useGSAP(
     () => {
+      if (!enabled) return;
       const root = scope.current!;
       const media = gsap.matchMedia();
       media.add(
@@ -24,8 +25,14 @@ export function useAboutMotion(scope: RefObject<HTMLElement | null>) {
           const mobile = context.conditions.mobile;
           const splits: SplitText[] = [];
           gsap
-            .timeline({ defaults: { ease: 'power3.out' } })
-            .from('[data-about-header]', { opacity: 0, duration: 0.6 }, 0)
+            .timeline({
+              defaults: { ease: 'power3.out' },
+              scrollTrigger: {
+                trigger: '[data-about-title]',
+                start: 'top 85%',
+                toggleActions: 'play none none none',
+              },
+            })
             .from('[data-title-line]', { yPercent: 115, duration: 1.25, stagger: 0.14 }, 0.15);
           const words = gsap.utils.toArray<HTMLElement>('[data-changing-word]', root);
           gsap.set(words.slice(1), { autoAlpha: 0 });
@@ -40,8 +47,7 @@ export function useAboutMotion(scope: RefObject<HTMLElement | null>) {
               .to(
                 word.querySelectorAll('span'),
                 {
-                  yPercent: -110,
-                  rotateX: 25,
+                  yPercent: -140,
                   duration: 0.65,
                   stagger: 0.025,
                   ease: 'power3.inOut',
@@ -49,10 +55,11 @@ export function useAboutMotion(scope: RefObject<HTMLElement | null>) {
                 '+=3.2',
               )
               .set(word, { autoAlpha: 0 })
+              .set(next.querySelectorAll('span'), { yPercent: 140 })
               .set(next, { autoAlpha: 1 })
               .fromTo(
                 next.querySelectorAll('span'),
-                { yPercent: 110, rotateX: -25 },
+                { yPercent: 140 },
                 {
                   yPercent: 0,
                   rotateX: 0,
@@ -84,9 +91,21 @@ export function useAboutMotion(scope: RefObject<HTMLElement | null>) {
                 mask: 'lines',
                 autoSplit: true,
                 onSplit: (self) => {
-                  if (seen) return;
+                  gsap.set(self.masks, {
+                    paddingBottom: '0.22em',
+                    marginBottom: '-0.22em',
+                    paddingTop: '0.08em',
+                    marginTop: '-0.08em',
+                  });
+                  if (seen) {
+                    gsap.set(self.masks, { overflow: 'visible' });
+                    return;
+                  }
                   return gsap.from(self.lines, {
-                    yPercent: 110,
+                    yPercent: 140,
+                    onComplete: () => {
+                      gsap.set(self.masks, { overflow: 'visible' });
+                    },
                     duration: 1,
                     stagger: 0.09,
                     ease: 'power3.out',
@@ -115,26 +134,6 @@ export function useAboutMotion(scope: RefObject<HTMLElement | null>) {
               },
             }),
           );
-          gsap.utils.toArray<HTMLElement>('[data-collage]', root).forEach((collage) => {
-            const cards = gsap.utils.toArray<HTMLElement>('[data-collage-card]', collage);
-            cards.forEach((card) => {
-              const speed = Number(card.dataset.speed);
-              gsap.fromTo(
-                card,
-                { yPercent: speed },
-                {
-                  yPercent: -speed,
-                  ease: 'none',
-                  scrollTrigger: {
-                    trigger: collage,
-                    start: 'top bottom',
-                    end: 'bottom top',
-                    scrub: 0.7,
-                  },
-                },
-              );
-            });
-          });
           gsap.utils.toArray<HTMLElement>('[data-photo-reveal]', root).forEach((mask) => {
             const trigger = mask.hasAttribute('data-cross-reveal')
               ? root.querySelector('[data-cross-section]')
@@ -259,6 +258,6 @@ export function useAboutMotion(scope: RefObject<HTMLElement | null>) {
         media.revert();
       };
     },
-    { scope },
+    { scope, dependencies: [enabled], revertOnUpdate: true },
   );
 }

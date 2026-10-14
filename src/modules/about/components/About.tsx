@@ -2,13 +2,12 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useId, useRef, type MouseEvent } from 'react';
+import { useId, useRef, useState, type MouseEvent } from 'react';
 import { site } from '@/config/site';
 import { heroPhotos } from '@/modules/home/content/hero.content';
-import { usePageNavigation } from '@/shared/motion/usePageNavigation';
+import { scrollToSection } from '@/shared/motion/scrollToSection';
+import { useHomeExperience } from '@/modules/home/components/HomeExperience';
 import { useAboutMotion } from '../motion/useAboutMotion';
-import { MobileNavigation } from '@/modules/home/components/navigation/MobileNavigation';
-import heroStyles from '@/modules/home/components/hero/Hero.module.css';
 import { AboutStories } from './AboutStories';
 import styles from './About.module.css';
 
@@ -49,92 +48,67 @@ export function AboutBrand() {
 }
 
 function Collage({ closing = false }: { closing?: boolean }) {
-  const photos = closing
-    ? [heroPhotos[3], heroPhotos[0], heroPhotos[4], heroPhotos[2], heroPhotos[1]]
-    : [heroPhotos[2], heroPhotos[3], heroPhotos[1], heroPhotos[0], heroPhotos[4]];
+  const [paused, setPaused] = useState(false);
+  const photos = closing ? [...heroPhotos.slice(0, 5)].reverse() : heroPhotos.slice(0, 5);
   return (
-    <div
-      className={styles.collage}
-      data-collage
-      aria-label={closing ? 'Cerita yang terus hidup' : 'Momen kelulusan'}
-    >
-      {photos.map((photo, index) => (
-        <div
-          className={styles.collageCard}
-          key={photo.id}
-          data-collage-card
-          data-speed={[8, -5, 3, 12, -8][index]}
-        >
-          <div className={styles.photoReveal} data-photo-reveal>
-            <div className={styles.photoInner} data-photo-drift>
-              <AboutPhoto
-                src={photo.src}
-                alt={photo.alt}
-                sizes="(max-width: 600px) 80vw, 40vw"
-                priority={!closing && index < 3}
-              />
-            </div>
+    <div className={styles.collage} data-paused={paused} aria-label="Galeri portrait wisuda">
+      <div className={styles.ribbonTrack}>
+        {[0, 1].map((copy) => (
+          <div
+            className={styles.ribbonGroup}
+            key={copy}
+            aria-hidden={copy === 1 ? true : undefined}
+          >
+            {photos.map((photo) => (
+              <div className={styles.collageCard} key={photo.id}>
+                <AboutPhoto
+                  src={photo.src}
+                  alt={copy ? '' : photo.alt}
+                  sizes="(max-width: 600px) 56vw, 23vw"
+                />
+              </div>
+            ))}
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
+      <button
+        className={styles.ribbonControl}
+        aria-pressed={paused}
+        onClick={() => setPaused((value) => !value)}
+      >
+        {paused ? 'Putar galeri' : 'Jeda galeri'}
+      </button>
     </div>
   );
 }
 
 export function About() {
   const scope = useRef<HTMLElement>(null);
-  const navigate = usePageNavigation(scope);
-  useAboutMotion(scope);
+  const { started } = useHomeExperience();
+  useAboutMotion(scope, started);
   const goHome = (event: MouseEvent<HTMLAnchorElement>) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    navigate('/');
+    scrollToSection('index');
   };
-  const scrollTo = (id: string) => {
-    const target = document.getElementById(id);
-    target?.focus({ preventScroll: true });
-    target?.scrollIntoView({
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        ? 'instant'
-        : 'smooth',
-    });
-  };
+  const scrollTo = scrollToSection;
   return (
-    <main ref={scope} id="main" className={styles.page}>
+    <section
+      ref={scope}
+      id="about"
+      tabIndex={-1}
+      className={styles.page}
+      aria-label="Tentang Estara"
+      inert={!started}
+    >
       <a href="#tentang" className={styles.skip}>
         Lewati ke cerita Estara
       </a>
-      <header className={styles.header} data-about-header>
-        <nav className={`${heroStyles.nav} ${styles.desktopNav}`} aria-label="Navigasi utama">
-          <Link href="/" onClick={goHome}>
-            INDEX
-          </Link>
-          <span aria-hidden="true">/</span>
-          <a
-            href="#tentang"
-            aria-current="page"
-            onClick={(event) => {
-              event.preventDefault();
-              scrollTo('tentang');
-            }}
-          >
-            ( ABOUT )
-          </a>
-          <span aria-hidden="true">/</span>
-          <button onClick={() => scrollTo('contact')}>CONTACT</button>
-        </nav>
-        <MobileNavigation
-          onNavigate={(destination) =>
-            destination === 'index'
-              ? navigate('/')
-              : scrollTo(destination === 'about' ? 'tentang' : 'contact')
-          }
-        />
-      </header>
+
       <div className={styles.editorial}>
         <section id="tentang" tabIndex={-1} aria-label="Tentang Estara">
           <div className={styles.titleBlock} data-about-title>
-            <h1 className={styles.title} aria-label="Crafted with love">
+            <h2 className={styles.title} aria-label="Crafted with love">
               <span className={styles.titleMask} aria-hidden="true">
                 <span data-title-line>Crafted With</span>
               </span>
@@ -147,7 +121,7 @@ export function About() {
                   </span>
                 ))}
               </span>
-            </h1>
+            </h2>
           </div>
           <Collage />
           <div className={styles.manifesto}>
@@ -318,7 +292,7 @@ export function About() {
               <AboutBrand />
             </div>
             <div className={styles.footerLinks}>
-              <Link href="/" onClick={goHome}>
+              <Link href="#index" onClick={goHome}>
                 Index
               </Link>
               <a
@@ -345,6 +319,6 @@ export function About() {
           </div>
         </div>
       </footer>
-    </main>
+    </section>
   );
 }

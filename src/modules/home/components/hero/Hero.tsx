@@ -2,8 +2,6 @@
 
 import Link from 'next/link';
 import { useRef, useState } from 'react';
-import { site } from '@/config/site';
-import { Dialog } from '@/shared/ui/Dialog';
 import { useReducedMotion } from '@/shared/motion/useReducedMotion';
 import { Intro } from '../intro/Intro';
 import { Album, type AlbumSelection } from '../album/Album';
@@ -14,18 +12,15 @@ import { HeroWordmark } from './HeroWordmark';
 import { HeroGallery } from './HeroGallery';
 import styles from './Hero.module.css';
 import { MobileNavigation } from '../navigation/MobileNavigation';
-import { usePageNavigation } from '@/shared/motion/usePageNavigation';
+import { scrollToSection } from '@/shared/motion/scrollToSection';
 import { useHomeExperience } from '../HomeExperience';
-
-type Panel = 'contact' | null;
 
 export function Hero() {
   const scope = useRef<HTMLElement>(null);
   const [mode, setMode] = useState<GalleryMode>('ribbon');
-  const [panel, setPanel] = useState<Panel>(null);
   const [selection, setSelection] = useState<AlbumSelection | null>(null);
   const { started, start } = useHomeExperience();
-  const navigate = usePageNavigation(scope);
+
   const [entrance, setEntrance] = useState(0);
   const [returning, setReturning] = useState(false);
   const sound = useSound();
@@ -43,10 +38,15 @@ export function Hero() {
           }}
           onEnter={() => {
             start();
+            requestAnimationFrame(() => {
+              if (location.hash) scrollToSection(location.hash.slice(1));
+            });
           }}
         />
       )}
       <section
+        id="index"
+        tabIndex={-1}
         ref={scope}
         data-started={started}
         data-album-hidden={selection !== null && !returning}
@@ -61,30 +61,24 @@ export function Hero() {
           Lewati ke kontrol galeri
         </a>
         <nav className={styles.nav} aria-label="Navigasi utama" data-hero-detail>
-          <Link href="/" aria-current="page">
+          <Link href="#index" aria-current="location">
             ( INDEX )
           </Link>
           <span>/</span>
           <Link
-            href="/about"
+            href="#about"
             onClick={(event) => {
               if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
               event.preventDefault();
-              navigate('/about');
+              scrollToSection('about');
             }}
           >
             ABOUT
           </Link>
           <span>/</span>
-          <button onClick={() => setPanel('contact')}>CONTACT</button>
+          <button onClick={() => scrollToSection('contact')}>CONTACT</button>
         </nav>
-        <MobileNavigation
-          onNavigate={(destination) => {
-            if (destination === 'index') setPanel(null);
-            else if (destination === 'about') navigate('/about');
-            else setPanel(destination);
-          }}
-        />
+        <MobileNavigation onNavigate={scrollToSection} />
         <HeroWordmark />
         <div className={styles.outerCorners} aria-hidden="true" data-hero-detail>
           <i />
@@ -134,30 +128,13 @@ export function Hero() {
           <br />
           yang selalu berarti.
         </p>
-        <Dialog open={panel !== null} onClose={() => setPanel(null)} titleId="info-title">
-          <div className={styles.info}>
-            <p className={styles.eyebrow}>YOUR NEXT CHAPTER</p>
-            <h2 id="info-title">
-              Let’s make it
-              <br />
-              <em>a memory.</em>
-            </h2>
-            <p>Ceritakan hari bahagiamu melalui Instagram Estara.</p>
-            <a
-              className={styles.contactLink}
-              href={site.instagram}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {site.instagramHandle}
-              <span aria-hidden="true">↗</span>
-            </a>
-            <div className={styles.infoNote}>
-              Alur pengajuan jadwal dan dashboard admin sedang direncanakan. Preview ini belum
-              menerima booking atau pembayaran.
-            </div>
-          </div>
-        </Dialog>
+        <button
+          className={styles.explore}
+          data-hero-detail
+          onClick={() => scrollToSection('about')}
+        >
+          Explore <span aria-hidden="true">↓</span>
+        </button>
       </section>
       {selection && (
         <Album
@@ -171,8 +148,9 @@ export function Hero() {
           onClose={(destination) => {
             setSelection(null);
             setReturning(false);
-            if (destination === 'about') navigate('/about');
-            else if (destination === 'contact') setPanel(destination);
+            if (destination === 'about' || destination === 'contact') {
+              requestAnimationFrame(() => scrollToSection(destination));
+            }
           }}
         />
       )}

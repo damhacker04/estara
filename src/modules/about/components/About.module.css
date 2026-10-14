@@ -66,7 +66,7 @@
   text-align: center;
 }
 .title {
-  font: 300 clamp(80px, 15vw, 295px)/1.026 var(--font-display);
+  font: 300 clamp(80px, 15vw, 295px)/1.2 var(--font-display);
   letter-spacing: normal;
 }
 .titleMask {
@@ -93,52 +93,47 @@
 }
 .collage {
   position: relative;
-  height: 65.5vw;
+  overflow: hidden;
+  padding-bottom: 58px;
+}
+.ribbonTrack {
+  display: flex;
+  width: max-content;
+  animation: portraitRibbon 45s linear infinite;
+}
+.ribbonGroup {
+  display: flex;
+  gap: 22px;
+  padding-right: 22px;
 }
 .collageCard {
-  position: absolute;
+  position: relative;
+  flex: none;
+  width: 23vw;
+  aspect-ratio: 2 / 3;
   overflow: hidden;
+  border-radius: var(--radius-photo);
 }
-.collageCard:nth-child(1) {
-  width: 19.15%;
-  height: 43.8%;
-  left: 18.7%;
-  top: 9.4%;
-  z-index: 1;
-}
-.collageCard:nth-child(2) {
-  width: 39.8%;
-  height: 82.4%;
-  left: 50.3%;
-  top: 0;
-  z-index: 0;
-}
-.collageCard:nth-child(3) {
-  width: 31.7%;
-  height: 64.5%;
-  left: 34.2%;
-  top: 12.6%;
-  z-index: 4;
-}
-.collageCard:nth-child(4) {
-  width: 29.9%;
-  height: 57.4%;
-  left: 22.75%;
-  top: 35.8%;
-  z-index: 2;
-}
-.collageCard:nth-child(5) {
-  width: 27%;
-  height: 55%;
-  left: 52%;
-  top: 43%;
-  z-index: 3;
-}
-.collageCard:nth-child(1) img {
+.collageCard:first-child img {
   filter: grayscale(1);
 }
-.collageCard:nth-child(3) img {
-  object-position: 30% center;
+.collage[data-paused='true'] .ribbonTrack {
+  animation-play-state: paused;
+}
+.ribbonControl {
+  position: absolute;
+  bottom: 4px;
+  right: 30px;
+  padding: 12px 18px;
+  border: 1px solid currentColor;
+  border-radius: 30px;
+  background: transparent;
+  font-size: 12px;
+}
+@keyframes portraitRibbon {
+  to {
+    transform: translateX(-50%);
+  }
 }
 .photoReveal {
   position: absolute;
@@ -161,7 +156,7 @@
   margin-bottom: 10vw;
 }
 .manifesto > p {
-  font: 300 clamp(30px, 3.65vw, 72px)/1.1 var(--font-display);
+  font: 300 clamp(30px, 3.65vw, 72px)/1.22 var(--font-display);
   letter-spacing: -0.02em;
 }
 .storyBanner {
@@ -185,7 +180,7 @@
   position: relative;
   padding: 18vw 0;
   font-size: 14.65vw;
-  line-height: 1.1;
+  line-height: 1.22;
   letter-spacing: -0.03em;
 }
 .storyBanner h2 span {
@@ -501,41 +496,18 @@
   }
   .title {
     font-size: 16vw;
-    line-height: 1.016;
+    line-height: 1.2;
     letter-spacing: normal;
   }
-  .collage {
-    height: 174vw;
+  .collageCard {
+    width: 56vw;
   }
-  .collageCard:nth-child(1) {
-    width: 54.2%;
-    height: 46.7%;
-    left: -26%;
-    top: 9.5%;
+  .ribbonGroup {
+    gap: 14px;
+    padding-right: 14px;
   }
-  .collageCard:nth-child(2) {
-    width: 62%;
-    height: 48.3%;
-    left: 51.2%;
-    top: 0;
-  }
-  .collageCard:nth-child(3) {
-    width: 76.6%;
-    height: 58.6%;
-    left: 19.4%;
-    top: 12.3%;
-  }
-  .collageCard:nth-child(4) {
-    width: 77%;
-    height: 56%;
-    left: -15.8%;
-    top: 22.4%;
-  }
-  .collageCard:nth-child(5) {
-    width: 59%;
-    height: 42%;
-    left: 51.2%;
-    top: 46.7%;
+  .ribbonControl {
+    right: 15px;
   }
   .manifesto {
     margin-top: 100px;
@@ -547,7 +519,7 @@
   }
   .manifesto > p {
     font-size: 26px;
-    line-height: 1.1;
+    line-height: 1.22;
     letter-spacing: 0;
   }
   .storyBanner {
@@ -718,4 +690,25 @@
   font: 400 12px/1.4 var(--font-body);
   letter-spacing: 0.06em;
   color: var(--color-ink);
+}
+
+.photoReveal,
+.storyPhoto,
+.storyBanner,
+.crossWindow,
+.quotePhoto {
+  border-radius: var(--radius-photo);
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ribbonTrack {
+    animation: none;
+  }
+  .collage {
+    overflow-x: auto;
+  }
+  .ribbonGroup[aria-hidden='true'],
+  .ribbonControl {
+    display: none;
+  }
 }

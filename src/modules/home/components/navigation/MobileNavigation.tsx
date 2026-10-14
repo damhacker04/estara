@@ -84,7 +84,7 @@ export function MobileNavigation({
           setClosing(false);
           const destination = pending.current;
           pending.current = null;
-          if (destination) onNavigate(destination);
+          if (destination) requestAnimationFrame(() => onNavigate(destination));
         }}
       >
         <button className={styles.toggle} onClick={() => close()}>

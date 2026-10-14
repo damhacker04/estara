@@ -602,3 +602,52 @@
     pointer-events: none;
   }
 }
+
+.photoCard {
+  border-radius: var(--radius-photo);
+}
+.explore {
+  position: absolute;
+  z-index: 7;
+  left: 50%;
+  bottom: 8%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 40px;
+  padding: 12px 24px;
+  font-size: 13px;
+}
+.hero:focus {
+  outline: none;
+}
+@media (max-width: 600px) {
+  .hero {
+    min-height: 700px;
+  }
+  .photoCard {
+    width: 45vw;
+    height: auto;
+    aspect-ratio: 2 / 3;
+    max-height: none;
+  }
+  .galleryViewport {
+    top: 45%;
+  }
+  .mobileCaption {
+    top: 69%;
+    font-size: clamp(20px, 5.2vw, 23px);
+  }
+  .explore {
+    bottom: 5%;
+    font-size: 12px;
+    padding: 10px 20px;
+  }
+  .letterTa,
+  .letterRa {
+    bottom: 11%;
+  }
+}

@@ -29,6 +29,8 @@ const fragment = `
 precision mediump float;
 uniform sampler2D u_image;
 uniform vec2 u_crop;
+uniform vec2 u_size;
+uniform float u_radius;
 uniform vec2 u_position;
 uniform float u_aberration;
 uniform float u_mono;
@@ -54,7 +56,10 @@ void main() {
   float light = u_light * (0.22 + 0.78 * min(edge,1.0));
   col *= 1.0 + light * 1.4 + hover * 0.7;
   col += vec3(light * 0.1 + hover * 0.055);
-  gl_FragColor = vec4(col,1.0);
+  float radius = u_radius;
+  vec2 q = abs((v_uv - 0.5) * u_size) - u_size * 0.5 + radius;
+  float distance = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
+  gl_FragColor = vec4(col, 1.0 - smoothstep(-1.0, 0.0, distance));
 }`;
 
 export function createLensRenderer(
@@ -114,6 +119,8 @@ export function createLensRenderer(
       'rect',
       'bend',
       'crop',
+      'size',
+      'radius',
       'position',
       'aberration',
       'mono',
@@ -163,11 +170,14 @@ export function createLensRenderer(
       ) {
         canvas.width = Math.round(width * ratio);
         canvas.height = Math.round(height * ratio);
-        gl.viewport(0, 0, canvas.width, canvas.height);
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+        gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
       }
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform2f(uniform.view, width, height);
+      gl.uniform1f(uniform.radius, Math.min(16, Math.max(8, width * 0.01)));
       gl.uniform1f(uniform.bend, bend);
       gl.uniform1f(uniform.aberration, aberration);
       gl.uniform1f(uniform.light, light);
@@ -178,6 +188,7 @@ export function createLensRenderer(
         const imageAspect = texture.width / texture.height,
           cardAspect = item.width / item.height;
         gl.bindTexture(gl.TEXTURE_2D, texture.texture);
+        gl.uniform2f(uniform.size, item.width, item.height);
         gl.uniform4f(uniform.rect, x, 0, item.width, item.height);
         gl.uniform2f(
           uniform.crop,

@@ -103,29 +103,68 @@
   }
 }
 @media (max-width: 600px) {
-  .photo[data-index='1'] {
-    width: 29%;
-    left: 35%;
-    height: 32%;
-    top: 32%;
+  .intro {
+    background-image:
+      linear-gradient(#77777708 1px, transparent 1px),
+      linear-gradient(65deg, transparent 49.8%, #77777705 50%, transparent 50.2%);
+    background-size:
+      100% 16.6%,
+      50% 50%;
   }
-  .choices {
-    gap: 28px;
+  .count {
+    top: max(2.5%, env(safe-area-inset-top));
+    font-size: 13px;
   }
-  .choices button {
-    font-size: 11px;
+  .loading {
+    bottom: max(2.5%, env(safe-area-inset-bottom));
+    font-size: 13px;
+    white-space: nowrap;
   }
   .photo[data-index='0'] {
-    width: 26%;
+    left: 6%;
+    top: 17%;
+    width: 19%;
+    height: 6%;
   }
-  .photo[data-index='4'] {
-    left: 69%;
-    width: 26%;
+  .photo[data-index='1'] {
+    left: 33%;
+    top: 39%;
+    width: 21%;
+    height: 15%;
+  }
+  .photo[data-index='2'] {
+    left: 66%;
+    top: 34%;
+    width: 13%;
+    height: 9%;
   }
   .photo[data-index='3'] {
-    width: 20%;
-    height: 20%;
+    left: 12%;
+    top: 76%;
+    width: 13%;
+    height: 9%;
   }
+  .photo[data-index='4'] {
+    left: 75%;
+    top: 77%;
+    width: 22%;
+    height: 7%;
+  }
+  .gate p {
+    top: 89%;
+    font-size: 9px;
+  }
+  .choices {
+    bottom: max(2.5%, env(safe-area-inset-bottom));
+    gap: 20px;
+  }
+  .choices button {
+    font-size: 10px;
+    min-height: 44px;
+  }
+}
+.photo {
+  border-radius: var(--radius-photo);
 }
 
 .choices button:first-child {

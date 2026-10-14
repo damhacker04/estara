@@ -29,14 +29,24 @@ export function AboutStories() {
           type: 'lines',
           mask: 'lines',
           autoSplit: true,
-          onSplit: (self) =>
-            gsap.from(self.lines, {
-              yPercent: 110,
+          onSplit: (self) => {
+            gsap.set(self.masks, {
+              paddingBottom: '0.22em',
+              marginBottom: '-0.22em',
+              paddingTop: '0.08em',
+              marginTop: '-0.08em',
+            });
+            return gsap.from(self.lines, {
+              yPercent: 140,
+              onComplete: () => {
+                gsap.set(self.masks, { overflow: 'visible' });
+              },
               duration: 0.85,
               stagger: 0.08,
               ease: 'power3.out',
               delay: slide.previous === null ? 0 : 0.2,
-            }),
+            });
+          },
         });
         const outgoing = scope.current?.querySelector('[data-quote-outgoing]');
         const previousSplit = outgoing

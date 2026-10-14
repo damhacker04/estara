@@ -58,6 +58,9 @@ export function useGalleryMotion({ scope, mode, reducedMotion, onScrollSound }: 
         focused = false,
         moved = 0,
         lastX = 0,
+        startX = 0,
+        startY = 0,
+        axis: 'x' | 'y' | null = null,
         suppressClick = false;
       let tour: gsap.core.Timeline | null = null;
       const effect = { pulse: 0 };
@@ -74,10 +77,12 @@ export function useGalleryMotion({ scope, mode, reducedMotion, onScrollSound }: 
           .map((v) => parseFloat(v) / 100) as [number, number],
         hover: { x: 0.5, y: 0.5, strength: 0 },
       }));
+      let rendererReady = false;
       const renderer =
         canvas && !reducedMotion
           ? createLensRenderer(canvas, items, () => {
-              viewport.dataset.webgl = 'true';
+              rendererReady = true;
+              if (!mobile.matches) viewport.dataset.webgl = 'true';
             })
           : null;
       const contextLost = () => {
@@ -85,6 +90,8 @@ export function useGalleryMotion({ scope, mode, reducedMotion, onScrollSound }: 
       };
       canvas?.addEventListener('webglcontextlost', contextLost);
       const measure = () => {
+        if (rendererReady && !mobile.matches) viewport.dataset.webgl = 'true';
+        else delete viewport.dataset.webgl;
         groupWidth = group.getBoundingClientRect().width;
         cards.forEach((card, i) =>
           Object.assign(items[i], {
@@ -139,7 +146,9 @@ export function useGalleryMotion({ scope, mode, reducedMotion, onScrollSound }: 
         const dt = Math.min(delta, 50) / 16.667;
         p.current +=
           (p.target - p.current) *
-          (reducedMotion ? 1 : 1 - Math.pow(1 - heroMotion.followEase, dt));
+          (reducedMotion
+            ? 1
+            : 1 - Math.pow(1 - (mobile.matches ? 0.24 : heroMotion.followEase), dt));
         // Finish the easing exactly so the first marker survives the loop boundary.
         if (Math.abs(p.target - p.current) < 0.01) p.current = p.target;
         const x = focused ? p.current : wrap(p.current, groupWidth);
@@ -170,14 +179,15 @@ export function useGalleryMotion({ scope, mode, reducedMotion, onScrollSound }: 
           cards[i].style.setProperty('--light-x', `${item.hover.x * 100}%`);
           cards[i].style.setProperty('--light-y', `${item.hover.y * 100}%`);
         });
-        renderer?.draw(
-          viewport.clientWidth,
-          root.clientHeight,
-          x,
-          bend,
-          Math.min((strength + Math.abs(intro)) * 0.06, 0.09),
-          Math.min(strength + Math.abs(intro) * 0.5, 1.25),
-        );
+        if (!mobile.matches)
+          renderer?.draw(
+            viewport.clientWidth,
+            root.clientHeight,
+            x,
+            bend,
+            Math.min((strength + Math.abs(intro)) * 0.06, 0.09),
+            Math.min(strength + Math.abs(intro) * 0.5, 1.25),
+          );
         const rawPhase = (((-p.current / groupWidth) % 1) + 1) % 1;
         const phase = rawPhase > 1 - 0.01 / groupWidth ? 0 : rawPhase;
         const progress = Math.min(1, (phase * groupWidth) / galleryTravel());
@@ -196,7 +206,9 @@ export function useGalleryMotion({ scope, mode, reducedMotion, onScrollSound }: 
         if (event.button !== 0) return;
         interrupt();
         dragging = true;
-        lastX = event.clientX;
+        lastX = startX = event.clientX;
+        startY = event.clientY;
+        axis = event.pointerType === 'touch' ? null : 'x';
         moved = 0;
         suppressClick = false;
         viewport.dataset.dragging = 'true';
@@ -207,10 +219,17 @@ export function useGalleryMotion({ scope, mode, reducedMotion, onScrollSound }: 
         pointer.y = event.clientY - bounds.top;
         pointer.active = event.pointerType !== 'touch' && root.contains(event.target as Node);
         if (!dragging) return;
+        if (!axis) {
+          const dx = Math.abs(event.clientX - startX),
+            dy = Math.abs(event.clientY - startY);
+          if (Math.max(dx, dy) < 5) return;
+          axis = dx > dy ? 'x' : 'y';
+        }
+        if (axis !== 'x') return;
         const distance = event.clientX - lastX;
         lastX = event.clientX;
         moved += Math.abs(distance);
-        position.current.target += distance;
+        position.current.target += distance * (event.pointerType === 'touch' ? 1.65 : 1);
         if (Math.abs(distance) > 2) scrollSound.current();
         if (moved > 6) suppressClick = true;
       };
@@ -231,6 +250,7 @@ export function useGalleryMotion({ scope, mode, reducedMotion, onScrollSound }: 
       const wheel = (event: WheelEvent) => {
         if (event.ctrlKey || (event.target instanceof Element && event.target.closest('dialog')))
           return;
+        if (!event.shiftKey && Math.abs(event.deltaY) >= Math.abs(event.deltaX)) return;
         event.preventDefault();
         interrupt();
         focused = false;
@@ -268,7 +288,7 @@ export function useGalleryMotion({ scope, mode, reducedMotion, onScrollSound }: 
       window.addEventListener('pointercancel', up);
       root.addEventListener('pointerleave', leave);
       viewport.addEventListener('click', click, true);
-      root.addEventListener('wheel', wheel, { passive: false });
+      viewport.addEventListener('wheel', wheel, { passive: false });
       viewport.addEventListener('focusin', focusIn);
       viewport.addEventListener('focusout', focusOut);
       viewport.addEventListener('dragstart', preventDrag);
@@ -286,7 +306,7 @@ export function useGalleryMotion({ scope, mode, reducedMotion, onScrollSound }: 
         window.removeEventListener('pointercancel', up);
         root.removeEventListener('pointerleave', leave);
         viewport.removeEventListener('click', click, true);
-        root.removeEventListener('wheel', wheel);
+        viewport.removeEventListener('wheel', wheel);
         viewport.removeEventListener('focusin', focusIn);
         viewport.removeEventListener('focusout', focusOut);
         viewport.removeEventListener('dragstart', preventDrag);

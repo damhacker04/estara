@@ -36,6 +36,7 @@
   min-width: 0;
 }
 .image {
+  border-radius: var(--radius-photo);
   position: relative;
   display: block;
   width: 100%;

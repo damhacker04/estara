@@ -124,3 +124,16 @@ Efek mengikuti rekaman baru secara visual; belum ada klaim kesamaan shader atau 
 - Mask judul diberi ruang descender dan kolase dijauhkan sesuai ruang tersebut agar huruf g tidak tertutup foto.
 - Desktop 1651 × 871 dan mobile 384 × 824 diperiksa: jarak awal foto review sekitar 166 px / 150 px dari awal section, jarak foto-teks mobile 20 px, dan tidak ada overflow horizontal. Menu mobile Contact menutup dialog, memulihkan scroll, dan memberi fokus pada footer.
 - Typecheck, lint, format check dan production build lolos. Reduced motion tetap ditangani dalam kode; preferensi sistem belum diubah untuk pengujian.
+
+## Design study 15 — one-page dan proporsi mobile
+
+- Index, About dan Contact disusun dalam `/`; `/about` menjadi redirect `/#about`. Explore dan navigasi memakai anchor dengan fokus tujuan.
+- Galeri hero menerima wheel horizontal atau Shift+wheel; wheel vertikal tetap menggulir dokumen. Drag touch memiliki penguncian arah 5 px dan gain 1,65, dengan easing mobile lebih cepat.
+- Mobile menggunakan kartu DOM rasio 2:3, tanpa distorsi lensa. Canvas desktop diselaraskan dengan ukuran render dan memakai sudut membulat melalui shader. Semua wrapper foto memakai token radius 8–16 px.
+- Dua kolase About diganti deretan portrait 2:3 dengan loop horizontal, tombol jeda, dan fallback gulir manual untuk reduced motion.
+- Mask SplitText diberi ruang tambahan untuk ascender/descender dan overflow visible setelah entrance; pergantian kata menyiapkan posisi awal sebelum menampilkan kata berikutnya.
+- Intro mobile mempertahankan lima foto kecil tersebar, persentase di atas dan kontrol masuk di bawah setelah loading, sesuai referensi. Body dikunci selama intro.
+- Preview browser diperiksa pada 430 × 932, 390 × 650 dan 1651 × 871. Foto hero mobile terukur 193,5 × 290,25 px; wheel vertikal di galeri mengubah scroll dokumen, wheel horizontal mengubah posisi strip. Explore mencapai #about.
+- Pengujian ini memakai viewport browser desktop, bukan Safari pada iPhone fisik. Gesture touch dan reduced motion ditangani dalam kode, belum diverifikasi di perangkat fisik.
+- Reload desktop mengaktifkan renderer WebGL; tinggi canvas dan hero sama (871,33 px). Radius shader diperiksa secara visual. Endpoint lama `/about` mengembalikan HTTP 307 ke `/#about`.
+- Typecheck, lint, format check, production build dan git diff check lolos.

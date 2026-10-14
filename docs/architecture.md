@@ -4,11 +4,11 @@
 
 Satu aplikasi Next.js dengan modul per fitur. Fondasi bersifat design-first: folder ditambahkan ketika ada tanggung jawab konkret, bukan untuk mengisi struktur kosong.
 
-- `app`: routing dan metadata; homepage menyusun Hero.
+- `app`: routing dan metadata; homepage menyusun Hero dan About (termasuk footer Contact); `/about` mengarah ke `/#about`.
 - `modules/home/components`: intro, hero, dan album; markup, state interaksi tampilan, CSS Modules.
 - `modules/home/content`: data foto ilustrasi, kredit, metadata.
 - `modules/home/motion`: konfigurasi animasi, lifecycle GSAP, input drag/wheel, renderer WebGL, serta audio opt-in.
-- `modules/about`: halaman editorial `/about`, konten cerita Estara, kolase, carousel, dan hook GSAP/ScrollTrigger dengan cleanup dan reduced motion.
+- `modules/about`: section editorial `#about`, konten cerita Estara, deretan portrait horizontal, carousel, dan hook GSAP/ScrollTrigger dengan cleanup dan reduced motion.
 - `HomeExperienceProvider`: menyimpan status intro selama navigasi client agar kembali dari About tidak mengulang gate suara. Tidak menyimpan data pengguna atau mengaktifkan audio otomatis.
 - `shared`: komponen dan perilaku yang layak dipakai lebih dari satu fitur.
 - `config`: identitas situs.
