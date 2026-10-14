@@ -60,3 +60,14 @@ Efek mengikuti rekaman baru secara visual; belum ada klaim kesamaan shader atau 
 - Mobile 390 × 844 diperiksa untuk layout editorial, grid dan zoom; lebar dokumen 390 px.
 - Jalur masuk dengan/tanpa suara diuji. Audio sintetis diubah dari nada menjadi burst mekanis rana/roda kamera dengan throttle 55 ms; kualitas bunyi belum dinilai melalui pendengaran.
 - Warning ukuran gambar selama pembesaran ditangani dengan sizes sesuai rasio viewport; dua foto awal album dimuat eager.
+
+## Design study 07 — revisi mobile
+
+- Album 430 × 932: caption di atas foto, margin 20 px, foto 390 px satu kolom; kapsul bawah tidak tampil.
+- Album 320 × 740: lebar dokumen 320 px, foto 280 px tanpa overflow horizontal.
+- Menu → INDEX memperlihatkan wordmark Estara sebelum galeri kembali.
+- Resize saat menu terbuka memulihkan interaksi desktop. CHANGE VIEW desktop masih berganti menjadi grid dengan ikon tiga lingkaran; kembali ke mobile memulihkan satu kolom meski state grid aktif.
+- Pembesaran foto mobile masih membuka dialog foto tersendiri.
+- Pilihan intro berjarak 28 px. Fill diubah menjadi bidang rata yang naik dari bawah.
+- Burst klik dipersingkat dari 155 ms menjadi 73 ms dan gain diturunkan. Kualitas bunyi belum dinilai melalui pendengaran.
+- Typecheck, lint, format dan production build berhasil. Reduced motion ditangani dalam kode, belum diuji dengan perubahan preferensi sistem.

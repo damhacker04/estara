@@ -32,6 +32,7 @@ export function Album({
   const ref = useRef<HTMLDialogElement>(null);
   const scroll = useRef<HTMLDivElement>(null);
   const [grid, setGrid] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const busy = useRef(false);
   const [zoom, setZoom] = useState<ZoomSelection | null>(null);
   const reduced = useReducedMotion();
@@ -45,7 +46,13 @@ export function Album({
     dialog.showModal();
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    const mobile = window.matchMedia('(max-width: 600px)');
+    const resetMenu = () => {
+      if (!mobile.matches) setMenuOpen(false);
+    };
+    mobile.addEventListener('change', resetMenu);
     return () => {
+      mobile.removeEventListener('change', resetMenu);
       document.body.style.overflow = previous;
       dialog.close();
     };
@@ -66,6 +73,19 @@ export function Album({
         { backgroundColor: 'transparent' },
         { backgroundColor: 'var(--color-paper)', duration: 0.7 },
       );
+      if (window.matchMedia('(max-width: 600px)').matches) {
+        tl.from(
+          '[data-album-copy]',
+          { opacity: 0, y: 22, duration: 0.7, stagger: 0.09, ease: 'power3.out' },
+          0.2,
+        );
+        tl.from(
+          figures,
+          { opacity: 0, y: 60, duration: 1, stagger: 0.025, ease: 'power3.out' },
+          0.35,
+        );
+        return;
+      }
       const stackWidth = Math.min(window.innerWidth * 0.2, 290);
       figures.forEach((figure, i) => {
         const bounds = figure.getBoundingClientRect();
@@ -133,11 +153,50 @@ export function Album({
       aria-label={`Album ${selection.photo.title}`}
       onCancel={(e) => {
         e.preventDefault();
-        close();
+        if (menuOpen) setMenuOpen(false);
+        else close();
       }}
     >
-      <div ref={scroll} className={styles.scroller} onScroll={onScrollSound}>
+      <div className={styles.mobileNavigation}>
+        <button
+          className={styles.menuToggle}
+          aria-expanded={menuOpen}
+          aria-controls="album-mobile-menu"
+          onClick={() => {
+            onSound();
+            setMenuOpen(!menuOpen);
+          }}
+        >
+          {menuOpen ? 'close' : 'menu'}
+        </button>
+        <nav
+          id="album-mobile-menu"
+          className={styles.mobileMenu}
+          hidden={!menuOpen}
+          aria-label="Navigasi album"
+        >
+          <button onClick={close}>INDEX</button>
+        </nav>
+      </div>
+      <div ref={scroll} className={styles.scroller} onScroll={onScrollSound} inert={menuOpen}>
         <div className={styles.layout} data-grid={grid}>
+          <aside className={styles.description} data-album-ui>
+            <h2 data-album-copy>{selection.photo.title}</h2>
+            <p data-album-copy>
+              Merayakan perjalanan, senyum lega, dan orang-orang yang membuat hari wisudamu berarti.
+            </p>
+            <div className={styles.metadata} data-album-copy>
+              <h3>INFO:</h3>
+              <dl>
+                {albumInfo.map(({ label, value }) => (
+                  <div key={label}>
+                    <dt>{label}:</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </aside>
           <div className={styles.photos}>
             {photos.map((photo, i) => (
               <figure
@@ -171,7 +230,7 @@ export function Album({
                     src={photo.src}
                     alt={photo.alt}
                     fill
-                    sizes={grid ? '(max-width:600px) 30vw, 15vw' : '(max-width:600px) 55vw, 55vw'}
+                    sizes={grid ? '(max-width:600px) 91vw, 15vw' : '(max-width:600px) 91vw, 55vw'}
                     loading={i < 2 ? 'eager' : 'lazy'}
                     style={{
                       objectFit: 'cover',
@@ -184,23 +243,6 @@ export function Album({
               </figure>
             ))}
           </div>
-          <aside className={styles.description} data-album-ui>
-            <h2>{selection.photo.title}</h2>
-            <p>
-              Merayakan perjalanan, senyum lega, dan orang-orang yang membuat hari wisudamu berarti.
-            </p>
-            <div className={styles.metadata}>
-              <h3>INFO:</h3>
-              <dl>
-                {albumInfo.map(({ label, value }) => (
-                  <div key={label}>
-                    <dt>{label}:</dt>
-                    <dd>{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          </aside>
         </div>
       </div>
       <nav className={styles.view} data-album-ui aria-label="Tampilan album">

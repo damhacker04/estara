@@ -64,3 +64,11 @@ Rekaman menunjukkan galeri diam tanpa input, sehingga autoplay kini opsional. Ti
 - Suara rana mekanis saat klik dan ratchet roda kamera saat scroll/drag; hanya setelah opt-in. Sumber suara disintesis sendiri, bukan audio situs referensi.
 - Menutup album memulai wordmark Estara sebelum galeri ditampilkan kembali. Timeline hero terpisah dari lifecycle album.
 - Video referensi: 20261014-0610-06.0679995.mp4 (24,37 dtk); video bug: 20261014-0616-59.5745501.mp4 (3 dtk).
+
+## Iterasi 07 — album mobile dan suara lebih ringan
+
+- Pada layar hingga 600 px, caption dan INFO mendahului foto satu kolom. Margin samping 20 px, judul 18 px dan isi 16 px mengikuti ukuran referensi mobile 430 × 932.
+- Pembukaan mobile menggunakan reveal teks dan foto dari bawah. Transisi tumpukan dan kontrol CHANGE VIEW / CLOSE tetap khusus desktop.
+- Menu di atas album menyediakan INDEX untuk kembali ke wordmark Estara. Escape menutup menu terlebih dahulu sebelum album.
+- Jarak pilihan suara mobile menjadi 28 px. Hover pilihan suara memakai fill rata dari bawah tanpa gelombang, termasuk desktop.
+- Klik rana lebih singkat dan pelan, dengan frekuensi rendah dikurangi. Efek scroll dan aturan opt-in tetap berlaku.

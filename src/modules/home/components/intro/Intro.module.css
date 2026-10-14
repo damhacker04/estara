@@ -110,7 +110,7 @@
     top: 32%;
   }
   .choices {
-    gap: 3px;
+    gap: 28px;
   }
   .choices button {
     font-size: 11px;
@@ -136,14 +136,13 @@
   content: '';
   position: absolute;
   z-index: -1;
-  inset: -180% -25% 0;
+  inset: 0;
   background: #a194b3;
-  border-radius: 44% 48% 0 0;
-  transform: translateY(103%) rotate(-8deg);
-  transition: transform 0.8s cubic-bezier(0.22, 0.68, 0, 1);
+  transform: translateY(100%);
+  transition: transform 0.45s cubic-bezier(0.22, 0.68, 0, 1);
 }
 .choices button:first-child:is(:hover, :focus-visible)::before {
-  transform: translateY(0) rotate(8deg);
+  transform: translateY(0);
 }
 .buttonLabel {
   position: relative;

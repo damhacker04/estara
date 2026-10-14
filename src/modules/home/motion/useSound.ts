@@ -38,8 +38,8 @@ export function useSound() {
     const bursts =
       kind === 'click'
         ? [
-            { offset: 0, duration: 0.055, frequency: 1800, volume: 0.19 },
-            { offset: 0.075, duration: 0.08, frequency: 950, volume: 0.13 },
+            { offset: 0, duration: 0.028, frequency: 2700, volume: 0.085 },
+            { offset: 0.038, duration: 0.035, frequency: 2200, volume: 0.045 },
           ]
         : [{ offset: 0, duration: 0.018, frequency: 2800, volume: 0.055 }];
     bursts.forEach(({ offset, duration, frequency, volume }) => {
