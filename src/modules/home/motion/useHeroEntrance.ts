@@ -30,7 +30,7 @@ export function useHeroEntrance(
           };
           tl.fromTo(
             letter,
-            { ...offset, opacity: 0 },
+            { ...offset, opacity: entrance > 0 ? 1 : 0 },
             { ...offset, opacity: 1, duration: 0.45 },
             0,
           );

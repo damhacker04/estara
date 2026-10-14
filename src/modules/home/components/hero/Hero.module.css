@@ -137,9 +137,10 @@
   border-radius: 30px;
   background: var(--color-ink);
   color: var(--color-paper);
-  font-size: 10px;
-  font-weight: 600;
-  padding: 9px 10px;
+  font-size: clamp(11px, 0.83333vw, 16px);
+  line-height: 1;
+  font-weight: 500;
+  padding: 0.75em;
   min-height: 30px;
   white-space: nowrap;
   transition: background 0.25s;
@@ -401,8 +402,8 @@
     top: 24.7%;
   }
   .modeButton {
-    font-size: 8px;
-    padding: 8px 10px;
+    font-size: 11px;
+    padding: 0.75em;
   }
 
   .photoCard {
@@ -569,4 +570,8 @@
   .letterRa {
     right: 8%;
   }
+}
+
+.hero[data-album-hidden='true'] {
+  visibility: hidden;
 }

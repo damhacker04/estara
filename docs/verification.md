@@ -48,3 +48,15 @@ Efek mengikuti rekaman baru secara visual; belum ada klaim kesamaan shader atau 
 - Mobile 390 × 844: lebar dokumen 390 px, tidak ada gambar gagal dimuat, posisi huruf bawah tetap di dalam layar.
 
 - Pengujian ulang sesudah perbaikan batas loop: klik penanda 13 lalu 1 mengaktifkan penanda yang tepat; console tanpa warning/error. Typecheck, lint, format, dan production build berhasil.
+
+## Design study 06 — intro, album, zoom dan suara kamera
+
+- Dua video baru dianalisis pada frame pembesaran/pan/kembali dan penutupan album.
+- Ukuran teks/tombol pembuka dan Change Animation dibandingkan dengan computed styles referensi; file font referensi tidak diambil.
+- Hover isi lavender pada pilihan suara terlihat; pilihan tanpa suara memiliki underline hover/fokus.
+- Album menampilkan judul ekstra tebal, INFO, nomor [001], dan satu kapsul CHANGE VIEW / CLOSE. Label SESI, ilustrasi dan kredit album sudah dihapus.
+- CHANGE VIEW mengubah layout menjadi grid. Foto dari layout editorial dan grid mobile dapat diperbesar, dipan, dan dikembalikan; Escape zoom tidak menutup album induknya.
+- Rangkaian screenshot CLOSE setelah pemisahan context GSAP menunjukkan logo utuh sebelum huruf menyebar dan galeri kembali, tanpa kilatan strip lama.
+- Mobile 390 × 844 diperiksa untuk layout editorial, grid dan zoom; lebar dokumen 390 px.
+- Jalur masuk dengan/tanpa suara diuji. Audio sintetis diubah dari nada menjadi burst mekanis rana/roda kamera dengan throttle 55 ms; kualitas bunyi belum dinilai melalui pendengaran.
+- Warning ukuran gambar selama pembesaran ditangani dengan sizes sesuai rasio viewport; dua foto awal album dimuat eager.

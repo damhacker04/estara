@@ -1,46 +1,71 @@
 'use client';
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, useCallback } from 'react';
 
-/** Original synthesized accents. No audio is played before an explicit opt-in. */
+/** Original mechanical camera accents, gated by the intro's explicit opt-in. */
 export function useSound() {
   const audio = useRef<AudioContext | null>(null);
+  const noise = useRef<AudioBuffer | null>(null);
   const enabled = useRef(false);
+  const lastScroll = useRef(-1);
   useEffect(
     () => () => {
       void audio.current?.close();
     },
     [],
   );
-  const setEnabled = (value: boolean) => {
+  const setEnabled = useCallback(async (value: boolean) => {
     enabled.current = value;
     if (value) {
       audio.current ??= new AudioContext();
-      void audio.current.resume();
+      await audio.current.resume();
     } else {
-      void audio.current?.suspend();
+      await audio.current?.suspend();
     }
-  };
-  const play = (kind: 'click' | 'transition' = 'click') => {
+  }, []);
+  const play = useCallback((kind: 'click' | 'scroll' = 'click') => {
     const context = audio.current;
-    if (!enabled.current || !context) return;
-    const oscillator = context.createOscillator(),
-      gain = context.createGain();
-    oscillator.connect(gain);
-    gain.connect(context.destination);
-    const t = context.currentTime,
-      duration = kind === 'click' ? 0.09 : 0.5;
-    oscillator.type = 'sine';
-    oscillator.frequency.setValueAtTime(kind === 'click' ? 640 : 180, t);
-    oscillator.frequency.exponentialRampToValueAtTime(70, t + duration);
-    gain.gain.setValueAtTime(0, t);
-    gain.gain.linearRampToValueAtTime(0.035, t + 0.008);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
-    oscillator.start(t);
-    oscillator.stop(t + duration);
-    oscillator.onended = () => {
-      oscillator.disconnect();
-      gain.disconnect();
-    };
-  };
-  return { setEnabled, play };
+    if (!enabled.current || !context || context.state !== 'running') return;
+    const now = context.currentTime;
+    if (kind === 'scroll' && now - lastScroll.current < 0.055) return;
+    if (kind === 'scroll') lastScroll.current = now;
+    if (!noise.current) {
+      const buffer = context.createBuffer(1, context.sampleRate * 0.25, context.sampleRate);
+      const samples = buffer.getChannelData(0);
+      for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+      noise.current = buffer;
+    }
+    // Two shutter curtains; a shorter, quieter toothed-wheel click while scrolling.
+    const bursts =
+      kind === 'click'
+        ? [
+            { offset: 0, duration: 0.055, frequency: 1800, volume: 0.19 },
+            { offset: 0.075, duration: 0.08, frequency: 950, volume: 0.13 },
+          ]
+        : [{ offset: 0, duration: 0.018, frequency: 2800, volume: 0.055 }];
+    bursts.forEach(({ offset, duration, frequency, volume }) => {
+      const source = context.createBufferSource();
+      const filter = context.createBiquadFilter();
+      const gain = context.createGain();
+      source.buffer = noise.current;
+      filter.type = 'bandpass';
+      filter.frequency.value = frequency;
+      filter.Q.value = 0.65;
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(context.destination);
+      const t = now + offset;
+      gain.gain.setValueAtTime(0, t);
+      gain.gain.linearRampToValueAtTime(volume, t + 0.002);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+      source.start(t);
+      source.stop(t + duration);
+      source.onended = () => {
+        source.disconnect();
+        filter.disconnect();
+        gain.disconnect();
+      };
+    });
+  }, []);
+  const scroll = useCallback(() => play('scroll'), [play]);
+  return { setEnabled, play, scroll };
 }

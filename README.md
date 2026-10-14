@@ -37,12 +37,12 @@ docs/                     Arsitektur, arah desain, anotasi, rencana bisnis
 
 ## Kontrol hero
 
-- Intro menampilkan kolase foto dan progres pemuatan, lalu pilihan masuk dengan/tanpa suara. Suara sintetis orisinal hanya aktif setelah opt-in.
+- Intro menampilkan kolase foto dan progres pemuatan, lalu pilihan masuk dengan/tanpa suara. Suara rana saat klik dan klik roda kamera saat scroll disintesis secara orisinal, hanya aktif setelah opt-in.
 
 - Galeri diam saat awal dan bergerak hanya saat menerima input.
 - Drag/swipe, scroll di seluruh hero, tombol panah, atau tombol penanda bawah untuk menjelajah. Hover foto memberikan spotlight.
 - `CHANGE ANIMATION` menjalankan satu putaran cepat dengan kilatan bloom dan RGB, lalu kembali ke posisi semula. Arah lensa saat tombol ditekan mengikuti mode yang baru dipilih, sama seperti saat scroll.
-- Klik foto untuk transisi tumpukan menuju album editorial. `GRID` / `GALLERY VIEW` mengubah layout dengan GSAP Flip. `CLOSE` / Escape kembali ke hero.
+- Klik foto untuk transisi tumpukan menuju album editorial. `CHANGE VIEW` mengubah layout dengan GSAP Flip. Klik foto album membuka zoom penuh dengan pan; CLOSE/Escape pada zoom mengembalikan foto ke tempat asal. `CLOSE` / Escape kembali ke hero.
 - ABOUT dan CONTACT membuka panel. CONTACT menuju Instagram resmi yang diberikan pemilik proyek.
 - Reduced motion menonaktifkan entrance dan distorsi lensa.
 

@@ -10,6 +10,7 @@ interface Options {
   scope: RefObject<HTMLDivElement | null>;
   mode: GalleryMode;
   reducedMotion: boolean;
+  onScrollSound: () => void;
 }
 interface Actions {
   step: (direction: number) => void;
@@ -18,7 +19,14 @@ interface Actions {
 }
 const wrap = (value: number, width: number) => (((value % width) + width) % width) - width;
 
-export function useGalleryMotion({ scope, mode, reducedMotion }: Options) {
+export function useGalleryMotion({ scope, mode, reducedMotion, onScrollSound }: Options) {
+  const scrollSound = useRef(onScrollSound);
+  useGSAP(
+    () => {
+      scrollSound.current = onScrollSound;
+    },
+    { dependencies: [onScrollSound] },
+  );
   const position = useRef({ target: 0, current: 0 });
   const controls = useRef({ mode });
   const actions = useRef<Actions | null>(null);
@@ -200,6 +208,7 @@ export function useGalleryMotion({ scope, mode, reducedMotion }: Options) {
         lastX = event.clientX;
         moved += Math.abs(distance);
         position.current.target += distance;
+        if (Math.abs(distance) > 2) scrollSound.current();
         if (moved > 6) suppressClick = true;
       };
       const up = () => {
@@ -222,6 +231,7 @@ export function useGalleryMotion({ scope, mode, reducedMotion }: Options) {
         event.preventDefault();
         interrupt();
         focused = false;
+        if (event.deltaX || event.deltaY) scrollSound.current();
         const units = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? root.clientHeight : 1;
         position.current.target -=
           (Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY) *

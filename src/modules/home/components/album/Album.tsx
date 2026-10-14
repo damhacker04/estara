@@ -8,6 +8,8 @@ import { Flip } from 'gsap/Flip';
 import { heroPhotos, type HeroPhoto } from '../../content/hero.content';
 import { useReducedMotion } from '@/shared/motion/useReducedMotion';
 import styles from './Album.module.css';
+import { PhotoZoom, type ZoomSelection } from './PhotoZoom';
+import { albumInfo } from '../../content/album.content';
 
 gsap.registerPlugin(Flip);
 export interface AlbumSelection {
@@ -18,15 +20,20 @@ export function Album({
   selection,
   onClose,
   onSound,
+  onScrollSound,
+  onCloseStart,
 }: {
   selection: AlbumSelection;
   onClose: () => void;
   onSound: () => void;
+  onScrollSound: () => void;
+  onCloseStart: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const scroll = useRef<HTMLDivElement>(null);
   const [grid, setGrid] = useState(false);
   const busy = useRef(false);
+  const [zoom, setZoom] = useState<ZoomSelection | null>(null);
   const reduced = useReducedMotion();
   const photos = [
     selection.photo,
@@ -108,13 +115,17 @@ export function Album({
         },
       });
     })();
-  const close = () =>
+  const close = () => {
+    if (busy.current) return;
+    busy.current = true;
+    onSound();
+    // Start the hero outside the album GSAP context so unmounting the album
+    // cannot revert the newly created wordmark entrance timeline.
+    flushSync(onCloseStart);
     contextSafe(() => {
-      if (busy.current) return;
-      busy.current = true;
-      onSound();
-      gsap.to(ref.current, { opacity: 0, duration: reduced ? 0 : 0.5, onComplete: onClose });
+      gsap.to(ref.current, { opacity: 0, duration: reduced ? 0 : 0.3, onComplete: onClose });
     })();
+  };
   return (
     <dialog
       ref={ref}
@@ -125,10 +136,7 @@ export function Album({
         close();
       }}
     >
-      <button className={styles.close} onClick={close} data-album-ui>
-        CLOSE
-      </button>
-      <div ref={scroll} className={styles.scroller}>
+      <div ref={scroll} className={styles.scroller} onScroll={onScrollSound}>
         <div className={styles.layout} data-grid={grid}>
           <div className={styles.photos}>
             {photos.map((photo, i) => (
@@ -138,20 +146,41 @@ export function Album({
                 data-flip-id={`album-${i}`}
                 className={styles.figure}
               >
-                <div className={styles.image}>
+                <button
+                  className={styles.image}
+                  aria-label={`Perbesar foto ${i + 1}`}
+                  onClick={(event) => {
+                    if (busy.current) return;
+                    const trigger = event.currentTarget;
+                    const rect = trigger.getBoundingClientRect();
+                    onSound();
+                    setZoom({
+                      photo,
+                      trigger,
+                      monochrome: i % 4 === 1,
+                      rect: {
+                        left: rect.left,
+                        top: rect.top,
+                        width: rect.width,
+                        height: rect.height,
+                      },
+                    });
+                  }}
+                >
                   <Image
                     src={photo.src}
                     alt={photo.alt}
                     fill
-                    sizes={grid ? '15vw' : '(max-width:600px) 90vw, 55vw'}
+                    sizes={grid ? '(max-width:600px) 30vw, 15vw' : '(max-width:600px) 55vw, 55vw'}
+                    loading={i < 2 ? 'eager' : 'lazy'}
                     style={{
                       objectFit: 'cover',
                       objectPosition: photo.position,
                       filter: i % 4 === 1 ? 'grayscale(1)' : 'none',
                     }}
                   />
-                </div>
-                <figcaption>({String(i + 1).padStart(2, '0')})</figcaption>
+                </button>
+                <figcaption>[{String(i + 1).padStart(3, '0')}]</figcaption>
               </figure>
             ))}
           </div>
@@ -160,37 +189,38 @@ export function Album({
             <p>
               Merayakan perjalanan, senyum lega, dan orang-orang yang membuat hari wisudamu berarti.
             </p>
-            <dl>
-              <dt>SESI</dt>
-              <dd>{selection.photo.category}</dd>
-              <dt>ESTARA</dt>
-              <dd>Graduation photography</dd>
-            </dl>
-            <p className={styles.credit}>Foto ilustrasi, bukan portofolio Estara.</p>
-            <a href={selection.photo.creditUrl} target="_blank" rel="noopener noreferrer">
-              Foto pembuka: {selection.photo.credit} ↗
-            </a>
+            <div className={styles.metadata}>
+              <h3>INFO:</h3>
+              <dl>
+                {albumInfo.map(({ label, value }) => (
+                  <div key={label}>
+                    <dt>{label}:</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
           </aside>
         </div>
       </div>
-      <div className={styles.view} data-album-ui aria-label="Tampilan album">
-        <button
-          aria-pressed={!grid}
-          onClick={() => {
-            if (grid) changeView();
-          }}
-        >
-          GALLERY VIEW
+      <nav className={styles.view} data-album-ui aria-label="Tampilan album">
+        <button aria-pressed={grid} onClick={changeView}>
+          <span className={styles.gridIcon} aria-hidden="true">
+            ⊞
+          </span>{' '}
+          CHANGE VIEW
         </button>
-        <button
-          aria-pressed={grid}
-          onClick={() => {
-            if (!grid) changeView();
-          }}
-        >
-          GRID
-        </button>
-      </div>
+        <button onClick={close}>CLOSE</button>
+      </nav>
+      {zoom && (
+        <PhotoZoom
+          selection={zoom}
+          reduced={reduced}
+          onClose={() => setZoom(null)}
+          onSound={onSound}
+          onScrollSound={onScrollSound}
+        />
+      )}
     </dialog>
   );
 }

@@ -112,14 +112,14 @@ export function Intro({
           <p>
             THIS SITE USES SOUND EFFECTS TO
             <br />
-            ENHANCE THE FEELING OF MEMORIES
+            ENHANCE THE FEELING OF IMMERSION
           </p>
           <div className={styles.choices}>
             <button disabled={leaving} onClick={() => enter(true)}>
-              START WITH SOUND
+              <span className={styles.buttonLabel}>START WITH SOUND</span>
             </button>
             <button disabled={leaving} onClick={() => enter(false)}>
-              START WITHOUT SOUND
+              <span>START WITHOUT SOUND</span>
             </button>
           </div>
         </div>

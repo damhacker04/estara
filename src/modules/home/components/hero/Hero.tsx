@@ -23,6 +23,7 @@ export function Hero() {
   const [selection, setSelection] = useState<AlbumSelection | null>(null);
   const [started, setStarted] = useState(false);
   const [entrance, setEntrance] = useState(0);
+  const [returning, setReturning] = useState(false);
   const sound = useSound();
   const reducedMotion = useReducedMotion();
   useHeroEntrance(scope, started, entrance);
@@ -32,17 +33,22 @@ export function Hero() {
       {!started && (
         <Intro
           onPrepareSound={(enabled) => {
-            sound.setEnabled(enabled);
+            void sound.setEnabled(enabled).then(() => {
+              if (enabled) sound.play();
+            });
           }}
           onEnter={() => {
             setStarted(true);
-            sound.play('transition');
           }}
         />
       )}
       <section
         ref={scope}
         data-started={started}
+        data-album-hidden={selection !== null && !returning}
+        onClickCapture={(event) => {
+          if ((event.target as Element).closest('button, a')) sound.play();
+        }}
         inert={!started || selection !== null}
         className={styles.hero}
         aria-label="Estara graduation photography"
@@ -76,7 +82,6 @@ export function Hero() {
           <button
             className={styles.modeButton}
             onClick={() => {
-              sound.play();
               setMode((value) => (value === 'ribbon' ? 'wave' : 'ribbon'));
             }}
             aria-pressed={mode === 'wave'}
@@ -92,9 +97,10 @@ export function Hero() {
         <HeroGallery
           mode={mode}
           reducedMotion={reducedMotion}
+          onScrollSound={sound.scroll}
           onSelect={(photo, element) => {
             const rect = element.getBoundingClientRect();
-            sound.play('transition');
+
             setSelection({
               photo,
               rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
@@ -117,7 +123,7 @@ export function Hero() {
               <p>Estara mengabadikan momen itu. Personal, hangat, dan penuh cerita.</p>
               <div className={styles.infoNote}>
                 Preview desain awal. Foto di galeri adalah ilustrasi dari Unsplash, bukan portofolio
-                asli Estara. Kredit tersedia saat foto dibuka.
+                asli Estara.
               </div>
             </div>
           ) : (
@@ -149,10 +155,15 @@ export function Hero() {
       {selection && (
         <Album
           selection={selection}
-          onSound={() => sound.play('transition')}
+          onSound={sound.play}
+          onScrollSound={sound.scroll}
+          onCloseStart={() => {
+            setReturning(true);
+            setEntrance((v) => v + 1);
+          }}
           onClose={() => {
             setSelection(null);
-            setEntrance((v) => v + 1);
+            setReturning(false);
           }}
         />
       )}

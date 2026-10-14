@@ -53,3 +53,14 @@ Rekaman menunjukkan galeri diam tanpa input, sehingga autoplay kini opsional. Ti
 - Kontrol suara dan play/pause hero dihapus; galeri tidak autoplay.
 - Artwork logo dibagi E / s / ta / ra; ta mengisi sudut kiri bawah, ra tetap kanan bawah.
 - Pilihan suara pada intro serta kredit ilustrasi dalam About/album tetap tersedia.
+
+## Iterasi 06 — album, intro, audio dan CLOSE
+
+- CLOSE bagian atas album dihapus; kontrol bawah diperbesar menjadi CHANGE VIEW (ikon grid) dan CLOSE dalam satu kapsul.
+- Panel kanan memakai judul 800, isi 700, INFO tebal dengan data contoh yang diberikan pengguna. SESI/kategori, label ilustrasi dan kredit di panel album dihapus; informasi ilustrasi tetap di About dan kredit aset tetap di dokumentasi.
+- Nomor foto memakai [001], [002], dan seterusnya.
+- Klik foto album memperbesar dari posisi asal menjadi foto layar penuh; pointer, sentuhan dan wheel mengubah bagian foto yang terlihat. CLOSE/Escape mengembalikan ke posisi asal tanpa menutup album.
+- Tombol pembuka mengikuti ukuran relatif referensi: pilihan suara terisi gelombang lavender saat hover/fokus, pilihan tanpa suara memiliki underline animasi. Teks tengah dan tombol Change Animation memakai ukuran sekitar 0,83333vw dengan batas responsif.
+- Suara rana mekanis saat klik dan ratchet roda kamera saat scroll/drag; hanya setelah opt-in. Sumber suara disintesis sendiri, bukan audio situs referensi.
+- Menutup album memulai wordmark Estara sebelum galeri ditampilkan kembali. Timeline hero terpisah dari lifecycle album.
+- Video referensi: 20261014-0610-06.0679995.mp4 (24,37 dtk); video bug: 20261014-0616-59.5745501.mp4 (3 dtk).

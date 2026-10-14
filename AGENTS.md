@@ -6,7 +6,7 @@
 - Gunakan CSS Modules dan token src/styles/tokens.css. UI tidak mengandung aturan bisnis atau kredensial.
 - Tempatkan GSAP di hook motion dengan cleanup listener, ticker, observer, dan context; hormati prefers-reduced-motion.
 - Pertahankan keyboard navigation, semantic controls, dan mobile layout. Sesuai anotasi terbaru, galeri hanya bergerak melalui input; tidak ada autoplay, tombol play/pause, atau kontrol suara di hero.
-- Jangan menyatakan foto contoh sebagai karya Estara. Pertahankan kredit dan penanda ilustrasi di About/album/dokumentasi sampai aset resmi tersedia; label ilustrasi di hero dihapus sesuai anotasi.
+- Jangan menyatakan foto contoh sebagai karya Estara. Pertahankan kredit dan penanda ilustrasi di About/dokumentasi sampai aset resmi tersedia; label ilustrasi di hero dan album serta tautan kredit dalam album dihapus sesuai anotasi.
 - Font GT Super Display dan PP Neue Montreal hanya dipasang bila file webfont berlisensi diberikan. Jangan mengambil file font dari situs referensi.
 - Jalankan pemeriksaan yang relevan sebelum commit. CI mencakup typecheck, lint, format:check, build.
 - Git root adalah folder estara ini. Jangan stage folder induk, preview lama, secret, build output, atau node_modules.

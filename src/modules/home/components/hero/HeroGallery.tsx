@@ -10,12 +10,13 @@ import styles from './Hero.module.css';
 interface Props {
   mode: GalleryMode;
   reducedMotion: boolean;
+  onScrollSound: () => void;
   onSelect: (photo: HeroPhoto, element: HTMLButtonElement) => void;
 }
 
-export function HeroGallery({ mode, reducedMotion, onSelect }: Props) {
+export function HeroGallery({ mode, reducedMotion, onSelect, onScrollSound }: Props) {
   const scope = useRef<HTMLDivElement>(null);
-  const { step, seek } = useGalleryMotion({ scope, mode, reducedMotion });
+  const { step, seek } = useGalleryMotion({ scope, mode, reducedMotion, onScrollSound });
 
   return (
     <>
