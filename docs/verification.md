@@ -102,3 +102,14 @@ Efek mengikuti rekaman baru secara visual; belum ada klaim kesamaan shader atau 
 - Pada mobile 384 × 824, computed styles memastikan caption Cormorant Garamond 500 (21,12 px), menu DM Sans 500 (15 px), judul album Cormorant Garamond 500 (28 px), dan isi DM Sans 400 (16 px, line-height 24,8 px).
 - Judul album menggunakan sentence case. Caption, judul, deskripsi dan footer diperiksa secara visual; lebar dokumen tetap 384 px tanpa overflow horizontal.
 - Font yang dibutuhkan dimuat lokal melalui @fontsource. Typecheck, lint, format dan production build lolos.
+
+## Design study 13 — komposisi dan motion referensi About
+
+- Rekaman 85,37 detik ditinjau melalui frame setiap empat detik; posisi dan ukuran elemen dibandingkan dengan halaman referensi langsung pada desktop 1651 × 871 serta mobile 430 × 932.
+- Navigasi bab bawah dihapus, termasuk state, observer dan CSS yang hanya dipakai navigasi tersebut.
+- Desktop 1651 × 871: kolase lima lapis, banner judul vertikal, kedua foto cerita di kiri, panel melebar, pergantian latar, foto carousel keluar ke kiri, kolase penutup dan footer diperiksa. Setelah reload, panel mencapai width 100% dan clip latar kedua mencapai inset(0%).
+- Mobile 384 × 824 dan 430 × 932: judul, kolase, footer, menu dan carousel diperiksa. Tidak ada overflow horizontal atau gambar gagal dimuat. Foto carousel diberi jarak 20 px di atas teks agar tidak menimpa baris pertama.
+- Tombol titik dan ArrowRight mengganti cerita, foto dan status aria-pressed. Mask teks keluar/masuk mengikuti pergantian cerita.
+- Escape menutup menu; body overflow kembali normal. Contact menutup menu lalu memindahkan fokus ke footer. Menu native menahan fokus selama terbuka.
+- Typecheck, lint, format check dan production build lolos. Reduced motion dipertahankan dalam kode; preferensi sistem belum diubah untuk pengujian.
+- Font, logo, isi dan foto tetap Estara/ilustrasi yang tersedia. Pemeriksaan ini tidak menyatakan kesamaan per piksel dengan Adovasio.

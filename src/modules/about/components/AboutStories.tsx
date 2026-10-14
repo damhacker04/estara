@@ -1,0 +1,129 @@
+'use client';
+
+import Image from 'next/image';
+import { useRef, useState } from 'react';
+import { useGSAP } from '@gsap/react';
+import gsap from 'gsap';
+import { SplitText } from 'gsap/SplitText';
+import { moments } from '../content/about.content';
+import styles from './About.module.css';
+
+gsap.registerPlugin(useGSAP, SplitText);
+export function AboutStories() {
+  const scope = useRef<HTMLElement>(null);
+  const [slide, setSlide] = useState<{ active: number; previous: number | null }>({
+    active: 0,
+    previous: null,
+  });
+  const move = (index: number) =>
+    setSlide((value) =>
+      index === value.active ? value : { active: index, previous: value.active },
+    );
+  useGSAP(
+    () => {
+      const media = gsap.matchMedia();
+      media.add('(prefers-reduced-motion: no-preference)', () => {
+        const text = scope.current?.querySelector('[data-quote-copy]');
+        if (!text) return;
+        const split = SplitText.create(text, {
+          type: 'lines',
+          mask: 'lines',
+          autoSplit: true,
+          onSplit: (self) =>
+            gsap.from(self.lines, {
+              yPercent: 110,
+              duration: 0.85,
+              stagger: 0.08,
+              ease: 'power3.out',
+              delay: slide.previous === null ? 0 : 0.2,
+            }),
+        });
+        const outgoing = scope.current?.querySelector('[data-quote-outgoing]');
+        const previousSplit = outgoing
+          ? SplitText.create(outgoing, {
+              type: 'lines',
+              mask: 'lines',
+              onSplit: (self) =>
+                gsap.to(self.lines, {
+                  yPercent: -110,
+                  duration: 0.45,
+                  stagger: 0.04,
+                  ease: 'power3.in',
+                }),
+            })
+          : null;
+        return () => {
+          split.revert();
+          previousSplit?.revert();
+        };
+      });
+      return () => media.revert();
+    },
+    { scope, dependencies: [slide.active], revertOnUpdate: true },
+  );
+  return (
+    <section
+      ref={scope}
+      className={styles.stories}
+      aria-roledescription="carousel"
+      aria-label="Cerita hari wisuda"
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          move((slide.active + (e.key === 'ArrowRight' ? 1 : moments.length - 1)) % moments.length);
+        }
+      }}
+    >
+      <span className={styles.quoteMark} aria-hidden="true">
+        “
+      </span>
+      <div className={styles.quoteStage}>
+        {moments.map((item, index) => (
+          <div
+            key={item.photo}
+            className={styles.quotePhoto}
+            data-state={
+              index === slide.active ? 'active' : index === slide.previous ? 'previous' : 'hidden'
+            }
+            aria-hidden="true"
+          >
+            <Image src={item.photo} alt="" fill sizes="(max-width: 600px) 40vw, 26vw" />
+          </div>
+        ))}
+        {slide.previous !== null && (
+          <div
+            key={`out-${slide.previous}`}
+            className={`${styles.quoteCopy} ${styles.quoteOutgoing}`}
+            aria-hidden="true"
+          >
+            <div data-quote-outgoing>{moments[slide.previous].text}</div>
+          </div>
+        )}
+        <div key={slide.active} className={styles.quoteCopy}>
+          <div data-quote-copy>{moments[slide.active].text}</div>
+          <p>{moments[slide.active].title}</p>
+        </div>
+      </div>
+      <button
+        className={styles.nextClicker}
+        aria-label="Cerita berikutnya"
+        onClick={() => move((slide.active + 1) % moments.length)}
+      />
+      <div className={styles.dots}>
+        {moments.map((item, index) => (
+          <button
+            key={item.title}
+            aria-label={`Tampilkan cerita ${index + 1}`}
+            aria-pressed={slide.active === index}
+            onClick={() => move(index)}
+          >
+            <span />
+          </button>
+        ))}
+      </div>
+      <p className="sr-only" aria-live="polite">
+        {moments[slide.active].title} {slide.active + 1} dari {moments.length}
+      </p>
+    </section>
+  );
+}

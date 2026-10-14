@@ -1,10 +1,3 @@
-export const aboutSections = [
-  { id: 'tentang', label: 'Tentang' },
-  { id: 'cerita', label: 'Cerita kami' },
-  { id: 'pengalaman', label: 'Pengalaman' },
-  { id: 'contact', label: 'Mari bercerita' },
-] as const;
-
 export const moments = [
   {
     title: 'Untuk dirimu.',
