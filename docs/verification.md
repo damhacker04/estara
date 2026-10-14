@@ -147,3 +147,12 @@ Efek mengikuti rekaman baru secara visual; belum ada klaim kesamaan shader atau 
 - Footer mobile tidak memiliki transform sebelum maupun setelah scroll ke atas. Tingginya terukur sekitar 434 px, sebelumnya minimum 600 px; ruang copyright 32 px dan jarak dari portrait penutup 40 px. Gerakan horizontal portrait tetap dipertahankan.
 - Explore memakai fill gelap dari bawah pada hover/focus-visible; fokus keyboard terverifikasi dengan fill penuh dan teks terang.
 - Typecheck, lint, format check, production build dan git diff check lolos. Pengujian mobile memakai viewport browser, bukan perangkat iPhone fisik.
+
+## Design study 17 — autoplay, lensa mobile dan framing foto
+
+- Galeri hero berjalan otomatis 22 px/detik pada desktop dan mobile. Hover pada kartu menghentikan posisi tanpa sisa easing; galeri kembali berjalan ketika kursor keluar. Sampel desktop tetap pada -563,399 px selama hover dan bergerak setelah kursor keluar; mobile tetap pada -829,937 px selama hover dan kembali bergerak setelah keluar.
+- Input horizontal tetap menggerakkan galeri dengan efek lensa, termasuk mobile. Wheel vertikal di galeri mengubah scroll halaman dari 0 menjadi 932 px; posisi strip tetap ketika galeri berada di luar viewport.
+- WebGL mobile diaktifkan kembali. Canvas memakai tinggi hero aktual: pada viewport 390 × 650, hero dan canvas sama-sama 700 px, sehingga tidak terkompresi ke tinggi layar. Kartu dasar tetap memiliki rasio 2:3; tidak ada overflow horizontal.
+- Foto pada bagian Pengalaman mobile ditampilkan berurutan dengan teks, tanpa sticky crop dan dissolve. Foto pertama menggunakan rasio asli 1000:1503 dan foto kelompok 3:2, dengan object-fit contain. Pada viewport 430 × 932, foto kelompok berukuran sekitar 384,67 × 256,44 px dan keempat wajah terlihat utuh. Tampilan desktop mempertahankan pergantian latar sebelumnya.
+- Autoplay dijeda saat drag, fokus keyboard pada foto, dialog terbuka, tab tersembunyi, atau galeri keluar viewport; input manual memberi jeda 1,4 detik sebelum autoplay boleh berlanjut. Reduced motion menonaktifkan autoplay dan renderer lensa; jalur ini diperiksa dalam kode, preferensi sistem tidak diubah.
+- Typecheck, lint, format check, production build dan git diff check lolos. Pengujian mobile memakai viewport browser, bukan Safari pada iPhone fisik.

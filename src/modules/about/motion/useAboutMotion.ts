@@ -135,6 +135,7 @@ export function useAboutMotion(scope: RefObject<HTMLElement | null>, enabled: bo
             }),
           );
           gsap.utils.toArray<HTMLElement>('[data-photo-reveal]', root).forEach((mask) => {
+            if (mobile && mask.hasAttribute('data-cross-reveal')) return;
             const trigger = mask.hasAttribute('data-cross-reveal')
               ? root.querySelector('[data-cross-section]')
               : mask.parentElement;
@@ -190,28 +191,35 @@ export function useAboutMotion(scope: RefObject<HTMLElement | null>, enabled: bo
               },
             },
           );
-          const cross = root.querySelector('[data-cross-section]');
-          gsap.fromTo(
-            '[data-cross-first]',
-            { scale: 1.08 },
-            {
-              scale: 1,
-              yPercent: -7,
-              ease: 'none',
-              scrollTrigger: { trigger: cross, start: 'top top', end: 'bottom bottom', scrub: 0.8 },
-            },
-          );
-          // Finish the dissolve even when scrolling stops, so no ghosted frame is left visible.
-          const backgroundSwitch = gsap
-            .timeline({ defaults: { duration: 0.6, ease: 'power2.inOut' } })
-            .to('[data-cross-second]', { opacity: 1 }, 0)
-            .to('[data-cross-first]', { opacity: 0 }, 0);
-          ScrollTrigger.create({
-            trigger: root.querySelector('[data-scaling-paper]'),
-            start: 'top 10%',
-            animation: backgroundSwitch,
-            toggleActions: 'play none none reverse',
-          });
+          if (!mobile) {
+            const cross = root.querySelector('[data-cross-section]');
+            gsap.fromTo(
+              '[data-cross-first]',
+              { scale: 1.08 },
+              {
+                scale: 1,
+                yPercent: -7,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: cross,
+                  start: 'top top',
+                  end: 'bottom bottom',
+                  scrub: 0.8,
+                },
+              },
+            );
+            // Finish the dissolve even when scrolling stops, so no ghosted frame is left visible.
+            const backgroundSwitch = gsap
+              .timeline({ defaults: { duration: 0.6, ease: 'power2.inOut' } })
+              .to('[data-cross-second]', { opacity: 1 }, 0)
+              .to('[data-cross-first]', { opacity: 0 }, 0);
+            ScrollTrigger.create({
+              trigger: root.querySelector('[data-scaling-paper]'),
+              start: 'top 10%',
+              animation: backgroundSwitch,
+              toggleActions: 'play none none reverse',
+            });
+          }
           if (!mobile)
             gsap.fromTo(
               '[data-scaling-paper]',

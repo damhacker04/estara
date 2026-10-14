@@ -538,7 +538,32 @@
     line-height: 1.25;
   }
   .crossSection {
-    padding: 70svh 0 45svh;
+    display: grid;
+    padding: 0 var(--about-edge);
+  }
+  .crossBackdrop,
+  .crossWindow,
+  .crossWindow > .photoReveal {
+    display: contents;
+  }
+  .crossImage {
+    position: relative;
+    inset: auto;
+    grid-row: 1;
+    aspect-ratio: 1000 / 1503;
+    border-radius: var(--radius-photo);
+    overflow: hidden;
+  }
+  .crossImage:last-child {
+    grid-row: 3;
+    aspect-ratio: 3 / 2;
+    opacity: 1;
+  }
+  .crossImage img {
+    object-fit: contain;
+  }
+  .crossSection > .scalingPanel {
+    grid-row: 2;
   }
   .scalingPanel {
     padding: 80px 15px;

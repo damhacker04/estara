@@ -66,6 +66,14 @@ export function useGalleryMotion({ scope, mode, reducedMotion, onScrollSound }: 
       const effect = { pulse: 0 };
       const pointer = { x: -1000, y: -1000, active: false };
       let previous = position.current.current;
+      let inView = false;
+      let resumeAt = 0;
+      let autoDriving = false;
+      let lastBend = 0;
+      const visibilityObserver = new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+      });
+      visibilityObserver.observe(viewport);
       const items: LensItem[] = cards.map((card) => ({
         src: card.dataset.src!,
         x: card.offsetLeft,
@@ -82,15 +90,16 @@ export function useGalleryMotion({ scope, mode, reducedMotion, onScrollSound }: 
         canvas && !reducedMotion
           ? createLensRenderer(canvas, items, () => {
               rendererReady = true;
-              if (!mobile.matches) viewport.dataset.webgl = 'true';
+              viewport.dataset.webgl = 'true';
             })
           : null;
       const contextLost = () => {
+        rendererReady = false;
         delete viewport.dataset.webgl;
       };
       canvas?.addEventListener('webglcontextlost', contextLost);
       const measure = () => {
-        if (rendererReady && !mobile.matches) viewport.dataset.webgl = 'true';
+        if (rendererReady) viewport.dataset.webgl = 'true';
         else delete viewport.dataset.webgl;
         groupWidth = group.getBoundingClientRect().width;
         cards.forEach((card, i) =>
@@ -105,6 +114,8 @@ export function useGalleryMotion({ scope, mode, reducedMotion, onScrollSound }: 
       observer.observe(viewport);
       const xTo = gsap.quickSetter(track, 'x', 'px');
       const interrupt = () => {
+        resumeAt = performance.now() + heroMotion.autoplayResumeDelay;
+        autoDriving = false;
         tour?.kill();
         tour = null;
         effect.pulse = 0;
@@ -143,7 +154,40 @@ export function useGalleryMotion({ scope, mode, reducedMotion, onScrollSound }: 
       const render = (_time: number, delta: number) => {
         if (!groupWidth) return;
         const p = position.current;
-        const dt = Math.min(delta, 50) / 16.667;
+        const elapsed = Math.min(delta, 50);
+        const dt = elapsed / 16.667;
+        const currentX = focused ? p.current : wrap(p.current, groupWidth);
+        const hoveringCard =
+          pointer.active &&
+          items.some((item) => {
+            const localX = pointer.x - item.x - currentX;
+            const edge = (pointer.x / viewport.clientWidth - 0.5) * 2;
+            const height = item.height * Math.max(0.05, 1 + lastBend * edge * edge);
+            return (
+              localX >= 0 &&
+              localX <= item.width &&
+              Math.abs(pointer.y - root.clientHeight / 2) <= height / 2
+            );
+          });
+        const canAutoplay =
+          !reducedMotion &&
+          inView &&
+          !document.hidden &&
+          root.dataset.started === 'true' &&
+          !root.inert &&
+          !dragging &&
+          !focused &&
+          !hoveringCard &&
+          !tour &&
+          !document.querySelector('dialog[open]') &&
+          performance.now() >= resumeAt;
+        if (canAutoplay) {
+          p.target -= (heroMotion.autoplaySpeed * elapsed) / 1000;
+        } else if (autoDriving) {
+          // Stop the residual easing as soon as a photo is hovered or the gallery is hidden.
+          p.target = p.current;
+        }
+        autoDriving = canAutoplay;
         p.current +=
           (p.target - p.current) *
           (reducedMotion
@@ -161,6 +205,7 @@ export function useGalleryMotion({ scope, mode, reducedMotion, onScrollSound }: 
         // Mobile keeps the concave mode selected in the approved reference.
         const bend =
           (!mobile.matches && controls.current.mode === 'ribbon' ? -1 : 1) * strength + intro;
+        lastBend = bend;
         items.forEach((item, i) => {
           const localX = pointer.x - item.x - x;
           const edge = (pointer.x / viewport.clientWidth - 0.5) * 2;
@@ -179,15 +224,14 @@ export function useGalleryMotion({ scope, mode, reducedMotion, onScrollSound }: 
           cards[i].style.setProperty('--light-x', `${item.hover.x * 100}%`);
           cards[i].style.setProperty('--light-y', `${item.hover.y * 100}%`);
         });
-        if (!mobile.matches)
-          renderer?.draw(
-            viewport.clientWidth,
-            root.clientHeight,
-            x,
-            bend,
-            Math.min((strength + Math.abs(intro)) * 0.06, 0.09),
-            Math.min(strength + Math.abs(intro) * 0.5, 1.25),
-          );
+        renderer?.draw(
+          viewport.clientWidth,
+          root.clientHeight,
+          x,
+          bend,
+          Math.min((strength + Math.abs(intro)) * 0.06, 0.09),
+          Math.min(strength + Math.abs(intro) * 0.5, 1.25),
+        );
         const rawPhase = (((-p.current / groupWidth) % 1) + 1) % 1;
         const phase = rawPhase > 1 - 0.01 / groupWidth ? 0 : rawPhase;
         const progress = Math.min(1, (phase * groupWidth) / galleryTravel());
@@ -214,9 +258,10 @@ export function useGalleryMotion({ scope, mode, reducedMotion, onScrollSound }: 
         viewport.dataset.dragging = 'true';
       };
       const move = (event: PointerEvent) => {
-        const bounds = root.getBoundingClientRect();
+        const bounds = viewport.getBoundingClientRect();
         pointer.x = event.clientX - bounds.left;
-        pointer.y = event.clientY - bounds.top;
+        // The mobile strip sits at 45% of the hero, while desktop sits at 50%.
+        pointer.y = event.clientY - (bounds.top + bounds.height / 2) + root.clientHeight / 2;
         pointer.active = event.pointerType !== 'touch' && root.contains(event.target as Node);
         if (!dragging) return;
         if (!axis) {
@@ -234,6 +279,7 @@ export function useGalleryMotion({ scope, mode, reducedMotion, onScrollSound }: 
         if (moved > 6) suppressClick = true;
       };
       const up = () => {
+        if (dragging) resumeAt = performance.now() + heroMotion.autoplayResumeDelay;
         dragging = false;
         delete viewport.dataset.dragging;
       };
@@ -296,6 +342,7 @@ export function useGalleryMotion({ scope, mode, reducedMotion, onScrollSound }: 
       return () => {
         interrupt();
         observer.disconnect();
+        visibilityObserver.disconnect();
         renderer?.destroy();
         delete viewport.dataset.webgl;
         canvas?.removeEventListener('webglcontextlost', contextLost);
