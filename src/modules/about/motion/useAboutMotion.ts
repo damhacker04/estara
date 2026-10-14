@@ -227,21 +227,23 @@ export function useAboutMotion(scope: RefObject<HTMLElement | null>, enabled: bo
                 },
               },
             );
-          const footer = root.querySelector('#contact');
-          gsap.fromTo(
-            footer,
-            { yPercent: -35 },
-            {
-              yPercent: 0,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: footer,
-                start: 'top bottom',
-                end: 'bottom bottom',
-                scrub: true,
+          if (!mobile) {
+            const footer = root.querySelector('#contact');
+            gsap.fromTo(
+              footer,
+              { yPercent: -35 },
+              {
+                yPercent: 0,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: footer,
+                  start: 'top bottom',
+                  end: 'bottom bottom',
+                  scrub: true,
+                },
               },
-            },
-          );
+            );
+          }
           return () => {
             observer.disconnect();
             document.removeEventListener('visibilitychange', visible);

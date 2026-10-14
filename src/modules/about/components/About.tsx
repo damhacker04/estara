@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useId, useRef, useState, type MouseEvent } from 'react';
+import { useId, useRef, type MouseEvent } from 'react';
 import { site } from '@/config/site';
 import { heroPhotos } from '@/modules/home/content/hero.content';
 import { scrollToSection } from '@/shared/motion/scrollToSection';
@@ -48,10 +48,9 @@ export function AboutBrand() {
 }
 
 function Collage({ closing = false }: { closing?: boolean }) {
-  const [paused, setPaused] = useState(false);
   const photos = closing ? [...heroPhotos.slice(0, 5)].reverse() : heroPhotos.slice(0, 5);
   return (
-    <div className={styles.collage} data-paused={paused} aria-label="Galeri portrait wisuda">
+    <div className={styles.collage} aria-label="Galeri portrait wisuda">
       <div className={styles.ribbonTrack}>
         {[0, 1].map((copy) => (
           <div
@@ -71,13 +70,6 @@ function Collage({ closing = false }: { closing?: boolean }) {
           </div>
         ))}
       </div>
-      <button
-        className={styles.ribbonControl}
-        aria-pressed={paused}
-        onClick={() => setPaused((value) => !value)}
-      >
-        {paused ? 'Putar galeri' : 'Jeda galeri'}
-      </button>
     </div>
   );
 }

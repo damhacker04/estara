@@ -14,6 +14,7 @@ export function useSound() {
     [],
   );
   const setEnabled = useCallback(async (value: boolean) => {
+    value = value && !window.matchMedia('(max-width: 600px)').matches;
     enabled.current = value;
     if (value) {
       audio.current ??= new AudioContext();
@@ -24,7 +25,13 @@ export function useSound() {
   }, []);
   const play = useCallback((kind: 'click' | 'scroll' = 'click') => {
     const context = audio.current;
-    if (!enabled.current || !context || context.state !== 'running') return;
+    if (
+      !enabled.current ||
+      !context ||
+      context.state !== 'running' ||
+      window.matchMedia('(max-width: 600px)').matches
+    )
+      return;
     const now = context.currentTime;
     if (kind === 'scroll' && now - lastScroll.current < 0.055) return;
     if (kind === 'scroll') lastScroll.current = now;

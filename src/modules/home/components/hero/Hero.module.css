@@ -651,3 +651,30 @@
     bottom: 11%;
   }
 }
+
+.explore {
+  isolation: isolate;
+  overflow: hidden;
+  transition: color 0.35s ease;
+}
+.explore::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-ink);
+  transform: translateY(101%);
+  transition: transform 0.4s var(--ease-editorial);
+}
+.explore:is(:hover, :focus-visible) {
+  color: var(--color-paper);
+}
+.explore:is(:hover, :focus-visible)::before {
+  transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .explore,
+  .explore::before {
+    transition: none;
+  }
+}

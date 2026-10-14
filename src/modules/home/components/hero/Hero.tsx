@@ -37,10 +37,8 @@ export function Hero() {
             });
           }}
           onEnter={() => {
+            window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
             start();
-            requestAnimationFrame(() => {
-              if (location.hash) scrollToSection(location.hash.slice(1));
-            });
           }}
         />
       )}

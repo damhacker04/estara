@@ -5,7 +5,7 @@
 - Jaga routes di src/app tetap tipis. Komponen, konten, dan motion spesifik fitur berada di src/modules/<feature>.
 - Gunakan CSS Modules dan token src/styles/tokens.css. UI tidak mengandung aturan bisnis atau kredensial.
 - Tempatkan GSAP di hook motion dengan cleanup listener, ticker, observer, dan context; hormati prefers-reduced-motion.
-- Pertahankan keyboard navigation, semantic controls, dan mobile layout. Galeri hero hanya bergerak melalui input horizontal; scroll vertikal menuju section berikutnya. Tidak ada autoplay atau kontrol suara di hero. Deretan portrait About berjalan menyamping sesuai anotasi, dengan kontrol jeda dan fallback reduced motion.
+- Pertahankan keyboard navigation, semantic controls, dan mobile layout. Galeri hero hanya bergerak melalui input horizontal; scroll vertikal menuju section berikutnya. Tidak ada autoplay atau kontrol suara di hero. Deretan portrait About berjalan menyamping sesuai anotasi, tanpa tombol jeda sesuai anotasi terbaru; tetap sediakan fallback reduced motion. Intro mobile masuk otomatis tanpa suara; pembuka selalu dimulai dari hero. Footer mobile statis tanpa reveal scroll.
 - Jangan menyatakan foto contoh sebagai karya Estara. Pertahankan kredit dan penanda ilustrasi dalam dokumentasi sampai aset resmi tersedia; label/kredit pada hero, album, dan footer About dihapus sesuai anotasi. Ulasan dummy About diizinkan pengguna untuk preview dan diberi penanda contoh sampai ulasan asli tersedia.
 - Font GT Super Display dan PP Neue Montreal hanya dipasang bila file webfont berlisensi diberikan. Jangan mengambil file font dari situs referensi.
 - Jalankan pemeriksaan yang relevan sebelum commit. CI mencakup typecheck, lint, format:check, build.

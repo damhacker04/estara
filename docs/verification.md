@@ -137,3 +137,13 @@ Efek mengikuti rekaman baru secara visual; belum ada klaim kesamaan shader atau 
 - Pengujian ini memakai viewport browser desktop, bukan Safari pada iPhone fisik. Gesture touch dan reduced motion ditangani dalam kode, belum diverifikasi di perangkat fisik.
 - Reload desktop mengaktifkan renderer WebGL; tinggi canvas dan hero sama (871,33 px). Radius shader diperiksa secara visual. Endpoint lama `/about` mengembalikan HTTP 307 ke `/#about`.
 - Typecheck, lint, format check, production build dan git diff check lolos.
+
+## Design study 16 — pembuka, logo dan footer mobile
+
+- Video pengguna berdurasi 15,63 detik diperiksa melalui sembilan frame: setelah intro, halaman langsung berpindah ke About. Pembuka sebelumnya menjalankan hash URL; sekarang hash awal dibersihkan, scroll restoration dikendalikan selama intro, dan posisi selalu kembali ke hero. Anchor tetap bekerja setelah pembuka selesai.
+- Mobile 430 × 932 dari URL #about dan reload setelah #contact masuk otomatis tanpa gate suara, berakhir pada URL / dan scrollY 0. Desktop tetap menyediakan pilihan suara. Audio juga diabaikan ketika viewport mobile.
+- Penyebab logo bertumpuk terukur pada perubahan lebar setelah scrollbar muncul: E dan s sebelumnya saling menimpa sekitar 6,4 px. Gutter scrollbar distabilkan dan scroll lock dilepas sebelum entrance; ukuran huruf diukur pada koordinat hero. Jarak optik E–s kini 6,48 px; potongan s–ta–ra menyambung tanpa overlap. Frame pembuka direkam dan diperiksa secara visual.
+- Tombol Jeda galeri dihapus pada kedua deretan portrait; reduced motion tetap mematikan autoplay.
+- Footer mobile tidak memiliki transform sebelum maupun setelah scroll ke atas. Tingginya terukur sekitar 434 px, sebelumnya minimum 600 px; ruang copyright 32 px dan jarak dari portrait penutup 40 px. Gerakan horizontal portrait tetap dipertahankan.
+- Explore memakai fill gelap dari bawah pada hover/focus-visible; fokus keyboard terverifikasi dengan fill penuh dan teks terang.
+- Typecheck, lint, format check, production build dan git diff check lolos. Pengujian mobile memakai viewport browser, bukan perangkat iPhone fisik.

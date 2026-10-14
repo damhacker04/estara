@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
@@ -20,11 +20,52 @@ export function Intro({
   const [ready, setReady] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const reduced = useReducedMotion();
+  const exiting = useRef(false);
+  const previousOverflow = useRef('');
+  const exitTween = useRef<gsap.core.Tween | null>(null);
+  const enter = useCallback(
+    (sound: boolean) => {
+      if (exiting.current) return;
+      exiting.current = true;
+      onPrepareSound(sound);
+      setLeaving(true);
+      exitTween.current = gsap.to(scope.current, {
+        opacity: 0,
+        duration: reduced ? 0 : 0.45,
+        onComplete: () => {
+          document.body.style.overflow = previousOverflow.current;
+          onEnter();
+        },
+      });
+    },
+    [onEnter, onPrepareSound, reduced],
+  );
+  useEffect(() => {
+    if (!ready) return;
+    const mobile = window.matchMedia('(max-width: 600px)');
+    const autoEnter = () => {
+      if (mobile.matches) enter(false);
+    };
+    autoEnter();
+    mobile.addEventListener('change', autoEnter);
+    return () => mobile.removeEventListener('change', autoEnter);
+  }, [ready, enter]);
   useEffect(() => {
     const overflow = document.body.style.overflow;
+    previousOverflow.current = overflow;
+    const restoration = window.history.scrollRestoration;
+    window.history.scrollRestoration = 'manual';
+    window.history.replaceState(
+      window.history.state,
+      '',
+      window.location.pathname + window.location.search,
+    );
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = overflow;
+      window.history.scrollRestoration = restoration;
+      exitTween.current?.kill();
     };
   }, []);
   useGSAP(
@@ -86,11 +127,6 @@ export function Intro({
     },
     { scope, dependencies: [reduced], revertOnUpdate: true },
   );
-  const enter = (sound: boolean) => {
-    onPrepareSound(sound);
-    setLeaving(true);
-    gsap.to(scope.current, { opacity: 0, duration: reduced ? 0 : 0.45, onComplete: onEnter });
-  };
   return (
     <div ref={scope} className={styles.intro} aria-label="Pembuka Estara">
       <span ref={count} className={styles.count} data-loading aria-hidden="true">

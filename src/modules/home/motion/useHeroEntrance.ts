@@ -16,17 +16,19 @@ export function useHeroEntrance(
       match.add('(prefers-reduced-motion: no-preference)', () => {
         const root = scope.current!;
         const letters = gsap.utils.toArray<HTMLElement>('[data-wordmark]', root);
-        const total = letters.reduce(
-          (sum, letter) => sum + letter.getBoundingClientRect().width,
-          0,
-        );
-        let left = (root.clientWidth - total) / 2;
+        // Measure untransformed pieces in the hero's coordinate space, including on album return.
+        gsap.set(letters, { x: 0, y: 0 });
+        const rootRect = root.getBoundingClientRect();
+        const rects = letters.map((letter) => letter.getBoundingClientRect());
+        const gaps = rects.map((rect, index) => (index === 0 ? rect.height * 0.12 : 0));
+        const total = rects.reduce((sum, rect, index) => sum + rect.width + gaps[index], 0);
+        let left = (rootRect.width - total) / 2;
         const tl = gsap.timeline({ defaults: { ease: 'power3.inOut' } });
-        letters.forEach((letter) => {
-          const rect = letter.getBoundingClientRect();
+        letters.forEach((letter, index) => {
+          const rect = rects[index];
           const offset = {
-            x: left - rect.left,
-            y: root.clientHeight / 2 - rect.top - rect.height / 2,
+            x: left - (rect.left - rootRect.left),
+            y: rootRect.height / 2 - (rect.top - rootRect.top) - rect.height / 2,
           };
           tl.fromTo(
             letter,
@@ -35,7 +37,7 @@ export function useHeroEntrance(
             0,
           );
           tl.to(letter, { x: 0, y: 0, duration: 1.1 }, 0.65);
-          left += rect.width;
+          left += rect.width + gaps[index];
         });
         tl.fromTo('[data-gallery-viewport]', { opacity: 0 }, { opacity: 1, duration: 0.7 }, 1.15)
           .from('[data-hero-detail]', { opacity: 0, duration: 0.6, stagger: 0.025 }, 1.2)

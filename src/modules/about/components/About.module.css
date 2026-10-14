@@ -94,7 +94,6 @@
 .collage {
   position: relative;
   overflow: hidden;
-  padding-bottom: 58px;
 }
 .ribbonTrack {
   display: flex;
@@ -116,19 +115,6 @@
 }
 .collageCard:first-child img {
   filter: grayscale(1);
-}
-.collage[data-paused='true'] .ribbonTrack {
-  animation-play-state: paused;
-}
-.ribbonControl {
-  position: absolute;
-  bottom: 4px;
-  right: 30px;
-  padding: 12px 18px;
-  border: 1px solid currentColor;
-  border-radius: 30px;
-  background: transparent;
-  font-size: 12px;
 }
 @keyframes portraitRibbon {
   to {
@@ -506,9 +492,6 @@
     gap: 14px;
     padding-right: 14px;
   }
-  .ribbonControl {
-    right: 15px;
-  }
   .manifesto {
     margin-top: 100px;
     padding-bottom: 100px;
@@ -624,15 +607,15 @@
     margin-bottom: 25px;
   }
   .overlayer > .collage {
-    margin-bottom: 100px;
+    margin-bottom: 40px;
   }
 
   .footer,
   .footerInner {
-    min-height: 600px;
+    min-height: 0;
   }
   .footerInner {
-    padding-top: 40px;
+    padding-top: 32px;
   }
   .footerTop {
     grid-template-columns: 1fr 1fr;
@@ -660,7 +643,8 @@
   }
   .footerBottom {
     font-size: 10px;
-    padding-top: 70px;
+    margin-top: 32px;
+    padding-top: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -707,8 +691,7 @@
   .collage {
     overflow-x: auto;
   }
-  .ribbonGroup[aria-hidden='true'],
-  .ribbonControl {
+  .ribbonGroup[aria-hidden='true'] {
     display: none;
   }
 }
