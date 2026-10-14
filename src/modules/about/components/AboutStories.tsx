@@ -19,6 +19,11 @@ export function AboutStories() {
     setSlide((value) =>
       index === value.active ? value : { active: index, previous: value.active },
     );
+  const step = (direction: number) =>
+    setSlide((value) => ({
+      active: (value.active + direction + moments.length) % moments.length,
+      previous: value.active,
+    }));
   useGSAP(
     () => {
       const media = gsap.matchMedia();
@@ -80,7 +85,7 @@ export function AboutStories() {
       onKeyDown={(e) => {
         if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
           e.preventDefault();
-          move((slide.active + (e.key === 'ArrowRight' ? 1 : moments.length - 1)) % moments.length);
+          step(e.key === 'ArrowRight' ? 1 : -1);
         }
       }}
     >
@@ -118,19 +123,53 @@ export function AboutStories() {
       <button
         className={styles.nextClicker}
         aria-label="Review berikutnya"
-        onClick={() => move((slide.active + 1) % moments.length)}
+        onClick={() => step(1)}
       />
-      <div className={styles.dots}>
-        {moments.map((item, index) => (
-          <button
-            key={item.title}
-            aria-label={`Tampilkan review ${index + 1}`}
-            aria-pressed={slide.active === index}
-            onClick={() => move(index)}
+      <div className={styles.reviewControls} role="group" aria-label="Navigasi review">
+        <button
+          type="button"
+          className={styles.reviewArrow}
+          aria-label="Review sebelumnya"
+          onClick={() => step(-1)}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            aria-hidden="true"
           >
-            <span />
-          </button>
-        ))}
+            <path d="M19 12H5m6-6-6 6 6 6" />
+          </svg>
+        </button>
+        <div className={styles.dots}>
+          {moments.map((item, index) => (
+            <button
+              key={item.title}
+              aria-label={`Tampilkan review ${index + 1}`}
+              aria-pressed={slide.active === index}
+              onClick={() => move(index)}
+            >
+              <span />
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          className={styles.reviewArrow}
+          aria-label="Review berikutnya"
+          onClick={() => step(1)}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            aria-hidden="true"
+          >
+            <path d="M5 12h14m-6-6 6 6-6 6" />
+          </svg>
+        </button>
       </div>
       <p className="sr-only" aria-live="polite">
         {moments[slide.active].title} {slide.active + 1} dari {moments.length}

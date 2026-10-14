@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useId, useRef, type MouseEvent } from 'react';
-import { site } from '@/config/site';
+import { site, whatsappUrl } from '@/config/site';
 import { heroPhotos } from '@/modules/home/content/hero.content';
 import { scrollToSection } from '@/shared/motion/scrollToSection';
 import { useHomeExperience } from '@/modules/home/components/HomeExperience';
@@ -303,6 +303,9 @@ export function About() {
             <div className={styles.footerSocial}>
               <a href={site.instagram} target="_blank" rel="noopener noreferrer">
                 Instagram ↗
+              </a>
+              <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+                WhatsApp ↗
               </a>
             </div>
           </div>

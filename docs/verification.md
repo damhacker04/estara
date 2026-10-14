@@ -164,3 +164,18 @@ Efek mengikuti rekaman baru secara visual; belum ada klaim kesamaan shader atau 
 - Dua puluh empat sampel pembukaan desktop selama sekitar empat detik memperlihatkan opacity masuk bertahap hingga 1 tanpa reset ke 0 selama entrance, kemudian fade-out normal sebelum pilihan suara. START WITHOUT SOUND melanjutkan ke hero, scrollY 0, dan scroll lock terlepas.
 - Viewport mobile 430 × 932 tetap masuk otomatis tanpa gate suara dan berakhir di hero dengan scrollY 0. Tidak ada error console pada build produksi lokal. Reduced motion mempertahankan durasi dan stagger 0 di kode; preferensi sistem tidak diubah dalam pengujian ini.
 - Typecheck, lint, format check, production build dan git diff check lolos. Perubahan dikerjakan pada dev tanpa commit, push, atau deployment Vercel.
+
+## Design study 19 — kontrol review mobile dan WhatsApp
+
+- Review mobile memiliki tombol sebelumnya/berikutnya berbentuk lingkaran 44 px di kedua sisi indikator. Fill hitam digunakan saat ditekan, hover, atau fokus keyboard; kontrol klik besar desktop tetap tersedia khusus desktop.
+- Tombol booking berbentuk kapsul hitam dengan logo WhatsApp dan teks Booking sekarang muncul setelah hero dilewati. Tombol disembunyikan selama intro, album, dan dialog terbuka; posisi memperhitungkan safe area layar.
+- Link mengarah ke 6281282494477 dengan pesan persis: Halo Estara, info pricelist nya dong kak! Nomor dan pesan dapat diubah di src/config/site.ts. Pengujian hanya memeriksa href; tidak mengirim pesan WhatsApp.
+- Browser mobile 430 x 932: next berpindah ke review 2, previous kembali ke 1, previous dari 1 berputar ke 3, dan indikator dapat memilih review 1. Tampilan fill hitam diperiksa secara visual. Pada lebar 320 px, semua target kontrol berukuran 44 px dan tidak ada overflow horizontal.
+- Desktop 1651 x 871: panah mobile tersembunyi, kontrol next desktop tetap berpindah ke review 2. Tombol booking tidak tampil di hero dan tampil setelah scroll ke review. Tidak ada error console selama pengujian. Mobile diuji melalui viewport browser, bukan perangkat fisik.
+- Typecheck, lint dan production build lolos. Perubahan dilakukan pada dev tanpa commit atau push.
+
+## Booking — transisi keluar
+
+- Kapsul tetap terpasang saat tersembunyi agar exit dapat memudarkan opacity ke 0 dan menggeser turun 8 px selama 250 ms, lalu menyembunyikan visibility. Entrance tetap 300 ms ease-out dari 8 px. Transisi dapat berbalik saat arah scroll berubah.
+- Saat exit dimulai, inert, aria-hidden dan pointer-events none menonaktifkan interaksi. Reduced motion menghapus jeda visibility; dialog terbuka juga memakai fade-out.
+- Sampel DOM desktop menunjukkan opacity turun bertahap dari 1 ke 0 sebelum visibility hidden. Sampel mobile 430 x 932 menunjukkan penurunan bertahap dan inert aktif sejak exit dimulai. Typecheck, lint, format check, production build dan git diff check lolos; tanpa commit atau push.
