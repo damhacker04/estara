@@ -79,3 +79,8 @@ Rekaman menunjukkan galeri diam tanpa input, sehingga autoplay kini opsional. Ti
 - Menu di tengah atas membuka panel gelap layar penuh dengan INDEX, ABOUT, CONTACT dan footer Estara/Instagram. Menu yang sama tersedia di album; tidak memakai identitas atau kontak situs referensi.
 - Caption khusus mobile: “Merayakan perjalananmu. Mengabadikan hari wisuda yang selalu berarti.” Bingkai dalam dihapus agar caption bebas dari garis yang bertabrakan.
 - Desktop mempertahankan navigasi, pilihan mode, dan penanda galeri.
+
+## Iterasi 09 — tampilan menu blur
+
+- Latar solid menu mobile diganti panel transparan dengan backdrop blur 24 px dan lapisan terang tipis. Halaman di belakang tetap terlihat samar.
+- Seluruh teks menu memakai hitam (#000), termasuk close, tautan navigasi, kontak dan footer.

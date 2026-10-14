@@ -27,12 +27,14 @@
     margin: 0;
     padding: 0 22px 20px;
     border: 0;
-    background: #4b4c50;
-    color: var(--color-paper);
+    background: transparent;
+    color: #000;
     overflow: auto;
   }
   .panel::backdrop {
-    background: transparent;
+    background: rgb(247 247 248 / 25%);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
   }
   .panel[open] {
     display: flex;
