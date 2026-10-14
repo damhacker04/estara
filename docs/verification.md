@@ -156,3 +156,11 @@ Efek mengikuti rekaman baru secara visual; belum ada klaim kesamaan shader atau 
 - Foto pada bagian Pengalaman mobile ditampilkan berurutan dengan teks, tanpa sticky crop dan dissolve. Foto pertama menggunakan rasio asli 1000:1503 dan foto kelompok 3:2, dengan object-fit contain. Pada viewport 430 × 932, foto kelompok berukuran sekitar 384,67 × 256,44 px dan keempat wajah terlihat utuh. Tampilan desktop mempertahankan pergantian latar sebelumnya.
 - Autoplay dijeda saat drag, fokus keyboard pada foto, dialog terbuka, tab tersembunyi, atau galeri keluar viewport; input manual memberi jeda 1,4 detik sebelum autoplay boleh berlanjut. Reduced motion menonaktifkan autoplay dan renderer lensa; jalur ini diperiksa dalam kode, preferensi sistem tidak diubah.
 - Typecheck, lint, format check, production build dan git diff check lolos. Pengujian mobile memakai viewport browser, bukan Safari pada iPhone fisik.
+
+## Design study 18 — splash screen sebelum hydration
+
+- Foto intro sekarang tersembunyi melalui CSS pada HTML awal (opacity 0 dan visibility hidden). GSAP menggunakan fromTo dengan autoAlpha 0 ke 1 serta target scale/y eksplisit, sehingga tidak mengambil kondisi tersembunyi CSS sebagai tujuan animasi.
+- Build produksi lokal diuji dengan salinan HTML hasil build tanpa script, di luar repository. Kelima gambar selesai dimuat tetapi computed opacity tetap 0 dan visibility hidden; foto tidak tampil sebelum hydration.
+- Dua puluh empat sampel pembukaan desktop selama sekitar empat detik memperlihatkan opacity masuk bertahap hingga 1 tanpa reset ke 0 selama entrance, kemudian fade-out normal sebelum pilihan suara. START WITHOUT SOUND melanjutkan ke hero, scrollY 0, dan scroll lock terlepas.
+- Viewport mobile 430 × 932 tetap masuk otomatis tanpa gate suara dan berakhir di hero dengan scrollY 0. Tidak ada error console pada build produksi lokal. Reduced motion mempertahankan durasi dan stagger 0 di kode; preferensi sistem tidak diubah dalam pengujian ini.
+- Typecheck, lint, format check, production build dan git diff check lolos. Perubahan dikerjakan pada dev tanpa commit, push, atau deployment Vercel.

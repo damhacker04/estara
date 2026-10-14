@@ -22,6 +22,9 @@
 .photo {
   position: absolute;
   overflow: hidden;
+  /* Keep the server-rendered photos hidden until their entrance animation starts. */
+  opacity: 0;
+  visibility: hidden;
 }
 .photo[data-index='0'] {
   left: 6%;
