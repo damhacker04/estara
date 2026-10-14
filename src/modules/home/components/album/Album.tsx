@@ -11,6 +11,10 @@ import styles from './Album.module.css';
 import { PhotoZoom, type ZoomSelection } from './PhotoZoom';
 import { albumInfo } from '../../content/album.content';
 import { MobileNavigation, type MobileDestination } from '../navigation/MobileNavigation';
+import { animateMobileAlbumOpening } from '../../motion/album.motion';
+
+const description =
+  'Merayakan perjalanan, senyum lega, dan orang-orang yang membuat hari wisudamu berarti.';
 
 gsap.registerPlugin(Flip);
 export interface AlbumSelection {
@@ -68,16 +72,10 @@ export function Album({
         { backgroundColor: 'var(--color-paper)', duration: 0.7 },
       );
       if (window.matchMedia('(max-width: 600px)').matches) {
-        tl.from(
-          '[data-album-copy]',
-          { opacity: 0, y: 22, duration: 0.7, stagger: 0.09, ease: 'power3.out' },
-          0.2,
-        );
-        tl.from(
-          figures,
-          { opacity: 0, y: 60, duration: 1, stagger: 0.025, ease: 'power3.out' },
-          0.35,
-        );
+        animateMobileAlbumOpening(tl, ref.current!, figures, origin);
+        tl.set(scroll.current, { overflow: 'hidden' }, 0);
+        tl.set(scroll.current, { clearProps: 'overflow' });
+        tl.set(figures, { clearProps: 'zIndex' });
         return;
       }
       const stackWidth = Math.min(window.innerWidth * 0.2, 290);
@@ -158,15 +156,19 @@ export function Album({
       <div ref={scroll} className={styles.scroller} onScroll={onScrollSound}>
         <div className={styles.layout} data-grid={grid}>
           <aside className={styles.description} data-album-ui>
-            <h2 data-album-copy>{selection.photo.title}</h2>
-            <p data-album-copy>
-              Merayakan perjalanan, senyum lega, dan orang-orang yang membuat hari wisudamu berarti.
+            <h2 data-album-title>{selection.photo.title}</h2>
+            <p>
+              {description.split(' ').map((word, index) => (
+                <span key={index}>
+                  <span data-album-word>{word}</span>{' '}
+                </span>
+              ))}
             </p>
-            <div className={styles.metadata} data-album-copy>
-              <h3>INFO:</h3>
+            <div className={styles.metadata}>
+              <h3 data-album-info>INFO:</h3>
               <dl>
                 {albumInfo.map(({ label, value }) => (
-                  <div key={label}>
+                  <div key={label} data-album-info>
                     <dt>{label}:</dt>
                     <dd>{value}</dd>
                   </div>
@@ -220,6 +222,9 @@ export function Album({
               </figure>
             ))}
           </div>
+        </div>
+        <div className={styles.mobileBack}>
+          <button onClick={() => close('index')}>Kembali</button>
         </div>
       </div>
       <nav className={styles.view} data-album-ui aria-label="Tampilan album">

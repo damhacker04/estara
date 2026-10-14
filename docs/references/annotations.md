@@ -84,3 +84,10 @@ Rekaman menunjukkan galeri diam tanpa input, sehingga autoplay kini opsional. Ti
 
 - Latar solid menu mobile diganti panel transparan dengan backdrop blur 24 px dan lapisan terang tipis. Halaman di belakang tetap terlihat samar.
 - Seluruh teks menu memakai hitam (#000), termasuk close, tautan navigasi, kontak dan footer.
+
+## Iterasi 10 — pembukaan album mobile dan Kembali
+
+- Video `20261014-0854-59.7865817.mp4` (11,37 detik) memperlihatkan pembukaan album dari hero: foto membentuk tumpukan vertikal, lalu melebar menjadi satu kolom; judul, deskripsi dan INFO muncul bertahap.
+- Animasi mobile menggantikan fade/slide sederhana dengan tumpukan dari posisi foto yang dipilih. Galeri di belakang memudar selama pembukaan; scroll aktif kembali setelah foto selesai menempati layout.
+- Tombol Kembali ditambahkan di tengah setelah foto terakhir, khusus mobile. Tombol memakai jalur penutupan album yang sama dengan INDEX, sehingga kembali ke wordmark lalu galeri.
+- Transisi pembesaran foto di dalam album dan animasi desktop tetap dipertahankan; rekaman baru menunjukkan transisi hero ke album.

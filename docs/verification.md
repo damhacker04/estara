@@ -79,3 +79,11 @@ Efek mengikuti rekaman baru secara visual; belum ada klaim kesamaan shader atau 
 - Escape pada menu album hanya menutup menu; album tetap terbuka. Dialog native menjaga fokus di dalam menu.
 - Resize menu terbuka ke 1440 × 900 menutup dialog menu, memulihkan navbar desktop, tombol mode, dan penanda posisi; caption mobile tersembunyi.
 - Typecheck, lint, format dan production build berhasil.
+
+## Design study 10 — transisi album mobile
+
+- Rekaman 11,37 detik diperiksa lewat frame pembukaan dengan interval 0,2 detik.
+- Mobile 384 × 824: tumpukan foto terlihat di posisi foto asal, lalu melebar ke satu kolom; semua transform foto selesai pada skala 1 dan translasi 0, scroll kembali auto.
+- Tombol Kembali berada di tengah setelah foto [012]. Klik dari dasar album memperlihatkan logo Estara dan mengembalikan galeri.
+- Desktop 1440 × 900 tetap menampilkan kontrol CHANGE VIEW / CLOSE; Kembali tidak tampil.
+- Console tanpa warning/error pada pengujian. Typecheck, lint, format dan production build lolos. Reduced motion tetap melewati animasi pembukaan.

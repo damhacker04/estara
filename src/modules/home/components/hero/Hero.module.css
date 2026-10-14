@@ -579,6 +579,9 @@
   display: none;
 }
 @media (max-width: 600px) {
+  .hero[data-album-hidden='true'] {
+    visibility: visible;
+  }
   .nav,
   .modeControl,
   .tickMarks,

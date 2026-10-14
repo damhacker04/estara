@@ -157,7 +157,30 @@
 .layout[data-grid='true'] .figure:nth-child(3n) .image {
   aspect-ratio: 4/3;
 }
+.mobileBack {
+  display: none;
+}
 @media (max-width: 600px) {
+  .description [data-album-word] {
+    display: inline-block;
+  }
+  .mobileBack {
+    display: flex;
+    justify-content: center;
+    padding-top: 48px;
+  }
+  .mobileBack button {
+    min-height: 44px;
+    padding: 10px 20px;
+    border: 0;
+    background: transparent;
+    color: #000;
+    font: 700 16px/1.2 var(--font-body);
+    text-underline-offset: 5px;
+  }
+  .mobileBack button:is(:hover, :focus-visible) {
+    text-decoration: underline;
+  }
   .scroller {
     padding: 78px 20px 60px;
     scrollbar-width: none;
