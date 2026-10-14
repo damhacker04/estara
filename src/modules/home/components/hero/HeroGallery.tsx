@@ -57,10 +57,6 @@ export function HeroGallery({ mode, reducedMotion, onSelect }: Props) {
                     draggable={false}
                     style={{ objectPosition: photo.position }}
                   />
-                  <span className={styles.photoCaption}>
-                    {photo.category}
-                    <span aria-hidden="true">↗</span>
-                  </span>
                 </button>
               ))}
             </div>

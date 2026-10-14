@@ -216,31 +216,6 @@
 .monochrome:hover img {
   filter: grayscale(0.5);
 }
-.photoCaption {
-  position: absolute;
-  inset: auto 0 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 30px 12px 12px;
-  background: linear-gradient(transparent, #17131d80);
-  font-size: 7px;
-  letter-spacing: 0.1em;
-  color: white;
-  opacity: 0;
-  transform: translateY(5px);
-  transition:
-    opacity 0.3s,
-    transform 0.3s;
-}
-.photoCaption > span {
-  font-size: 19px;
-}
-.photoCard:hover .photoCaption,
-.photoCard:focus-visible .photoCaption {
-  opacity: 1;
-  transform: translateY(0);
-}
 .galleryNavigation {
   position: absolute;
   left: 50%;
