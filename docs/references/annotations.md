@@ -91,3 +91,9 @@ Rekaman menunjukkan galeri diam tanpa input, sehingga autoplay kini opsional. Ti
 - Animasi mobile menggantikan fade/slide sederhana dengan tumpukan dari posisi foto yang dipilih. Galeri di belakang memudar selama pembukaan; scroll aktif kembali setelah foto selesai menempati layout.
 - Tombol Kembali ditambahkan di tengah setelah foto terakhir, khusus mobile. Tombol memakai jalur penutupan album yang sama dengan INDEX, sehingga kembali ke wordmark lalu galeri.
 - Transisi pembesaran foto di dalam album dan animasi desktop tetap dipertahankan; rekaman baru menunjukkan transisi hero ke album.
+
+## Iterasi 11 — konsistensi tipografi
+
+- Setelah diskusi dengan pengguna, Cormorant Garamond dan DM Sans dipilih sebagai pasangan font Estara.
+- Caption mobile dan judul album memakai serif Medium; judul album sentence case. Deskripsi dan footer memakai sans-serif Regular, kontrol serta label informasi Medium.
+- Jarak antarbaris deskripsi diperlonggar dan lebar paragraf mobile menjadi 240 px untuk menjaga keterbacaan.

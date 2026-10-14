@@ -87,3 +87,9 @@ Efek mengikuti rekaman baru secara visual; belum ada klaim kesamaan shader atau 
 - Tombol Kembali berada di tengah setelah foto [012]. Klik dari dasar album memperlihatkan logo Estara dan mengembalikan galeri.
 - Desktop 1440 × 900 tetap menampilkan kontrol CHANGE VIEW / CLOSE; Kembali tidak tampil.
 - Console tanpa warning/error pada pengujian. Typecheck, lint, format dan production build lolos. Reduced motion tetap melewati animasi pembukaan.
+
+## Design study 11 — pasangan font Estara
+
+- Pada mobile 384 × 824, computed styles memastikan caption Cormorant Garamond 500 (21,12 px), menu DM Sans 500 (15 px), judul album Cormorant Garamond 500 (28 px), dan isi DM Sans 400 (16 px, line-height 24,8 px).
+- Judul album menggunakan sentence case. Caption, judul, deskripsi dan footer diperiksa secara visual; lebar dokumen tetap 384 px tanpa overflow horizontal.
+- Font yang dibutuhkan dimuat lokal melalui @fontsource. Typecheck, lint, format dan production build lolos.

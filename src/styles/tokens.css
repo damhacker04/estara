@@ -4,8 +4,8 @@
   --color-muted: #79717f;
   --color-lavender: #e5e0ed;
   --color-line: #bbb5c1;
-  --font-display: 'GT Super Display', 'Cormorant Garamond', Georgia, serif;
-  --font-body: 'PP Neue Montreal', 'DM Sans', Arial, sans-serif;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'DM Sans', Arial, sans-serif;
   --space-edge: 3.125vw;
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
 }
