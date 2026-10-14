@@ -19,7 +19,7 @@ type Panel = 'about' | 'contact' | null;
 export function Hero() {
   const scope = useRef<HTMLElement>(null);
   const [mode, setMode] = useState<GalleryMode>('ribbon');
-  const [paused, setPaused] = useState(false);
+  const [paused, setPaused] = useState(true);
   const [panel, setPanel] = useState<Panel>(null);
   const [selection, setSelection] = useState<AlbumSelection | null>(null);
   const [started, setStarted] = useState(false);
@@ -136,13 +136,8 @@ export function Hero() {
         >
           SOUND {soundEnabled ? 'ON' : 'OFF'}
         </button>
-        <div className={styles.tickMarks} aria-hidden="true" data-hero-detail>
-          {Array.from({ length: 13 }, (_, i) => (
-            <i key={i} data-tick />
-          ))}
-        </div>
         <span className={styles.previewLabel} data-hero-detail>
-          DESIGN STUDY 02 · FOTO ILUSTRASI
+          DESIGN STUDY 03 · FOTO ILUSTRASI
         </span>
 
         <Dialog open={panel !== null} onClose={() => setPanel(null)} titleId="info-title">

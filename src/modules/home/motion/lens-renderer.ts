@@ -6,6 +6,7 @@ export interface LensItem {
   height: number;
   monochrome: boolean;
   position: [number, number];
+  hover: { x: number; y: number; strength: number };
 }
 
 const vertex = `
@@ -31,17 +32,28 @@ uniform vec2 u_crop;
 uniform vec2 u_position;
 uniform float u_aberration;
 uniform float u_mono;
+uniform vec3 u_hover;
+uniform float u_light;
 varying vec2 v_uv;
 varying float v_edge;
+vec3 sampleColor(vec2 uv) {
+  vec3 color = texture2D(u_image, clamp(uv,0.001,0.999)).rgb;
+  return mix(color,vec3(dot(color,vec3(0.299,0.587,0.114))),u_mono);
+}
 void main() {
   vec2 uv = v_uv * u_crop + (1.0 - u_crop) * u_position;
-  float shift = u_aberration * pow(abs(v_edge), 1.5);
+  float spot = exp(-dot((v_uv - u_hover.xy) * vec2(1.0,1.2), (v_uv - u_hover.xy) * vec2(1.0,1.2)) * 3.0);
+  float hover = u_hover.z * (0.25 + spot * 0.75);
+  float edge = pow(abs(v_edge), 1.3);
+  float shift = u_aberration * edge + hover * 0.009;
   vec3 col;
-  col.r = texture2D(u_image, clamp(uv + vec2(shift, 0.0), 0.001, 0.999)).r;
-  col.g = texture2D(u_image, uv).g;
-  col.b = texture2D(u_image, clamp(uv - vec2(shift, 0.0), 0.001, 0.999)).b;
-  float gray = dot(col, vec3(0.299,0.587,0.114));
-  col = mix(col, vec3(gray), u_mono);
+  col.r = sampleColor(uv + vec2(shift, 0.0)).r;
+  col.g = sampleColor(uv).g;
+  col.b = sampleColor(uv - vec2(shift, 0.0)).b;
+  // Exposure bloom and additive highlights, as well as chromatic splitting.
+  float light = u_light * (0.22 + 0.78 * min(edge,1.0));
+  col *= 1.0 + light * 1.4 + hover * 0.7;
+  col += vec3(light * 0.1 + hover * 0.055);
   gl_FragColor = vec4(col,1.0);
 }`;
 
@@ -97,10 +109,18 @@ export function createLensRenderer(
   gl.enableVertexAttribArray(attribute);
   gl.vertexAttribPointer(attribute, 2, gl.FLOAT, false, 0, 0);
   const uniform = Object.fromEntries(
-    ['view', 'rect', 'bend', 'crop', 'position', 'aberration', 'mono', 'image'].map((n) => [
-      n,
-      gl.getUniformLocation(program, `u_${n}`),
-    ]),
+    [
+      'view',
+      'rect',
+      'bend',
+      'crop',
+      'position',
+      'aberration',
+      'mono',
+      'image',
+      'hover',
+      'light',
+    ].map((n) => [n, gl.getUniformLocation(program, `u_${n}`)]),
   );
   const textures = new Map<string, { texture: WebGLTexture; width: number; height: number }>();
   const sources = [...new Set(items.map((item) => item.src))];
@@ -127,7 +147,14 @@ export function createLensRenderer(
     return image;
   });
   return {
-    draw(width: number, height: number, offset: number, bend: number, aberration: number) {
+    draw(
+      width: number,
+      height: number,
+      offset: number,
+      bend: number,
+      aberration: number,
+      light: number,
+    ) {
       if (!loaded || disposed || gl.isContextLost()) return;
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
       if (
@@ -143,6 +170,7 @@ export function createLensRenderer(
       gl.uniform2f(uniform.view, width, height);
       gl.uniform1f(uniform.bend, bend);
       gl.uniform1f(uniform.aberration, aberration);
+      gl.uniform1f(uniform.light, light);
       for (const item of items) {
         const x = item.x + offset;
         if (x + item.width < 0 || x > width) continue;
@@ -158,6 +186,7 @@ export function createLensRenderer(
         );
         gl.uniform2f(uniform.position, ...item.position);
         gl.uniform1f(uniform.mono, item.monochrome ? 1 : 0.15);
+        gl.uniform3f(uniform.hover, item.hover.x, item.hover.y, item.hover.strength);
         gl.drawArrays(gl.TRIANGLES, 0, vertices.length / 2);
       }
     },

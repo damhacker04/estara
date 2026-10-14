@@ -32,3 +32,15 @@ Referensi lokal: `20261014-0435-15.6062670.mp4` (59,63 detik, 2122 × 1316, 30 f
 - 47–56 detik: efek lensa mengikuti gerakan; Change Animation membalik arah kurva. Foto tidak sekadar bergoyang vertikal.
 
 Implementasi menggunakan foto dan teks Estara. Suara adalah aksen sintetis orisinal; soundtrack referensi tidak disalin. Timing disesuaikan dari pengamatan frame rekaman, bukan dianggap nilai sumber yang pasti.
+
+## 03 — Sorotan, Change Animation, slider, dan logo
+
+Rekaman `20261014-0513-19.3072005.mp4`: 22,93 detik, 2126 × 1312, 30 fps.
+
+- Komentar browser 1: hover menerangi foto yang ditunjuk, dengan pemisahan warna tipis.
+- Komentar browser 2: sekitar 12,8–14,2 dan 18,4–19,6 detik terlihat satu putaran strip dengan distorsi cekung, exposure bloom, dan RGB yang kuat, lalu kembali diam di fase awal. Implementasi sebelumnya yang hanya memberi impuls kurva telah diganti.
+- Komentar browser 3: indikator bawah menjadi slider native yang bisa diklik, digeser, atau dioperasikan lewat keyboard.
+- Komentar browser 4: scroll ditangani di seluruh area hero dan menghasilkan bloom mengikuti kecepatan.
+- Screenshot wordmark: E(S)TARA diganti artwork Estara dari logo asli. Potongan contiguous mempertahankan bentuk huruf, lowercase, ligature, dan bintang saat dirangkai di tengah.
+
+Rekaman menunjukkan galeri diam tanpa input, sehingga autoplay kini opsional. Tidak ada perubahan backend atau deployment produksi.

@@ -25,3 +25,15 @@ Preferensi reduced motion ditangani dalam kode, tetapi belum diuji dengan emulas
 - Reduced motion dan fallback WebGL ditangani dalam kode; emulasi preferensi sistem/context loss belum diuji di browser.
 
 Preview lokal sengaja dibiarkan berjalan untuk sesi anotasi pengguna. Deployment produksi tetap ditunda.
+
+## Design study 03 — hover, putaran, slider, logo
+
+- Logo tengah diperiksa dari screenshot transisi: artwork menampilkan Estara, huruf kecil, ligature, dan bintang sesuai aset asli; tanda kurung dihapus.
+- Hover diperiksa secara visual: satu foto menerima sorotan putih dan pemisahan warna; renderer WebGL aktif.
+- Scroll di area kosong bawah galeri tetap menggerakkan strip dan menghasilkan bloom.
+- Change Animation mengembalikan transform galeri ke posisi awal setelah putaran (hasil QA: -1079,66 px sebelum/sesudah, nilai slider 881 sebelum/sesudah).
+- Slider menerima klik tengah (sekitar 50%), drag, serta Home/End; End mencapai nilai 1000/foto terakhir setelah animasi mereda.
+- Mobile 390 × 844: lebar dokumen 390 px, slider tetap berada di viewport dan logo tidak bertabrakan dengan kontrol utama.
+- Console browser tidak mencatat warning/error pada rangkaian pemeriksaan.
+
+Efek mengikuti rekaman baru secara visual; belum ada klaim kesamaan shader atau timing sumber secara identik.

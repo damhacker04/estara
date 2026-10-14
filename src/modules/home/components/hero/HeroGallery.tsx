@@ -68,6 +68,21 @@ export function HeroGallery({ mode, paused, reducedMotion, onSelect }: Props) {
           ))}
         </div>
       </div>
+      <div className={styles.tickMarks} data-hero-detail>
+        {Array.from({ length: 13 }, (_, index) => (
+          <i key={index} data-tick aria-hidden="true" />
+        ))}
+        <input
+          type="range"
+          min="0"
+          max="1000"
+          step="1"
+          defaultValue="0"
+          data-gallery-scrubber
+          aria-label="Posisi galeri"
+          aria-valuetext="Awal galeri"
+        />
+      </div>
       <div className={styles.galleryNavigation} data-hero-detail>
         <button onClick={() => step(-1)} aria-label="Foto sebelumnya">
           ←

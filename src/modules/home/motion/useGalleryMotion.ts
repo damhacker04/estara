@@ -12,10 +12,24 @@ interface Options {
   paused: boolean;
   reducedMotion: boolean;
 }
+interface Actions {
+  step: (direction: number) => void;
+  change: () => void;
+}
+const wrap = (value: number, width: number) => (((value % width) + width) % width) - width;
 
 export function useGalleryMotion({ scope, mode, paused, reducedMotion }: Options) {
   const position = useRef({ target: 0, current: 0 });
-  const stepRef = useRef<(direction: number) => void>(() => {});
+  const controls = useRef({ mode, paused });
+  const actions = useRef<Actions | null>(null);
+  useGSAP(
+    () => {
+      const changed = controls.current.mode !== mode;
+      controls.current = { mode, paused };
+      if (changed) actions.current?.change();
+    },
+    { dependencies: [mode, paused] },
+  );
 
   useGSAP(
     () => {
@@ -23,12 +37,23 @@ export function useGalleryMotion({ scope, mode, paused, reducedMotion }: Options
       const track = viewport?.querySelector<HTMLElement>('[data-gallery-track]');
       const group = viewport?.querySelector<HTMLElement>('[data-gallery-group]');
       if (!viewport || !track || !group) return;
+      const root = viewport.closest('section')!;
       const cards = [...track.querySelectorAll<HTMLElement>('[data-photo-card]')];
-      let groupWidth = group.getBoundingClientRect().width;
-      let dragging = false;
-      let impulse = paused || reducedMotion ? 0 : 1.0;
-      let previous = position.current.current;
       const canvas = viewport.querySelector<HTMLCanvasElement>('[data-lens-canvas]');
+      const ticks = [...root.querySelectorAll<HTMLElement>('[data-tick]')];
+      const scrubber = root.querySelector<HTMLInputElement>('[data-gallery-scrubber]')!;
+      let groupWidth = group.getBoundingClientRect().width;
+      const galleryTravel = () => groupWidth * (1 - 1 / (cards.length / 3));
+      let dragging = false,
+        scrubbing = false,
+        focused = false,
+        moved = 0,
+        lastX = 0,
+        suppressClick = false;
+      let tour: gsap.core.Timeline | null = null;
+      const effect = { pulse: 0 };
+      const pointer = { x: -1000, y: -1000, active: false };
+      let previous = position.current.current;
       const items: LensItem[] = cards.map((card) => ({
         src: card.dataset.src!,
         x: card.offsetLeft,
@@ -38,6 +63,7 @@ export function useGalleryMotion({ scope, mode, paused, reducedMotion }: Options
         position: (card.dataset.position || '50% 50%')
           .split(' ')
           .map((v) => parseFloat(v) / 100) as [number, number],
+        hover: { x: 0.5, y: 0.5, strength: 0 },
       }));
       const renderer =
         canvas && !reducedMotion
@@ -49,62 +75,118 @@ export function useGalleryMotion({ scope, mode, paused, reducedMotion }: Options
         delete viewport.dataset.webgl;
       };
       canvas?.addEventListener('webglcontextlost', contextLost);
-      let focused = false;
-      let lastX = 0;
-      let moved = 0;
-      let suppressClick = false;
-      const root = viewport.closest('section')!;
-      const ticks = root.querySelectorAll<HTMLElement>('[data-tick]');
       const measure = () => {
         groupWidth = group.getBoundingClientRect().width;
-        cards.forEach((card, index) => {
-          Object.assign(items[index], {
+        cards.forEach((card, i) =>
+          Object.assign(items[i], {
             x: card.offsetLeft,
             width: card.offsetWidth,
             height: card.offsetHeight,
-          });
-        });
+          }),
+        );
       };
       const observer = new ResizeObserver(measure);
       observer.observe(viewport);
       const xTo = gsap.quickSetter(track, 'x', 'px');
-
+      const interrupt = () => {
+        tour?.kill();
+        tour = null;
+        effect.pulse = 0;
+      };
+      const change = () => {
+        interrupt();
+        focused = false;
+        if (reducedMotion) return;
+        const p = position.current;
+        p.target = p.current;
+        const destination = p.current - groupWidth;
+        tour = gsap
+          .timeline({
+            onComplete: () => {
+              tour = null;
+            },
+          })
+          .to(p, { target: destination, duration: 1.05, ease: 'power2.inOut' }, 0)
+          .to(effect, { pulse: 1, duration: 0.18, ease: 'power2.out' }, 0)
+          .to(effect, { pulse: 0, duration: 1.05, ease: 'power2.inOut' }, 0.25);
+      };
+      const step = (direction: number) => {
+        interrupt();
+        position.current.target -= direction * (groupWidth / (cards.length / 3));
+      };
+      actions.current = { step, change };
       const render = (_time: number, delta: number) => {
         if (!groupWidth) return;
         const p = position.current;
-        if (!paused && !reducedMotion && !dragging && !focused && !document.hidden) {
+        const dt = Math.min(delta, 50) / 16.667;
+        if (
+          !controls.current.paused &&
+          !reducedMotion &&
+          !dragging &&
+          !scrubbing &&
+          !focused &&
+          !tour &&
+          !document.hidden
+        ) {
           p.target -= (heroMotion.pixelsPerSecond * Math.min(delta, 50)) / 1000;
         }
-        p.current += (p.target - p.current) * (reducedMotion ? 1 : heroMotion.followEase);
-        const x = focused
-          ? p.current
-          : (((p.current % groupWidth) + groupWidth) % groupWidth) - groupWidth;
+        p.current +=
+          (p.target - p.current) *
+          (reducedMotion ? 1 : 1 - Math.pow(1 - heroMotion.followEase, dt));
+        const x = focused ? p.current : wrap(p.current, groupWidth);
         xTo(x);
-        const velocity = p.current - previous;
+        const velocity = (p.current - previous) / Math.max(dt, 0.1);
         previous = p.current;
-        impulse *= Math.pow(0.93, Math.min(delta, 50) / 16.67);
-        const strength = Math.min(Math.abs(velocity) / 42, 0.9) + impulse;
+        const speed = Math.min(Math.abs(velocity) / 45, 1);
         const intro = parseFloat(root.style.getPropertyValue('--lens-intro')) || 0;
-        const bend = (mode === 'ribbon' ? -1 : 1) * strength + intro;
+        const strength = Math.min(speed + effect.pulse * 0.65, 1.3);
+        const bend =
+          (effect.pulse > 0.01 ? 1 : controls.current.mode === 'ribbon' ? -1 : 1) * strength +
+          intro;
+        items.forEach((item, i) => {
+          const localX = pointer.x - item.x - x;
+          const edge = (pointer.x / viewport.clientWidth - 0.5) * 2;
+          const height = item.height * Math.max(0.05, 1 + bend * edge * edge);
+          const localY = (pointer.y - root.clientHeight / 2) / height + 0.5;
+          const hit =
+            pointer.active && localX >= 0 && localX <= item.width && localY >= 0 && localY <= 1;
+          item.hover.strength +=
+            ((hit && !reducedMotion ? 1 : 0) - item.hover.strength) * (1 - Math.pow(0.8, dt));
+          if (hit) {
+            item.hover.x = localX / item.width;
+            item.hover.y = localY;
+          }
+          // DOM fallback retains the pointer spotlight when WebGL is unavailable.
+          cards[i].style.setProperty('--hover-light', String(item.hover.strength));
+          cards[i].style.setProperty('--light-x', `${item.hover.x * 100}%`);
+          cards[i].style.setProperty('--light-y', `${item.hover.y * 100}%`);
+        });
         renderer?.draw(
           viewport.clientWidth,
           root.clientHeight,
           x,
           bend,
-          Math.min((strength + Math.abs(intro)) * 0.045, 0.065),
+          Math.min((strength + Math.abs(intro)) * 0.06, 0.09),
+          Math.min(strength + Math.abs(intro) * 0.5, 1.25),
         );
-
         const phase = (((-p.current / groupWidth) % 1) + 1) % 1;
-        ticks?.forEach((tick, i) => {
-          tick.style.height = `${4 + Math.max(0, 1 - Math.abs(i / (ticks.length - 1) - phase) * 5) * 12}px`;
+        if (!scrubbing) {
+          scrubber.value = String(
+            Math.round(Math.min(1, (phase * groupWidth) / galleryTravel()) * 1000),
+          );
+        }
+        scrubber.setAttribute(
+          'aria-valuetext',
+          `${Math.round(Number(scrubber.value) / 10)}% galeri`,
+        );
+        ticks.forEach((tick, i) => {
+          tick.style.height = `${4 + Math.max(0, 1 - Math.abs(i / (ticks.length - 1) - Number(scrubber.value) / 1000) * 6) * 12}px`;
         });
       };
       gsap.ticker.add(render);
-      stepRef.current = (direction) => {
-        position.current.target -= direction * (cards[0].offsetWidth + 16);
-      };
       const down = (event: PointerEvent) => {
         if (event.button !== 0) return;
+        interrupt();
         dragging = true;
         lastX = event.clientX;
         moved = 0;
@@ -112,16 +194,24 @@ export function useGalleryMotion({ scope, mode, paused, reducedMotion }: Options
         viewport.dataset.dragging = 'true';
       };
       const move = (event: PointerEvent) => {
+        const bounds = root.getBoundingClientRect();
+        pointer.x = event.clientX - bounds.left;
+        pointer.y = event.clientY - bounds.top;
+        pointer.active = event.pointerType !== 'touch' && root.contains(event.target as Node);
         if (!dragging) return;
-        const difference = event.clientX - lastX;
-        moved += Math.abs(difference);
+        const distance = event.clientX - lastX;
         lastX = event.clientX;
-        position.current.target += difference;
+        moved += Math.abs(distance);
+        position.current.target += distance;
         if (moved > 6) suppressClick = true;
       };
       const up = () => {
         dragging = false;
+        scrubbing = false;
         delete viewport.dataset.dragging;
+      };
+      const leave = () => {
+        pointer.active = false;
       };
       const click = (event: MouseEvent) => {
         if (suppressClick) {
@@ -131,50 +221,64 @@ export function useGalleryMotion({ scope, mode, paused, reducedMotion }: Options
         }
       };
       const wheel = (event: WheelEvent) => {
-        if (event.ctrlKey) return;
+        if (event.ctrlKey || (event.target instanceof Element && event.target.closest('dialog')))
+          return;
         event.preventDefault();
+        interrupt();
+        focused = false;
+        const units = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? root.clientHeight : 1;
         position.current.target -=
           (Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY) *
+          units *
           heroMotion.wheelMultiplier;
       };
-
+      const seek = () => {
+        interrupt();
+        focused = false;
+        const phase = (Number(scrubber.value) / 1000) * (galleryTravel() / groupWidth);
+        const cycle = Math.round(-position.current.current / groupWidth - phase);
+        position.current.target = -(cycle + phase) * groupWidth;
+      };
+      const scrubDown = () => {
+        scrubbing = true;
+        pointer.active = false;
+      };
       const focusIn = (event: FocusEvent) => {
-        if (!focused) {
-          const x =
-            (((position.current.current % groupWidth) + groupWidth) % groupWidth) - groupWidth;
-          position.current = { current: x, target: x };
-        }
-        focused = true;
         const card = event.target;
-        if (card instanceof HTMLElement && card.matches('[data-photo-card]:focus-visible')) {
-          // Keep the actual keyboard-focused copy visible, including at loop boundaries.
-          viewport.scrollLeft = 0;
-          position.current.target =
-            viewport.clientWidth / 2 - card.offsetLeft - card.offsetWidth / 2;
-        }
+        if (!(card instanceof HTMLElement) || !card.matches('[data-photo-card]:focus-visible'))
+          return;
+        interrupt();
+        focused = true;
+        const x = wrap(position.current.current, groupWidth);
+        position.current.current = x;
+        position.current.target = viewport.clientWidth / 2 - card.offsetLeft - card.offsetWidth / 2;
       };
       const focusOut = (event: FocusEvent) => {
-        if (event.relatedTarget instanceof Node && viewport.contains(event.relatedTarget)) return;
-        focused = false;
+        if (!(event.relatedTarget instanceof Node) || !viewport.contains(event.relatedTarget))
+          focused = false;
       };
       const preventDrag = (event: DragEvent) => event.preventDefault();
       const key = (event: KeyboardEvent) => {
         if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
           event.preventDefault();
-          stepRef.current(event.key === 'ArrowRight' ? 1 : -1);
+          step(event.key === 'ArrowRight' ? 1 : -1);
         }
       };
       viewport.addEventListener('pointerdown', down);
       window.addEventListener('pointermove', move);
       window.addEventListener('pointerup', up);
       window.addEventListener('pointercancel', up);
+      root.addEventListener('pointerleave', leave);
       viewport.addEventListener('click', click, true);
-      viewport.addEventListener('wheel', wheel, { passive: false });
+      root.addEventListener('wheel', wheel, { passive: false });
       viewport.addEventListener('focusin', focusIn);
       viewport.addEventListener('focusout', focusOut);
       viewport.addEventListener('dragstart', preventDrag);
       viewport.addEventListener('keydown', key);
+      scrubber.addEventListener('input', seek);
+      scrubber.addEventListener('pointerdown', scrubDown);
       return () => {
+        interrupt();
         observer.disconnect();
         renderer?.destroy();
         delete viewport.dataset.webgl;
@@ -184,18 +288,19 @@ export function useGalleryMotion({ scope, mode, paused, reducedMotion }: Options
         window.removeEventListener('pointermove', move);
         window.removeEventListener('pointerup', up);
         window.removeEventListener('pointercancel', up);
+        root.removeEventListener('pointerleave', leave);
         viewport.removeEventListener('click', click, true);
-        viewport.removeEventListener('wheel', wheel);
+        root.removeEventListener('wheel', wheel);
         viewport.removeEventListener('focusin', focusIn);
         viewport.removeEventListener('focusout', focusOut);
         viewport.removeEventListener('dragstart', preventDrag);
         viewport.removeEventListener('keydown', key);
-        gsap.set(cards, { clearProps: 'transform' });
-        stepRef.current = () => {};
+        scrubber.removeEventListener('input', seek);
+        scrubber.removeEventListener('pointerdown', scrubDown);
+        actions.current = null;
       };
     },
-    { scope, dependencies: [mode, paused, reducedMotion], revertOnUpdate: true },
+    { scope, dependencies: [reducedMotion], revertOnUpdate: true },
   );
-
-  return { step: (direction: number) => stepRef.current(direction) };
+  return { step: (direction: number) => actions.current?.step(direction) };
 }
