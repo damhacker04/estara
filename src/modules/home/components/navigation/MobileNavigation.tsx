@@ -1,0 +1,101 @@
+'use client';
+
+import { useEffect, useId, useRef, useState } from 'react';
+import { site } from '@/config/site';
+import styles from './MobileNavigation.module.css';
+
+export type MobileDestination = 'index' | 'about' | 'contact';
+
+export function MobileNavigation({
+  onNavigate,
+  onSound,
+}: {
+  onNavigate: (destination: MobileDestination) => void;
+  onSound?: () => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const pending = useRef<MobileDestination | null>(null);
+  const [open, setOpen] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const id = useId();
+
+  useEffect(() => {
+    const dialog = ref.current!;
+    const desktop = window.matchMedia('(min-width: 601px)');
+    const reset = () => {
+      if (!desktop.matches) return;
+      pending.current = null;
+      dialog.close();
+      setOpen(false);
+      setClosing(false);
+    };
+    desktop.addEventListener('change', reset);
+    return () => {
+      desktop.removeEventListener('change', reset);
+      dialog.close();
+    };
+  }, []);
+
+  const close = (destination?: MobileDestination) => {
+    if (closing) return;
+    onSound?.();
+    pending.current = destination ?? null;
+    setClosing(true);
+  };
+
+  return (
+    <div className={styles.root}>
+      <button
+        className={styles.toggle}
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => {
+          onSound?.();
+          setOpen(true);
+          ref.current?.showModal();
+        }}
+      >
+        menu
+      </button>
+      <dialog
+        ref={ref}
+        id={id}
+        className={styles.panel}
+        data-closing={closing}
+        aria-label="Menu Estara"
+        onCancel={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          close();
+        }}
+        onAnimationEnd={(event) => {
+          if (event.target !== event.currentTarget || !closing) return;
+          ref.current?.close();
+          setOpen(false);
+          setClosing(false);
+          const destination = pending.current;
+          pending.current = null;
+          if (destination) onNavigate(destination);
+        }}
+      >
+        <button className={styles.toggle} onClick={() => close()}>
+          close
+        </button>
+        <nav className={styles.links} aria-label="Navigasi mobile">
+          {(['index', 'about', 'contact'] as const).map((destination) => (
+            <button key={destination} onClick={() => close(destination)}>
+              {destination.toUpperCase()}
+            </button>
+          ))}
+        </nav>
+        <footer className={styles.footer}>
+          <p>Estara Graduation Photography</p>
+          <a href={site.instagram} target="_blank" rel="noopener noreferrer">
+            {site.instagramHandle} ↗
+          </a>
+          <p>© {new Date().getFullYear()} Estara. All rights reserved.</p>
+        </footer>
+      </dialog>
+    </div>
+  );
+}

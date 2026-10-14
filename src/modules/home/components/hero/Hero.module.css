@@ -575,3 +575,27 @@
 .hero[data-album-hidden='true'] {
   visibility: hidden;
 }
+.mobileCaption {
+  display: none;
+}
+@media (max-width: 600px) {
+  .nav,
+  .modeControl,
+  .tickMarks,
+  .innerCorners,
+  .galleryNavigation {
+    display: none;
+  }
+  .mobileCaption {
+    display: block;
+    position: absolute;
+    top: 71.5%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 40px);
+    margin: 0;
+    text-align: center;
+    font: 800 18px/1.2 var(--font-body);
+    pointer-events: none;
+  }
+}

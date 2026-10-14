@@ -10,6 +10,7 @@ import { useReducedMotion } from '@/shared/motion/useReducedMotion';
 import styles from './Album.module.css';
 import { PhotoZoom, type ZoomSelection } from './PhotoZoom';
 import { albumInfo } from '../../content/album.content';
+import { MobileNavigation, type MobileDestination } from '../navigation/MobileNavigation';
 
 gsap.registerPlugin(Flip);
 export interface AlbumSelection {
@@ -24,7 +25,7 @@ export function Album({
   onCloseStart,
 }: {
   selection: AlbumSelection;
-  onClose: () => void;
+  onClose: (destination?: MobileDestination) => void;
   onSound: () => void;
   onScrollSound: () => void;
   onCloseStart: () => void;
@@ -32,7 +33,6 @@ export function Album({
   const ref = useRef<HTMLDialogElement>(null);
   const scroll = useRef<HTMLDivElement>(null);
   const [grid, setGrid] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const busy = useRef(false);
   const [zoom, setZoom] = useState<ZoomSelection | null>(null);
   const reduced = useReducedMotion();
@@ -46,13 +46,7 @@ export function Album({
     dialog.showModal();
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    const mobile = window.matchMedia('(max-width: 600px)');
-    const resetMenu = () => {
-      if (!mobile.matches) setMenuOpen(false);
-    };
-    mobile.addEventListener('change', resetMenu);
     return () => {
-      mobile.removeEventListener('change', resetMenu);
       document.body.style.overflow = previous;
       dialog.close();
     };
@@ -135,7 +129,7 @@ export function Album({
         },
       });
     })();
-  const close = () => {
+  const close = (destination?: MobileDestination) => {
     if (busy.current) return;
     busy.current = true;
     onSound();
@@ -143,7 +137,11 @@ export function Album({
     // cannot revert the newly created wordmark entrance timeline.
     flushSync(onCloseStart);
     contextSafe(() => {
-      gsap.to(ref.current, { opacity: 0, duration: reduced ? 0 : 0.3, onComplete: onClose });
+      gsap.to(ref.current, {
+        opacity: 0,
+        duration: reduced ? 0 : 0.3,
+        onComplete: () => onClose(destination),
+      });
     })();
   };
   return (
@@ -153,32 +151,11 @@ export function Album({
       aria-label={`Album ${selection.photo.title}`}
       onCancel={(e) => {
         e.preventDefault();
-        if (menuOpen) setMenuOpen(false);
-        else close();
+        close();
       }}
     >
-      <div className={styles.mobileNavigation}>
-        <button
-          className={styles.menuToggle}
-          aria-expanded={menuOpen}
-          aria-controls="album-mobile-menu"
-          onClick={() => {
-            onSound();
-            setMenuOpen(!menuOpen);
-          }}
-        >
-          {menuOpen ? 'close' : 'menu'}
-        </button>
-        <nav
-          id="album-mobile-menu"
-          className={styles.mobileMenu}
-          hidden={!menuOpen}
-          aria-label="Navigasi album"
-        >
-          <button onClick={close}>INDEX</button>
-        </nav>
-      </div>
-      <div ref={scroll} className={styles.scroller} onScroll={onScrollSound} inert={menuOpen}>
+      <MobileNavigation onNavigate={close} onSound={onSound} />
+      <div ref={scroll} className={styles.scroller} onScroll={onScrollSound}>
         <div className={styles.layout} data-grid={grid}>
           <aside className={styles.description} data-album-ui>
             <h2 data-album-copy>{selection.photo.title}</h2>
@@ -272,7 +249,7 @@ export function Album({
           </svg>{' '}
           CHANGE VIEW
         </button>
-        <button onClick={close}>CLOSE</button>
+        <button onClick={() => close()}>CLOSE</button>
       </nav>
       {zoom && (
         <PhotoZoom

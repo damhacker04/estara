@@ -46,6 +46,7 @@ export function useGalleryMotion({ scope, mode, reducedMotion, onScrollSound }: 
       const group = viewport?.querySelector<HTMLElement>('[data-gallery-group]');
       if (!viewport || !track || !group) return;
       const root = viewport.closest('section')!;
+      const mobile = window.matchMedia('(max-width: 600px)');
       const cards = [...track.querySelectorAll<HTMLElement>('[data-photo-card]')];
       const canvas = viewport.querySelector<HTMLCanvasElement>('[data-lens-canvas]');
       const ticks = [...root.querySelectorAll<HTMLElement>('[data-tick]')];
@@ -148,7 +149,9 @@ export function useGalleryMotion({ scope, mode, reducedMotion, onScrollSound }: 
         const speed = Math.min(Math.abs(velocity) / 45, 1);
         const intro = parseFloat(root.style.getPropertyValue('--lens-intro')) || 0;
         const strength = Math.min(speed + effect.pulse * 0.65, 1.3);
-        const bend = (controls.current.mode === 'ribbon' ? -1 : 1) * strength + intro;
+        // Mobile keeps the concave mode selected in the approved reference.
+        const bend =
+          (!mobile.matches && controls.current.mode === 'ribbon' ? -1 : 1) * strength + intro;
         items.forEach((item, i) => {
           const localX = pointer.x - item.x - x;
           const edge = (pointer.x / viewport.clientWidth - 0.5) * 2;

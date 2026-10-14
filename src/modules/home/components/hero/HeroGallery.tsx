@@ -21,6 +21,7 @@ export function HeroGallery({ mode, reducedMotion, onSelect, onScrollSound }: Pr
   return (
     <>
       <div
+        id="hero-gallery"
         ref={scope}
         className={styles.galleryViewport}
         data-gallery-viewport

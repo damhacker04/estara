@@ -71,3 +71,11 @@ Efek mengikuti rekaman baru secara visual; belum ada klaim kesamaan shader atau 
 - Pilihan intro berjarak 28 px. Fill diubah menjadi bidang rata yang naik dari bawah.
 - Burst klik dipersingkat dari 155 ms menjadi 73 ms dan gain diturunkan. Kualitas bunyi belum dinilai melalui pendengaran.
 - Typecheck, lint, format dan production build berhasil. Reduced motion ditangani dalam kode, belum diuji dengan perubahan preferensi sistem.
+
+## Design study 08 — navigasi mobile
+
+- Hero mobile 384 × 824 dan 430 × 932 menampilkan menu dan caption; navbar inline, Change Animation, penanda posisi serta kontrol panah tidak tampil.
+- ABOUT dan CONTACT dari menu membuka panel yang sesuai. CONTACT dari album menutup album dan membuka panel kontak.
+- Escape pada menu album hanya menutup menu; album tetap terbuka. Dialog native menjaga fokus di dalam menu.
+- Resize menu terbuka ke 1440 × 900 menutup dialog menu, memulihkan navbar desktop, tombol mode, dan penanda posisi; caption mobile tersembunyi.
+- Typecheck, lint, format dan production build berhasil.

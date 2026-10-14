@@ -72,3 +72,10 @@ Rekaman menunjukkan galeri diam tanpa input, sehingga autoplay kini opsional. Ti
 - Menu di atas album menyediakan INDEX untuk kembali ke wordmark Estara. Escape menutup menu terlebih dahulu sebelum album.
 - Jarak pilihan suara mobile menjadi 28 px. Hover pilihan suara memakai fill rata dari bawah tanpa gelombang, termasuk desktop.
 - Klik rana lebih singkat dan pelan, dengan frekuensi rendah dikurangi. Efek scroll dan aturan opt-in tetap berlaku.
+
+## Iterasi 08 — hero dan navigasi mobile
+
+- Navbar inline, Change Animation, penanda posisi dan kontrol panah disembunyikan hingga lebar 600 px. Galeri tetap dapat digeser dan dioperasikan dengan tombol panah keyboard; mode mobile tetap cekung sesuai mode bertitik merah pada anotasi.
+- Menu di tengah atas membuka panel gelap layar penuh dengan INDEX, ABOUT, CONTACT dan footer Estara/Instagram. Menu yang sama tersedia di album; tidak memakai identitas atau kontak situs referensi.
+- Caption khusus mobile: “Merayakan perjalananmu. Mengabadikan hari wisuda yang selalu berarti.” Bingkai dalam dihapus agar caption bebas dari garis yang bertabrakan.
+- Desktop mempertahankan navigasi, pilihan mode, dan penanda galeri.

@@ -13,6 +13,7 @@ import { useHeroEntrance } from '../../motion/useHeroEntrance';
 import { HeroWordmark } from './HeroWordmark';
 import { HeroGallery } from './HeroGallery';
 import styles from './Hero.module.css';
+import { MobileNavigation } from '../navigation/MobileNavigation';
 
 type Panel = 'about' | 'contact' | null;
 
@@ -53,7 +54,7 @@ export function Hero() {
         className={styles.hero}
         aria-label="Estara graduation photography"
       >
-        <a className={styles.skipLink} href="#hero-controls">
+        <a className={styles.skipLink} href="#hero-gallery">
           Lewati ke kontrol galeri
         </a>
         <nav className={styles.nav} aria-label="Navigasi utama" data-hero-detail>
@@ -65,6 +66,12 @@ export function Hero() {
           <span>/</span>
           <button onClick={() => setPanel('contact')}>CONTACT</button>
         </nav>
+        <MobileNavigation
+          onNavigate={(destination) => {
+            if (destination === 'index') setPanel(null);
+            else setPanel(destination);
+          }}
+        />
         <HeroWordmark />
         <div className={styles.outerCorners} aria-hidden="true" data-hero-detail>
           <i />
@@ -107,6 +114,13 @@ export function Hero() {
             });
           }}
         />
+        <p className={styles.mobileCaption} data-hero-detail>
+          Merayakan perjalananmu.
+          <br />
+          Mengabadikan hari wisuda
+          <br />
+          yang selalu berarti.
+        </p>
         <Dialog open={panel !== null} onClose={() => setPanel(null)} titleId="info-title">
           {panel === 'about' ? (
             <div className={styles.info}>
@@ -161,9 +175,10 @@ export function Hero() {
             setReturning(true);
             setEntrance((v) => v + 1);
           }}
-          onClose={() => {
+          onClose={(destination) => {
             setSelection(null);
             setReturning(false);
+            if (destination && destination !== 'index') setPanel(destination);
           }}
         />
       )}
