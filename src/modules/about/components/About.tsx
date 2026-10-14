@@ -7,7 +7,8 @@ import { site } from '@/config/site';
 import { heroPhotos } from '@/modules/home/content/hero.content';
 import { usePageNavigation } from '@/shared/motion/usePageNavigation';
 import { useAboutMotion } from '../motion/useAboutMotion';
-import { AboutMenu } from './AboutMenu';
+import { MobileNavigation } from '@/modules/home/components/navigation/MobileNavigation';
+import heroStyles from '@/modules/home/components/hero/Hero.module.css';
 import { AboutStories } from './AboutStories';
 import styles from './About.module.css';
 
@@ -64,13 +65,15 @@ function Collage({ closing = false }: { closing?: boolean }) {
           data-collage-card
           data-speed={[8, -5, 3, 12, -8][index]}
         >
-          <div className={styles.photoInner} data-photo-drift>
-            <AboutPhoto
-              src={photo.src}
-              alt={photo.alt}
-              sizes="(max-width: 600px) 80vw, 40vw"
-              priority={!closing && index < 3}
-            />
+          <div className={styles.photoReveal} data-photo-reveal>
+            <div className={styles.photoInner} data-photo-drift>
+              <AboutPhoto
+                src={photo.src}
+                alt={photo.alt}
+                sizes="(max-width: 600px) 80vw, 40vw"
+                priority={!closing && index < 3}
+              />
+            </div>
           </div>
         </div>
       ))}
@@ -102,15 +105,25 @@ export function About() {
         Lewati ke cerita Estara
       </a>
       <header className={styles.header} data-about-header>
-        <Link
-          href="/"
-          onClick={goHome}
-          className={styles.brand}
-          aria-label="Estara — kembali ke Index"
-        >
-          <AboutBrand />
-        </Link>
-        <AboutMenu
+        <nav className={`${heroStyles.nav} ${styles.desktopNav}`} aria-label="Navigasi utama">
+          <Link href="/" onClick={goHome}>
+            INDEX
+          </Link>
+          <span aria-hidden="true">/</span>
+          <a
+            href="#tentang"
+            aria-current="page"
+            onClick={(event) => {
+              event.preventDefault();
+              scrollTo('tentang');
+            }}
+          >
+            ( ABOUT )
+          </a>
+          <span aria-hidden="true">/</span>
+          <button onClick={() => scrollTo('contact')}>CONTACT</button>
+        </nav>
+        <MobileNavigation
           onNavigate={(destination) =>
             destination === 'index'
               ? navigate('/')
@@ -166,11 +179,13 @@ export function About() {
         <section id="cerita" tabIndex={-1} className={styles.profiles} aria-label="Cerita Estara">
           <article className={styles.storyRow}>
             <div className={styles.storyPhoto}>
-              <div className={styles.photoInner} data-photo-drift>
-                <AboutPhoto
-                  src="/images/demo/portrait.jpg"
-                  alt="Wisudawati berdiri di halaman kampus"
-                />
+              <div className={styles.photoReveal} data-photo-reveal>
+                <div className={styles.photoInner} data-photo-drift>
+                  <AboutPhoto
+                    src="/images/demo/portrait.jpg"
+                    alt="Wisudawati berdiri di halaman kampus"
+                  />
+                </div>
               </div>
             </div>
             <div className={styles.storyCopy}>
@@ -185,8 +200,10 @@ export function About() {
           </article>
           <article className={styles.storyRow}>
             <div className={styles.storyPhoto}>
-              <div className={styles.photoInner} data-photo-drift>
-                <AboutPhoto src="/images/demo/smile.jpg" alt="Senyum spontan pada hari wisuda" />
+              <div className={styles.photoReveal} data-photo-reveal>
+                <div className={styles.photoInner} data-photo-drift>
+                  <AboutPhoto src="/images/demo/smile.jpg" alt="Senyum spontan pada hari wisuda" />
+                </div>
               </div>
             </div>
             <div className={styles.storyCopy}>
@@ -209,19 +226,21 @@ export function About() {
         >
           <div className={styles.crossBackdrop}>
             <div className={styles.crossWindow}>
-              <div className={styles.crossImage} data-cross-first>
-                <AboutPhoto
-                  src="/images/demo/smile.jpg"
-                  alt="Detail potret kelulusan dalam hitam putih"
-                  sizes="100vw"
-                />
-              </div>
-              <div className={styles.crossImage} data-cross-second>
-                <AboutPhoto
-                  src="/images/demo/together.jpg"
-                  alt="Kebersamaan para sahabat setelah wisuda"
-                  sizes="100vw"
-                />
+              <div className={styles.photoReveal} data-photo-reveal data-cross-reveal>
+                <div className={styles.crossImage} data-cross-first>
+                  <AboutPhoto
+                    src="/images/demo/smile.jpg"
+                    alt="Detail potret kelulusan dalam hitam putih"
+                    sizes="100vw"
+                  />
+                </div>
+                <div className={styles.crossImage} data-cross-second>
+                  <AboutPhoto
+                    src="/images/demo/together.jpg"
+                    alt="Kebersamaan para sahabat setelah wisuda"
+                    sizes="100vw"
+                  />
+                </div>
               </div>
             </div>
           </div>
@@ -271,11 +290,6 @@ export function About() {
             </a>
           </section>
           <Collage closing />
-          <div className={styles.brandStrip} aria-label="Estara graduation photography">
-            <span>Personal.</span>
-            <span>Warm.</span>
-            <span>Timeless.</span>
-          </div>
         </div>
       </div>
       <footer id="contact" tabIndex={-1} className={styles.footer}>
@@ -328,15 +342,6 @@ export function About() {
           </div>
           <div className={styles.footerBottom}>
             <p>© {new Date().getFullYear()} Estara</p>
-            <details className={styles.credits}>
-              <summary>Foto ilustrasi / kredit</summary>
-              <p>Foto preview dari Unsplash, bukan portofolio asli atau foto tim Estara.</p>
-              {heroPhotos.slice(0, 5).map((photo) => (
-                <a key={photo.id} href={photo.creditUrl} target="_blank" rel="noopener noreferrer">
-                  {photo.credit} ↗
-                </a>
-              ))}
-            </details>
           </div>
         </div>
       </footer>

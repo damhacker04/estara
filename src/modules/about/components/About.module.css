@@ -1,4 +1,5 @@
 .page {
+  position: relative;
   overflow: clip;
   background: var(--color-paper);
   --about-edge: 30px;
@@ -26,112 +27,23 @@
   object-fit: cover;
 }
 .header {
-  position: fixed;
+  position: absolute;
   inset: 0 0 auto;
   height: 96px;
   z-index: 30;
   pointer-events: none;
 }
-.brand {
-  position: absolute;
-  top: 30px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 165px;
-  mix-blend-mode: multiply;
+.desktopNav {
+  top: 4.15svh;
   pointer-events: auto;
 }
-.brand svg,
+.header > div {
+  pointer-events: auto;
+}
 .footerBrand svg {
   display: block;
   width: 100%;
   height: auto;
-}
-.menuToggle {
-  position: absolute;
-  right: 30px;
-  top: 25px;
-  display: flex;
-  align-items: center;
-  gap: 35px;
-  border: 0;
-  padding: 8px 0;
-  background: transparent;
-  font: 400 16px/1.1 var(--font-body);
-  pointer-events: auto;
-}
-.menuToggle i {
-  width: 50px;
-  height: 26px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-.menuToggle b {
-  width: 100%;
-  height: 1px;
-  background: currentColor;
-}
-.menuPanel {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100dvh;
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  border: 0;
-  padding: 110px 25px 40px;
-  background: rgb(247 247 248 / 35%);
-  color: var(--color-ink);
-  pointer-events: auto;
-  text-align: center;
-}
-.menuPanel::backdrop {
-  background: rgb(247 247 248 / 45%);
-  backdrop-filter: blur(24px);
-}
-.menuPanel[open] {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  animation: menuIn 0.6s var(--ease-editorial) both;
-}
-.menuPanel[data-closing='true'] {
-  animation: menuOut 0.35s ease both;
-}
-.menuPanel nav {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin: auto 0;
-}
-.menuPanel nav button {
-  font: 300 48px/1.2 var(--font-display);
-  border: 0;
-  background: transparent;
-}
-.menuPanel nav button[aria-current='page'] {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 7px;
-}
-.menuClose {
-  position: absolute;
-  top: 25px;
-  right: 30px;
-  padding: 12px;
-  background: transparent;
-  border: 0;
-  font-size: 15px;
-}
-.menuPanel > a {
-  font-size: 15px;
-  text-decoration: none;
-  margin-bottom: 25px;
-}
-.menuPanel > p {
-  font-size: 12px;
 }
 .skip {
   position: fixed;
@@ -167,6 +79,7 @@
 .wordMask {
   display: grid;
   overflow: hidden;
+  padding-bottom: 0.22em;
 }
 .changingWord {
   grid-area: 1 / 1;
@@ -226,6 +139,12 @@
 }
 .collageCard:nth-child(3) img {
   object-position: 30% center;
+}
+.photoReveal {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
 }
 .photoInner {
   position: absolute;
@@ -327,7 +246,7 @@
   filter: grayscale(1);
 }
 .crossImage:last-child {
-  clip-path: inset(100% 0 0);
+  opacity: 0;
 }
 .scalingPanel {
   position: relative;
@@ -369,13 +288,13 @@
 }
 .stories {
   position: relative;
-  min-height: 850px;
-  padding: 210px 30px 170px;
+  min-height: 1050px;
+  padding: max(410px, 24vw) 30px 170px;
   overflow: hidden;
 }
 .quoteMark {
   position: absolute;
-  top: 230px;
+  top: calc(max(410px, 24vw) + 20px);
   left: 10%;
   font: 600 100px/1 var(--font-display);
 }
@@ -491,15 +410,7 @@
 .overlayer > .collage {
   margin: 0 0 12vw;
 }
-.brandStrip {
-  display: flex;
-  align-items: center;
-  justify-content: space-evenly;
-  min-height: 230px;
-  background: var(--color-paper);
-  border-top: 1px solid rgb(55 52 59 / 10%);
-  font: 300 clamp(26px, 3vw, 50px)/1 var(--font-display);
-}
+
 .footer {
   position: relative;
   min-height: 544px;
@@ -558,35 +469,7 @@
   font: 400 12px/1.5 var(--font-body);
   color: var(--color-muted);
 }
-.credits {
-  max-width: 290px;
-}
-.credits summary {
-  cursor: pointer;
-}
-.credits p {
-  margin: 15px 0;
-}
-.credits a {
-  display: block;
-  margin-top: 6px;
-}
-@keyframes menuIn {
-  from {
-    opacity: 0;
-    clip-path: inset(0 0 100%);
-  }
-  to {
-    opacity: 1;
-    clip-path: inset(0);
-  }
-}
-@keyframes menuOut {
-  to {
-    opacity: 0;
-    transform: translateY(-25px);
-  }
-}
+
 @media (min-width: 601px) and (max-width: 1100px) {
   .titleBlock {
     padding-top: 140px;
@@ -605,32 +488,14 @@
   .page {
     --about-edge: 15px;
   }
+  .desktopNav {
+    display: none;
+  }
   .header {
     height: 55px;
     background: var(--color-paper);
   }
-  .brand {
-    top: 15px;
-    width: 135px;
-  }
-  .menuToggle {
-    top: 10px;
-    right: 15px;
-    padding: 6px 0;
-  }
-  .menuToggle > span {
-    display: none;
-  }
-  .menuToggle i {
-    width: 43px;
-    height: 24px;
-  }
-  .menuPanel {
-    padding-top: 70px;
-  }
-  .menuPanel nav button {
-    font-size: 34px;
-  }
+
   .titleBlock {
     padding: 95px 0 50px;
   }
@@ -737,11 +602,11 @@
     width: 100%;
   }
   .stories {
-    min-height: 680px;
-    padding: 240px 15px 110px;
+    min-height: 800px;
+    padding: 360px 15px 110px;
   }
   .quoteMark {
-    top: 225px;
+    top: 345px;
     left: 15px;
     font-size: 60px;
   }
@@ -789,10 +654,7 @@
   .overlayer > .collage {
     margin-bottom: 100px;
   }
-  .brandStrip {
-    min-height: 150px;
-    font-size: 24px;
-  }
+
   .footer,
   .footerInner {
     min-height: 600px;
@@ -828,9 +690,6 @@
     font-size: 10px;
     padding-top: 70px;
   }
-  .credits {
-    max-width: 190px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .quoteOutgoing {
@@ -843,9 +702,20 @@
     opacity: 0;
   }
   .crossImage:last-child {
-    clip-path: none;
+    opacity: 1;
   }
   .scalingPaper {
     width: 100%;
   }
+}
+
+.reviewNotice {
+  position: absolute;
+  top: 65px;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  font: 400 12px/1.4 var(--font-body);
+  letter-spacing: 0.06em;
+  color: var(--color-ink);
 }

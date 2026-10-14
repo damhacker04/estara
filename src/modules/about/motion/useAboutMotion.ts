@@ -93,7 +93,7 @@ export function useAboutMotion(scope: RefObject<HTMLElement | null>) {
                     scrollTrigger: {
                       trigger: element,
                       start: 'top 88%',
-                      once: true,
+                      toggleActions: 'play none none none',
                       onEnter: () => {
                         seen = true;
                       },
@@ -108,7 +108,11 @@ export function useAboutMotion(scope: RefObject<HTMLElement | null>) {
               opacity: 0,
               y: 25,
               duration: 1,
-              scrollTrigger: { trigger: element, start: 'top 90%', once: true },
+              scrollTrigger: {
+                trigger: element,
+                start: 'top 90%',
+                toggleActions: 'play none none none',
+              },
             }),
           );
           gsap.utils.toArray<HTMLElement>('[data-collage]', root).forEach((collage) => {
@@ -129,6 +133,32 @@ export function useAboutMotion(scope: RefObject<HTMLElement | null>) {
                   },
                 },
               );
+            });
+          });
+          gsap.utils.toArray<HTMLElement>('[data-photo-reveal]', root).forEach((mask) => {
+            const trigger = mask.hasAttribute('data-cross-reveal')
+              ? root.querySelector('[data-cross-section]')
+              : mask.parentElement;
+            const reveal = gsap
+              .timeline({
+                defaults: { duration: 1.45, ease: 'power3.inOut' },
+              })
+              .fromTo(
+                mask,
+                { clipPath: 'inset(100% 0 0)' },
+                { clipPath: 'inset(0% 0 0)', clearProps: 'clipPath' },
+              )
+              .fromTo(
+                mask.querySelectorAll('img'),
+                { scale: 1.12, yPercent: 4 },
+                { scale: 1, yPercent: 0, clearProps: 'transform' },
+                0,
+              );
+            ScrollTrigger.create({
+              trigger,
+              animation: reveal,
+              start: 'top 92%',
+              toggleActions: 'play none none none',
             });
           });
           gsap.utils.toArray<HTMLElement>('[data-photo-drift]', root).forEach((photo) =>
@@ -162,21 +192,27 @@ export function useAboutMotion(scope: RefObject<HTMLElement | null>) {
             },
           );
           const cross = root.querySelector('[data-cross-section]');
-          gsap
-            .timeline({
+          gsap.fromTo(
+            '[data-cross-first]',
+            { scale: 1.08 },
+            {
+              scale: 1,
+              yPercent: -7,
+              ease: 'none',
               scrollTrigger: { trigger: cross, start: 'top top', end: 'bottom bottom', scrub: 0.8 },
-            })
-            .fromTo(
-              '[data-cross-first]',
-              { scale: 1.08 },
-              { scale: 1, yPercent: -7, ease: 'none' },
-              0,
-            )
-            .to(
-              '[data-cross-second]',
-              { clipPath: 'inset(0% 0 0)', ease: 'none', duration: 0.5 },
-              0.45,
-            );
+            },
+          );
+          // Finish the dissolve even when scrolling stops, so no ghosted frame is left visible.
+          const backgroundSwitch = gsap
+            .timeline({ defaults: { duration: 0.6, ease: 'power2.inOut' } })
+            .to('[data-cross-second]', { opacity: 1 }, 0)
+            .to('[data-cross-first]', { opacity: 0 }, 0);
+          ScrollTrigger.create({
+            trigger: root.querySelector('[data-scaling-paper]'),
+            start: 'top 10%',
+            animation: backgroundSwitch,
+            toggleActions: 'play none none reverse',
+          });
           if (!mobile)
             gsap.fromTo(
               '[data-scaling-paper]',
@@ -192,7 +228,7 @@ export function useAboutMotion(scope: RefObject<HTMLElement | null>) {
                 },
               },
             );
-          const footer = root.querySelector('footer');
+          const footer = root.querySelector('#contact');
           gsap.fromTo(
             footer,
             { yPercent: -35 },

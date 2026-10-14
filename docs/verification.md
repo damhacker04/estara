@@ -113,3 +113,14 @@ Efek mengikuti rekaman baru secara visual; belum ada klaim kesamaan shader atau 
 - Escape menutup menu; body overflow kembali normal. Contact menutup menu lalu memindahkan fokus ke footer. Menu native menahan fokus selama terbuka.
 - Typecheck, lint, format check dan production build lolos. Reduced motion dipertahankan dalam kode; preferensi sistem belum diubah untuk pengujian.
 - Font, logo, isi dan foto tetap Estara/ilustrasi yang tersedia. Pemeriksaan ini tidak menyatakan kesamaan per piksel dengan Adovasio.
+
+## Design study 14 — anotasi foto, header dan review
+
+- Rekaman 10,7 detik diperiksa pada frame 0–10 detik serta frame detail 8,1 detik: strip foto lama muncul pada pergantian latar dengan clip. Pergantian diganti crossfade 0,6 detik yang terus selesai ketika scroll berhenti. Setelah perpindahan, opacity foto pertama 0 dan foto kedua 1, tanpa clip horizontal.
+- Dua kolase (10 foto), dua foto cerita dan latar besar memakai mask entrance terpisah dari parallax. Kelima mask kolase pertama dan transform entrance gambar bersih setelah selesai.
+- Trigger entrance dipertahankan sampai unmount dengan toggleActions play/none, sehingga refresh pada posisi scroll lama tidak memodifikasi koleksi trigger ketika GSAP sedang menghitungnya. Reload pada tengah halaman berhasil setelah perbaikan.
+- Header menggunakan gaya navigasi desktop dan komponen menu mobile Index; logo header, strip tiga kata dan kontrol kredit footer dihapus. Kredit aset tetap ada dalam dokumentasi.
+- Review memakai tiga nama/ulasan dummy atas permintaan pengguna, dengan penanda contoh. Jarak atas review ditambah 200 px desktop / 120 px mobile.
+- Mask judul diberi ruang descender dan kolase dijauhkan sesuai ruang tersebut agar huruf g tidak tertutup foto.
+- Desktop 1651 × 871 dan mobile 384 × 824 diperiksa: jarak awal foto review sekitar 166 px / 150 px dari awal section, jarak foto-teks mobile 20 px, dan tidak ada overflow horizontal. Menu mobile Contact menutup dialog, memulihkan scroll, dan memberi fokus pada footer.
+- Typecheck, lint, format check dan production build lolos. Reduced motion tetap ditangani dalam kode; preferensi sistem belum diubah untuk pengujian.

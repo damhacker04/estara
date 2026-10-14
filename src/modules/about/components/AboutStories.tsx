@@ -66,7 +66,7 @@ export function AboutStories() {
       ref={scope}
       className={styles.stories}
       aria-roledescription="carousel"
-      aria-label="Cerita hari wisuda"
+      aria-label="Review Estara — contoh ulasan"
       onKeyDown={(e) => {
         if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
           e.preventDefault();
@@ -74,6 +74,7 @@ export function AboutStories() {
         }
       }}
     >
+      <p className={styles.reviewNotice}>Contoh ulasan · nama dan isi masih dummy</p>
       <span className={styles.quoteMark} aria-hidden="true">
         “
       </span>
@@ -106,14 +107,14 @@ export function AboutStories() {
       </div>
       <button
         className={styles.nextClicker}
-        aria-label="Cerita berikutnya"
+        aria-label="Review berikutnya"
         onClick={() => move((slide.active + 1) % moments.length)}
       />
       <div className={styles.dots}>
         {moments.map((item, index) => (
           <button
             key={item.title}
-            aria-label={`Tampilkan cerita ${index + 1}`}
+            aria-label={`Tampilkan review ${index + 1}`}
             aria-pressed={slide.active === index}
             onClick={() => move(index)}
           >
