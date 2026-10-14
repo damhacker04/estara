@@ -37,3 +37,14 @@ Preview lokal sengaja dibiarkan berjalan untuk sesi anotasi pengguna. Deployment
 - Console browser tidak mencatat warning/error pada rangkaian pemeriksaan.
 
 Efek mengikuti rekaman baru secara visual; belum ada klaim kesamaan shader atau timing sumber secara identik.
+
+## Design study 04 — revisi tujuh anotasi hero
+
+- Caption, label study/ilustrasi, tombol suara dan play/pause tidak lagi ada dalam hero.
+- Artwork terpisah E / s / ta / ra; ta di kiri bawah dan ra di kanan bawah.
+- Screenshot saat tombol mode ditekan menunjukkan cekung dan cembung sesuai mode baru.
+- Tiga belas tombol penanda menggantikan input range. Klik posisi tengah dan Enter pada posisi terakhir memindahkan galeri serta penanda aktif.
+- Posisi easing diselesaikan secara tepat di batas loop agar penanda pertama tidak tertahan pada posisi terakhir.
+- Mobile 390 × 844: lebar dokumen 390 px, tidak ada gambar gagal dimuat, posisi huruf bawah tetap di dalam layar.
+
+- Pengujian ulang sesudah perbaikan batas loop: klik penanda 13 lalu 1 mengaktifkan penanda yang tepat; console tanpa warning/error. Typecheck, lint, format, dan production build berhasil.

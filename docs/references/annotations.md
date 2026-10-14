@@ -44,3 +44,12 @@ Rekaman `20261014-0513-19.3072005.mp4`: 22,93 detik, 2126 × 1312, 30 fps.
 - Screenshot wordmark: E(S)TARA diganti artwork Estara dari logo asli. Potongan contiguous mempertahankan bentuk huruf, lowercase, ligature, dan bintang saat dirangkai di tengah.
 
 Rekaman menunjukkan galeri diam tanpa input, sehingga autoplay kini opsional. Tidak ada perubahan backend atau deployment produksi.
+
+## Iterasi 04 — tujuh anotasi hero lokal
+
+- Efek tombol Change Animation langsung mengikuti arah lensa mode baru; konsisten dengan scroll.
+- Caption kiri bawah dan label design study dihapus.
+- Range slider diganti tiga belas tombol penanda individual.
+- Kontrol suara dan play/pause hero dihapus; galeri tidak autoplay.
+- Artwork logo dibagi E / s / ta / ra; ta mengisi sudut kiri bawah, ra tetap kanan bawah.
+- Pilihan suara pada intro serta kredit ilustrasi dalam About/album tetap tersedia.

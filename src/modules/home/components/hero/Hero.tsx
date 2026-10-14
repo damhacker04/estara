@@ -19,12 +19,10 @@ type Panel = 'about' | 'contact' | null;
 export function Hero() {
   const scope = useRef<HTMLElement>(null);
   const [mode, setMode] = useState<GalleryMode>('ribbon');
-  const [paused, setPaused] = useState(true);
   const [panel, setPanel] = useState<Panel>(null);
   const [selection, setSelection] = useState<AlbumSelection | null>(null);
   const [started, setStarted] = useState(false);
   const [entrance, setEntrance] = useState(0);
-  const [soundEnabled, setSoundEnabled] = useState(false);
   const sound = useSound();
   const reducedMotion = useReducedMotion();
   useHeroEntrance(scope, started, entrance);
@@ -35,7 +33,6 @@ export function Hero() {
         <Intro
           onPrepareSound={(enabled) => {
             sound.setEnabled(enabled);
-            setSoundEnabled(enabled);
           }}
           onEnter={() => {
             setStarted(true);
@@ -94,7 +91,6 @@ export function Hero() {
         </div>
         <HeroGallery
           mode={mode}
-          paused={paused || panel !== null || selection !== null || !started}
           reducedMotion={reducedMotion}
           onSelect={(photo, element) => {
             const rect = element.getBoundingClientRect();
@@ -105,41 +101,6 @@ export function Hero() {
             });
           }}
         />
-        <div className={styles.caption} data-hero-detail>
-          <p>
-            Untuk semua langkah
-            <br />
-            yang membawamu ke sini.
-          </p>
-          <span>GRADUATION PHOTOGRAPHY</span>
-        </div>
-        <div className={styles.motionControl} data-hero-detail>
-          <button
-            onClick={() => setPaused((value) => !value)}
-            aria-label={paused ? 'Putar animasi galeri' : 'Jeda animasi galeri'}
-            aria-pressed={paused}
-            disabled={reducedMotion}
-          >
-            {reducedMotion ? 'MOTION REDUCED' : paused ? 'PLAY MOTION' : 'PAUSE MOTION'}
-            <span aria-hidden="true">{paused ? '▷' : 'Ⅱ'}</span>
-          </button>
-        </div>
-        <button
-          className={styles.soundToggle}
-          aria-label={soundEnabled ? 'Matikan suara' : 'Aktifkan suara'}
-          aria-pressed={soundEnabled}
-          onClick={() => {
-            sound.setEnabled(!soundEnabled);
-            setSoundEnabled(!soundEnabled);
-            sound.play();
-          }}
-        >
-          SOUND {soundEnabled ? 'ON' : 'OFF'}
-        </button>
-        <span className={styles.previewLabel} data-hero-detail>
-          DESIGN STUDY 03 · FOTO ILUSTRASI
-        </span>
-
         <Dialog open={panel !== null} onClose={() => setPanel(null)} titleId="info-title">
           {panel === 'about' ? (
             <div className={styles.info}>

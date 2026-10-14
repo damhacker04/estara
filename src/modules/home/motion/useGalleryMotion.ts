@@ -9,26 +9,26 @@ import { createLensRenderer, type LensItem } from './lens-renderer';
 interface Options {
   scope: RefObject<HTMLDivElement | null>;
   mode: GalleryMode;
-  paused: boolean;
   reducedMotion: boolean;
 }
 interface Actions {
   step: (direction: number) => void;
   change: () => void;
+  seek: (progress: number) => void;
 }
 const wrap = (value: number, width: number) => (((value % width) + width) % width) - width;
 
-export function useGalleryMotion({ scope, mode, paused, reducedMotion }: Options) {
+export function useGalleryMotion({ scope, mode, reducedMotion }: Options) {
   const position = useRef({ target: 0, current: 0 });
-  const controls = useRef({ mode, paused });
+  const controls = useRef({ mode });
   const actions = useRef<Actions | null>(null);
   useGSAP(
     () => {
       const changed = controls.current.mode !== mode;
-      controls.current = { mode, paused };
+      controls.current = { mode };
       if (changed) actions.current?.change();
     },
-    { dependencies: [mode, paused] },
+    { dependencies: [mode] },
   );
 
   useGSAP(
@@ -41,11 +41,11 @@ export function useGalleryMotion({ scope, mode, paused, reducedMotion }: Options
       const cards = [...track.querySelectorAll<HTMLElement>('[data-photo-card]')];
       const canvas = viewport.querySelector<HTMLCanvasElement>('[data-lens-canvas]');
       const ticks = [...root.querySelectorAll<HTMLElement>('[data-tick]')];
-      const scrubber = root.querySelector<HTMLInputElement>('[data-gallery-scrubber]')!;
+      const markers = [...root.querySelectorAll<HTMLButtonElement>('[data-gallery-marker]')];
+      let activeMarker = -1;
       let groupWidth = group.getBoundingClientRect().width;
       const galleryTravel = () => groupWidth * (1 - 1 / (cards.length / 3));
       let dragging = false,
-        scrubbing = false,
         focused = false,
         moved = 0,
         lastX = 0,
@@ -114,25 +114,25 @@ export function useGalleryMotion({ scope, mode, paused, reducedMotion }: Options
         interrupt();
         position.current.target -= direction * (groupWidth / (cards.length / 3));
       };
-      actions.current = { step, change };
+      const seek = (progress: number) => {
+        if (!groupWidth) return;
+        interrupt();
+        focused = false;
+        pointer.active = false;
+        const phase = Math.max(0, Math.min(1, progress)) * (galleryTravel() / groupWidth);
+        const cycle = Math.round(-position.current.current / groupWidth - phase);
+        position.current.target = -(cycle + phase) * groupWidth;
+      };
+      actions.current = { step, change, seek };
       const render = (_time: number, delta: number) => {
         if (!groupWidth) return;
         const p = position.current;
         const dt = Math.min(delta, 50) / 16.667;
-        if (
-          !controls.current.paused &&
-          !reducedMotion &&
-          !dragging &&
-          !scrubbing &&
-          !focused &&
-          !tour &&
-          !document.hidden
-        ) {
-          p.target -= (heroMotion.pixelsPerSecond * Math.min(delta, 50)) / 1000;
-        }
         p.current +=
           (p.target - p.current) *
           (reducedMotion ? 1 : 1 - Math.pow(1 - heroMotion.followEase, dt));
+        // Finish the easing exactly so the first marker survives the loop boundary.
+        if (Math.abs(p.target - p.current) < 0.01) p.current = p.target;
         const x = focused ? p.current : wrap(p.current, groupWidth);
         xTo(x);
         const velocity = (p.current - previous) / Math.max(dt, 0.1);
@@ -140,9 +140,7 @@ export function useGalleryMotion({ scope, mode, paused, reducedMotion }: Options
         const speed = Math.min(Math.abs(velocity) / 45, 1);
         const intro = parseFloat(root.style.getPropertyValue('--lens-intro')) || 0;
         const strength = Math.min(speed + effect.pulse * 0.65, 1.3);
-        const bend =
-          (effect.pulse > 0.01 ? 1 : controls.current.mode === 'ribbon' ? -1 : 1) * strength +
-          intro;
+        const bend = (controls.current.mode === 'ribbon' ? -1 : 1) * strength + intro;
         items.forEach((item, i) => {
           const localX = pointer.x - item.x - x;
           const edge = (pointer.x / viewport.clientWidth - 0.5) * 2;
@@ -169,18 +167,17 @@ export function useGalleryMotion({ scope, mode, paused, reducedMotion }: Options
           Math.min((strength + Math.abs(intro)) * 0.06, 0.09),
           Math.min(strength + Math.abs(intro) * 0.5, 1.25),
         );
-        const phase = (((-p.current / groupWidth) % 1) + 1) % 1;
-        if (!scrubbing) {
-          scrubber.value = String(
-            Math.round(Math.min(1, (phase * groupWidth) / galleryTravel()) * 1000),
-          );
+        const rawPhase = (((-p.current / groupWidth) % 1) + 1) % 1;
+        const phase = rawPhase > 1 - 0.01 / groupWidth ? 0 : rawPhase;
+        const progress = Math.min(1, (phase * groupWidth) / galleryTravel());
+        const nextMarker = Math.round(progress * (markers.length - 1));
+        if (nextMarker !== activeMarker) {
+          markers[activeMarker]?.removeAttribute('aria-current');
+          markers[nextMarker]?.setAttribute('aria-current', 'true');
+          activeMarker = nextMarker;
         }
-        scrubber.setAttribute(
-          'aria-valuetext',
-          `${Math.round(Number(scrubber.value) / 10)}% galeri`,
-        );
         ticks.forEach((tick, i) => {
-          tick.style.height = `${4 + Math.max(0, 1 - Math.abs(i / (ticks.length - 1) - Number(scrubber.value) / 1000) * 6) * 12}px`;
+          tick.style.height = `${4 + Math.max(0, 1 - Math.abs(i / (ticks.length - 1) - progress) * 6) * 12}px`;
         });
       };
       gsap.ticker.add(render);
@@ -207,7 +204,6 @@ export function useGalleryMotion({ scope, mode, paused, reducedMotion }: Options
       };
       const up = () => {
         dragging = false;
-        scrubbing = false;
         delete viewport.dataset.dragging;
       };
       const leave = () => {
@@ -231,17 +227,6 @@ export function useGalleryMotion({ scope, mode, paused, reducedMotion }: Options
           (Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY) *
           units *
           heroMotion.wheelMultiplier;
-      };
-      const seek = () => {
-        interrupt();
-        focused = false;
-        const phase = (Number(scrubber.value) / 1000) * (galleryTravel() / groupWidth);
-        const cycle = Math.round(-position.current.current / groupWidth - phase);
-        position.current.target = -(cycle + phase) * groupWidth;
-      };
-      const scrubDown = () => {
-        scrubbing = true;
-        pointer.active = false;
       };
       const focusIn = (event: FocusEvent) => {
         const card = event.target;
@@ -275,8 +260,6 @@ export function useGalleryMotion({ scope, mode, paused, reducedMotion }: Options
       viewport.addEventListener('focusout', focusOut);
       viewport.addEventListener('dragstart', preventDrag);
       viewport.addEventListener('keydown', key);
-      scrubber.addEventListener('input', seek);
-      scrubber.addEventListener('pointerdown', scrubDown);
       return () => {
         interrupt();
         observer.disconnect();
@@ -295,12 +278,13 @@ export function useGalleryMotion({ scope, mode, paused, reducedMotion }: Options
         viewport.removeEventListener('focusout', focusOut);
         viewport.removeEventListener('dragstart', preventDrag);
         viewport.removeEventListener('keydown', key);
-        scrubber.removeEventListener('input', seek);
-        scrubber.removeEventListener('pointerdown', scrubDown);
         actions.current = null;
       };
     },
     { scope, dependencies: [reducedMotion], revertOnUpdate: true },
   );
-  return { step: (direction: number) => actions.current?.step(direction) };
+  return {
+    step: (direction: number) => actions.current?.step(direction),
+    seek: (progress: number) => actions.current?.seek(progress),
+  };
 }

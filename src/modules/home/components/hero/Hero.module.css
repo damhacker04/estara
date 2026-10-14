@@ -63,12 +63,11 @@
   top: 6.8%;
   right: 5.2%;
 }
-.letterT {
+.letterTa {
   bottom: 5.9%;
-  left: 50%;
-  margin-left: -0.27em;
+  left: 5.2%;
 }
-.letterAra {
+.letterRa {
   bottom: 5.9%;
   right: 5.2%;
 }
@@ -262,42 +261,7 @@
   min-width: 30px;
   min-height: 30px;
 }
-.caption {
-  position: absolute;
-  bottom: 6.8%;
-  left: 5.2%;
-  font-size: 10px;
-  font-weight: 600;
-  line-height: 1.3;
-}
-.caption p {
-  margin: 0;
-}
-.caption > span {
-  display: block;
-  font-size: 6px;
-  letter-spacing: 0.12em;
-  color: var(--color-muted);
-  margin-top: 8px;
-}
-.motionControl {
-  position: absolute;
-  right: 5.2%;
-  top: 16.4%;
-}
-.motionControl button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border: 0;
-  background: transparent;
-  font-size: 7px;
-  letter-spacing: 0.08em;
-  padding: 8px 0;
-}
-.motionControl button > span {
-  font-size: 12px;
-}
+
 .tickMarks {
   position: absolute;
   bottom: 1.65%;
@@ -314,21 +278,7 @@
   background: var(--color-muted);
   opacity: 0.55;
 }
-.tickMarks i:nth-child(7) {
-  height: 13px;
-  opacity: 1;
-}
-.tickMarks i:nth-child(3n) {
-  height: 8px;
-}
-.previewLabel {
-  position: absolute;
-  bottom: 1.4%;
-  left: 5.2%;
-  font-size: 5px;
-  letter-spacing: 0.14em;
-  color: var(--color-muted);
-}
+
 .info {
   max-width: 610px;
   margin: 20px auto;
@@ -420,11 +370,11 @@
     inset: 4% 4%;
   }
   .letterE,
-  .caption {
+  .letterTa {
     left: 6.5%;
   }
   .letterS,
-  .letterAra {
+  .letterRa {
     right: 6.5%;
   }
 }
@@ -444,17 +394,18 @@
   .letterS {
     top: 11%;
   }
-  .letterE {
+  .letterE,
+  .letterTa {
     left: 8%;
   }
   .letterS {
     right: 8%;
   }
-  .letterT,
-  .letterAra {
+  .letterTa,
+  .letterRa {
     bottom: 9%;
   }
-  .letterAra {
+  .letterRa {
     right: 8%;
   }
   .outerCorners {
@@ -478,14 +429,7 @@
     font-size: 8px;
     padding: 8px 10px;
   }
-  .motionControl {
-    top: auto;
-    right: 8%;
-    bottom: 4.7%;
-  }
-  .motionControl button {
-    font-size: 6px;
-  }
+
   .photoCard {
     width: 41vw;
     height: 55vw;
@@ -500,25 +444,12 @@
     gap: 12px;
     font-size: 5px;
   }
-  .caption {
-    left: 8%;
-    bottom: 9.6%;
-    font-size: 8px;
-    max-width: 110px;
-  }
-  .caption > span {
-    font-size: 4px;
-    margin-top: 6px;
-  }
+
   .tickMarks {
     bottom: 2%;
     gap: 8px;
   }
-  .previewLabel {
-    bottom: 5.7%;
-    left: 8%;
-    font-size: 4px;
-  }
+
   .photoDetails {
     display: block;
   }
@@ -575,52 +506,13 @@
 .hero:hover .galleryNavigation {
   opacity: 1;
 }
-.motionControl {
-  top: auto;
-  right: 3.125%;
-  bottom: 1.2%;
-  z-index: 5;
-}
-.motionControl button {
-  font-size: 6px;
-  opacity: 0.5;
-}
-.motionControl button:hover,
-.motionControl button:focus-visible {
-  opacity: 1;
-}
-.previewLabel {
-  font-size: 6px;
-}
+
 .hero[data-started='false'] {
   visibility: hidden;
 }
 @media (max-width: 600px) {
   .lensCanvas {
     height: 100svh;
-  }
-  .motionControl {
-    bottom: 4.5%;
-    right: 8%;
-  }
-}
-
-.soundToggle {
-  position: absolute;
-  right: 3.125%;
-  bottom: 4%;
-  font-size: 6px;
-  letter-spacing: 0.05em;
-  border: 0;
-  background: transparent;
-  opacity: 0.55;
-  z-index: 5;
-  padding: 8px 0;
-}
-@media (max-width: 600px) {
-  .soundToggle {
-    right: 8%;
-    bottom: 7%;
   }
 }
 
@@ -638,9 +530,7 @@
   width: 100%;
   height: 100%;
 }
-.letterT {
-  margin-left: calc(var(--wordmark-height) * -0.21);
-}
+
 .tickMarks {
   width: 176px;
   height: 34px;
@@ -654,20 +544,25 @@
   flex: none;
   pointer-events: none;
 }
-.tickMarks input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: ew-resize;
-  touch-action: none;
+.tickMarks button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  height: 34px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
 }
-.tickMarks:focus-within {
+.tickMarks button:hover i,
+.tickMarks button[aria-current='true'] i {
+  opacity: 1;
+}
+.tickMarks button:focus-visible {
   outline: 1px solid var(--color-muted);
-  outline-offset: 4px;
-  border-radius: 4px;
+  outline-offset: 1px;
 }
 .photoCard::after {
   content: '';
@@ -696,7 +591,7 @@
     width: 136px;
     bottom: 1%;
   }
-  .letterAra {
+  .letterRa {
     right: 8%;
   }
 }

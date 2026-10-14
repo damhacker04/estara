@@ -5,8 +5,8 @@ import styles from './Hero.module.css';
 const pieces = [
   { x: 118, width: 119, className: styles.letterE },
   { x: 237, width: 99, className: styles.letterS },
-  { x: 336, width: 61, className: styles.letterT },
-  { x: 397, width: 297, className: styles.letterAra },
+  { x: 336, width: 172, className: styles.letterTa },
+  { x: 508, width: 186, className: styles.letterRa },
 ];
 export function HeroWordmark() {
   return (

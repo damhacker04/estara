@@ -9,14 +9,13 @@ import styles from './Hero.module.css';
 
 interface Props {
   mode: GalleryMode;
-  paused: boolean;
   reducedMotion: boolean;
   onSelect: (photo: HeroPhoto, element: HTMLButtonElement) => void;
 }
 
-export function HeroGallery({ mode, paused, reducedMotion, onSelect }: Props) {
+export function HeroGallery({ mode, reducedMotion, onSelect }: Props) {
   const scope = useRef<HTMLDivElement>(null);
-  const { step } = useGalleryMotion({ scope, mode, paused, reducedMotion });
+  const { step, seek } = useGalleryMotion({ scope, mode, reducedMotion });
 
   return (
     <>
@@ -68,20 +67,23 @@ export function HeroGallery({ mode, paused, reducedMotion, onSelect }: Props) {
           ))}
         </div>
       </div>
-      <div className={styles.tickMarks} data-hero-detail>
+      <div
+        className={styles.tickMarks}
+        role="group"
+        aria-label="Navigasi posisi galeri"
+        data-hero-detail
+      >
         {Array.from({ length: 13 }, (_, index) => (
-          <i key={index} data-tick aria-hidden="true" />
+          <button
+            key={index}
+            type="button"
+            data-gallery-marker
+            aria-label={`Tampilkan posisi galeri ${index + 1}`}
+            onClick={() => seek(index / 12)}
+          >
+            <i data-tick aria-hidden="true" />
+          </button>
         ))}
-        <input
-          type="range"
-          min="0"
-          max="1000"
-          step="1"
-          defaultValue="0"
-          data-gallery-scrubber
-          aria-label="Posisi galeri"
-          aria-valuetext="Awal galeri"
-        />
       </div>
       <div className={styles.galleryNavigation} data-hero-detail>
         <button onClick={() => step(-1)} aria-label="Foto sebelumnya">
