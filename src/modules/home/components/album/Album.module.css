@@ -2,7 +2,9 @@
   position: fixed;
   inset: 0;
   width: 100%;
-  height: 100svh;
+  /* Follow the visible viewport when mobile browser controls expand/collapse. */
+  height: 100%;
+  height: 100dvh;
   max-width: none;
   max-height: none;
   margin: 0;
@@ -18,6 +20,7 @@
 .scroller {
   height: 100%;
   overflow: auto;
+  overscroll-behavior-y: contain;
   padding: 7.8% 3.125% 10%;
   scrollbar-width: thin;
 }

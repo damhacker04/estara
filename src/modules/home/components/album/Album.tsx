@@ -48,9 +48,13 @@ export function Album({
   useLayoutEffect(() => {
     const dialog = ref.current!;
     dialog.showModal();
+    const root = document.documentElement;
+    const previousRootOverflow = root.style.overflow;
     const previous = document.body.style.overflow;
+    root.style.overflow = 'hidden';
     document.body.style.overflow = 'hidden';
     return () => {
+      root.style.overflow = previousRootOverflow;
       document.body.style.overflow = previous;
       dialog.close();
     };
