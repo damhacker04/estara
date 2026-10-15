@@ -290,6 +290,7 @@ export function About() {
               <a
                 href="#tentang"
                 onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                   e.preventDefault();
                   scrollToSection('tentang');
                 }}
