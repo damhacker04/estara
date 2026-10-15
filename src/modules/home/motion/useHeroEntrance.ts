@@ -14,6 +14,11 @@ export function useHeroEntrance(
       if (!started) return;
       const match = gsap.matchMedia();
       match.add('(prefers-reduced-motion: no-preference)', () => {
+        const unlock = () => {
+          document.documentElement.removeAttribute('data-hero-opening');
+        };
+        // A separate CSS lock survives cleanup of the intro or album's overflow lock.
+        document.documentElement.setAttribute('data-hero-opening', '');
         const root = scope.current!;
         const letters = gsap.utils.toArray<HTMLElement>('[data-wordmark]', root);
         // Measure untransformed pieces in the hero's coordinate space, including on album return.
@@ -23,7 +28,10 @@ export function useHeroEntrance(
         const gaps = rects.map((rect, index) => (index === 0 ? rect.height * 0.12 : 0));
         const total = rects.reduce((sum, rect, index) => sum + rect.width + gaps[index], 0);
         let left = (rootRect.width - total) / 2;
-        const tl = gsap.timeline({ defaults: { ease: 'power3.inOut' } });
+        const tl = gsap.timeline({
+          defaults: { ease: 'power3.inOut' },
+          onComplete: unlock,
+        });
         letters.forEach((letter, index) => {
           const rect = rects[index];
           const offset = {
@@ -47,6 +55,7 @@ export function useHeroEntrance(
             { '--lens-intro': 0, duration: 1.5, ease: 'power2.out' },
             1.1,
           );
+        return unlock;
       });
       return () => match.revert();
     },

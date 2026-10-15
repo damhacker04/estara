@@ -199,3 +199,24 @@ Efek mengikuti rekaman baru secara visual; belum ada klaim kesamaan shader atau 
 - Browser viewport mobile 430 x 932: album terbuka, foto pertama dapat digulir utuh, zoom foto bisa dibuka/ditutup, menu About menutup album sebelum navigasi, dan Kembali mengembalikan hero. Scroll lock root/body pulih setelah tutup; scroll halaman tetap 0 selama scroll album.
 - Resize album terbuka ke tinggi 780 dan 980 px menghasilkan tinggi dialog yang sama dengan viewport. Desktop 1413 x 871 tetap memenuhi layar. Tidak ada error console yang tercatat saat pemeriksaan. Pengujian memakai viewport browser desktop; perilaku bilah alamat Android pada perangkat fisik belum diverifikasi langsung.
 - Typecheck, lint, pemeriksaan format file perubahan, production build dan git diff check lolos. Perubahan pada dev tanpa commit atau push.
+
+## Design study 22 — kembali dari album mobile ke awal hero
+
+- Video pengguna memperlihatkan hero bagian atas terlewat sesudah menekan Kembali. Sebelumnya penutupan album hanya menghapus dialog dan menjalankan ulang entrance, tanpa memulihkan posisi scroll halaman.
+- Pada mobile, scroll diatur ke awal sebelum fade keluar; setelah dialog selesai dilepas dan fokus native dipulihkan, fokus diarahkan ke hero dengan preventScroll dan posisi atas ditegaskan kembali. Tujuan menu About/Contact tetap memakai navigasi section.
+- Pengujian viewport 384 x 824: halaman digulir ke scrollY 206, foto dibuka dengan klik, lalu Kembali di bagian akhir album ditekan. Hasil akhir scrollY 0, hero top 0, fokus pada index, serta overflow root/body pulih. Screenshot memperlihatkan hero utuh. Perilaku toolbar pada Android fisik belum diuji langsung.
+- Typecheck, lint, format file perubahan, production build dan diff check lolos. Perubahan di dev tanpa commit atau push.
+
+## Design study 23 — scroll mobile terkunci selama entrance Estara
+
+- Entrance hero memakai pengunci scroll CSS tersendiri pada root/body khusus mobile selama timeline GSAP berjalan. Cleanup splash/album tidak dapat melepas pengunci ini lebih awal. Scroll dibuka pada onComplete, atau cleanup ketika animasi dihentikan, breakpoint berubah, atau reduced motion aktif.
+- Viewport 384 x 824: percobaan scroll saat entrance awal aktif tetap menghasilkan scrollY 0 dan overflow hidden. Pada entrance setelah Kembali, dialog sudah tertutup namun pengunci tetap aktif dan scrollY tetap 0. Sesudah timeline selesai atribut pengunci hilang, overflow pulih dan halaman dapat digulir (scrollY 412).
+- Typecheck, lint, format file perubahan, build dan diff check lolos. Pemeriksaan dilakukan pada browser viewport, bukan perangkat Android fisik. Tanpa commit atau push.
+
+- Pengunci entrance diperluas ke desktop sesuai permintaan berikutnya. Pada viewport 1413 x 871, scroll saat animasi kembali dari album tetap di scrollY 0 dengan dialog sudah tertutup dan overflow root hidden. Reduced motion tetap melewati animasi tanpa pengunci. Typecheck, lint, build dan diff check lolos.
+
+## Design study 24 — posisi kembali album desktop
+
+- Video desktop menunjukkan halaman masih berada di tengah hero setelah CLOSE. Pemulihan scroll/fokus yang sebelumnya hanya berlaku di mobile kini berlaku untuk semua ukuran layar.
+- Viewport 1413 x 871: album dibuka dengan klik dari halaman pada scrollY 400, isi album digulir, lalu CLOSE ditekan. Selama entrance, percobaan scroll tetap menghasilkan scrollY 0, hero top 0, fokus index dan pengunci aktif.
+- Typecheck, lint, format file perubahan dan production build lolos. Tidak ada commit atau push.
