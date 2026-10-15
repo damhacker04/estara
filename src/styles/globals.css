@@ -5,6 +5,13 @@
 html {
   scrollbar-gutter: stable;
 }
+/* Kept separate from dialog/intro locks so their cleanup cannot unlock the opening. */
+html[data-hero-opening],
+html[data-hero-opening] body {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+  touch-action: none;
+}
 html,
 body {
   margin: 0;

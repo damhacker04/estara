@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { BookingLink } from '@/modules/booking/components/BookingLink';
 import { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useReducedMotion } from '@/shared/motion/useReducedMotion';
 import { Intro } from '../intro/Intro';
 import { Album, type AlbumSelection } from '../album/Album';
@@ -142,14 +143,22 @@ export function Hero() {
           onSound={sound.play}
           onScrollSound={sound.scroll}
           onCloseStart={() => {
+            // Reveal the hero from its top, even if the page moved before opening.
+            window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
             setReturning(true);
             setEntrance((v) => v + 1);
           }}
           onClose={(destination) => {
-            setSelection(null);
-            setReturning(false);
+            // Finish dialog cleanup (including native focus restoration) before positioning.
+            flushSync(() => {
+              setSelection(null);
+              setReturning(false);
+            });
             if (destination === 'about' || destination === 'contact') {
               requestAnimationFrame(() => scrollToSection(destination));
+            } else {
+              scope.current?.focus({ preventScroll: true });
+              window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
             }
           }}
         />
