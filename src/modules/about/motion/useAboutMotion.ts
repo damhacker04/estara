@@ -122,18 +122,20 @@ export function useAboutMotion(scope: RefObject<HTMLElement | null>, enabled: bo
               });
               splits.push(split);
             });
-          gsap.utils.toArray<HTMLElement>('ul[data-reveal]', root).forEach((element) =>
-            gsap.from(element, {
-              opacity: 0,
-              y: 25,
-              duration: 1,
-              scrollTrigger: {
-                trigger: element,
-                start: 'top 90%',
-                toggleActions: 'play none none none',
-              },
-            }),
-          );
+          gsap.utils
+            .toArray<HTMLElement>('ul[data-reveal], [data-campus-reveal]', root)
+            .forEach((element) =>
+              gsap.from(element, {
+                opacity: 0,
+                y: 25,
+                duration: 1,
+                scrollTrigger: {
+                  trigger: element,
+                  start: 'top 90%',
+                  toggleActions: 'play none none none',
+                },
+              }),
+            );
           gsap.utils.toArray<HTMLElement>('[data-photo-reveal]', root).forEach((mask) => {
             if (mobile && mask.hasAttribute('data-cross-reveal')) return;
             const trigger = mask.hasAttribute('data-cross-reveal')

@@ -638,7 +638,7 @@
     top: 45%;
   }
   .mobileCaption {
-    top: 69%;
+    top: max(69%, calc(45% + 33.75vw + 44px));
     font-size: clamp(20px, 5.2vw, 23px);
   }
   .explore {
@@ -676,5 +676,28 @@
   .explore,
   .explore::before {
     transition: none;
+  }
+}
+
+.albumHint {
+  position: absolute;
+  bottom: 24px;
+  left: 0;
+  width: 100%;
+  margin: 0;
+  color: var(--color-ink);
+  text-align: center;
+  font: 400 12px/1.4 var(--font-body);
+  pointer-events: none;
+}
+.mobileAlbumHint {
+  display: none;
+}
+@media (max-width: 600px) {
+  .desktopAlbumHint {
+    display: none;
+  }
+  .mobileAlbumHint {
+    display: inline;
   }
 }

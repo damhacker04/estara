@@ -1,0 +1,83 @@
+.booking {
+  position: fixed;
+  right: max(24px, env(safe-area-inset-right));
+  bottom: max(24px, env(safe-area-inset-bottom));
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 22px;
+  border: 1px solid var(--color-black);
+  border-radius: 999px;
+  background: var(--color-black);
+  color: #fff;
+  font: 500 14px/1.2 var(--font-body);
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 6px 22px rgb(0 0 0 / 15%);
+  opacity: 0;
+  translate: 0 8px;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.25s ease-in,
+    translate 0.25s ease-in,
+    visibility 0s 0.25s,
+    transform 0.2s,
+    background 0.2s;
+}
+.booking svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.booking:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) {
+  .booking:hover {
+    background: var(--color-ink);
+    transform: translateY(-2px);
+  }
+}
+.booking[data-visible='true'] {
+  opacity: 1;
+  translate: 0 0;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 0.3s ease-out,
+    translate 0.3s ease-out,
+    visibility 0s,
+    transform 0.2s,
+    background 0.2s;
+}
+:global(body:has(dialog[open])) .booking {
+  opacity: 0;
+  translate: 0 8px;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.25s ease-in,
+    translate 0.25s ease-in,
+    visibility 0s 0.25s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .booking {
+    transition-delay: 0s !important;
+  }
+}
+@media (max-width: 600px) {
+  .booking {
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    min-height: 48px;
+    padding: 0 18px;
+    font-size: 13px;
+  }
+  .booking svg {
+    width: 20px;
+    height: 20px;
+  }
+}

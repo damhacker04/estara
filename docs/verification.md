@@ -156,3 +156,38 @@ Efek mengikuti rekaman baru secara visual; belum ada klaim kesamaan shader atau 
 - Foto pada bagian Pengalaman mobile ditampilkan berurutan dengan teks, tanpa sticky crop dan dissolve. Foto pertama menggunakan rasio asli 1000:1503 dan foto kelompok 3:2, dengan object-fit contain. Pada viewport 430 × 932, foto kelompok berukuran sekitar 384,67 × 256,44 px dan keempat wajah terlihat utuh. Tampilan desktop mempertahankan pergantian latar sebelumnya.
 - Autoplay dijeda saat drag, fokus keyboard pada foto, dialog terbuka, tab tersembunyi, atau galeri keluar viewport; input manual memberi jeda 1,4 detik sebelum autoplay boleh berlanjut. Reduced motion menonaktifkan autoplay dan renderer lensa; jalur ini diperiksa dalam kode, preferensi sistem tidak diubah.
 - Typecheck, lint, format check, production build dan git diff check lolos. Pengujian mobile memakai viewport browser, bukan Safari pada iPhone fisik.
+
+## Design study 18 — splash screen sebelum hydration
+
+- Foto intro sekarang tersembunyi melalui CSS pada HTML awal (opacity 0 dan visibility hidden). GSAP menggunakan fromTo dengan autoAlpha 0 ke 1 serta target scale/y eksplisit, sehingga tidak mengambil kondisi tersembunyi CSS sebagai tujuan animasi.
+- Build produksi lokal diuji dengan salinan HTML hasil build tanpa script, di luar repository. Kelima gambar selesai dimuat tetapi computed opacity tetap 0 dan visibility hidden; foto tidak tampil sebelum hydration.
+- Dua puluh empat sampel pembukaan desktop selama sekitar empat detik memperlihatkan opacity masuk bertahap hingga 1 tanpa reset ke 0 selama entrance, kemudian fade-out normal sebelum pilihan suara. START WITHOUT SOUND melanjutkan ke hero, scrollY 0, dan scroll lock terlepas.
+- Viewport mobile 430 × 932 tetap masuk otomatis tanpa gate suara dan berakhir di hero dengan scrollY 0. Tidak ada error console pada build produksi lokal. Reduced motion mempertahankan durasi dan stagger 0 di kode; preferensi sistem tidak diubah dalam pengujian ini.
+- Typecheck, lint, format check, production build dan git diff check lolos. Perubahan dikerjakan pada dev tanpa commit, push, atau deployment Vercel.
+
+## Design study 19 — kontrol review mobile dan WhatsApp
+
+- Review mobile memiliki tombol sebelumnya/berikutnya berbentuk lingkaran 44 px di kedua sisi indikator. Fill hitam digunakan saat ditekan, hover, atau fokus keyboard; kontrol klik besar desktop tetap tersedia khusus desktop.
+- Tombol booking berbentuk kapsul hitam dengan logo WhatsApp dan teks Booking sekarang muncul setelah hero dilewati. Tombol disembunyikan selama intro, album, dan dialog terbuka; posisi memperhitungkan safe area layar.
+- Link mengarah ke 6281282494477 dengan pesan persis: Halo Estara, info pricelist nya dong kak! Nomor dan pesan dapat diubah di src/config/site.ts. Pengujian hanya memeriksa href; tidak mengirim pesan WhatsApp.
+- Browser mobile 430 x 932: next berpindah ke review 2, previous kembali ke 1, previous dari 1 berputar ke 3, dan indikator dapat memilih review 1. Tampilan fill hitam diperiksa secara visual. Pada lebar 320 px, semua target kontrol berukuran 44 px dan tidak ada overflow horizontal.
+- Desktop 1651 x 871: panah mobile tersembunyi, kontrol next desktop tetap berpindah ke review 2. Tombol booking tidak tampil di hero dan tampil setelah scroll ke review. Tidak ada error console selama pengujian. Mobile diuji melalui viewport browser, bukan perangkat fisik.
+- Typecheck, lint dan production build lolos. Perubahan dilakukan pada dev tanpa commit atau push.
+
+## Booking — transisi keluar
+
+- Kapsul tetap terpasang saat tersembunyi agar exit dapat memudarkan opacity ke 0 dan menggeser turun 8 px selama 250 ms, lalu menyembunyikan visibility. Entrance tetap 300 ms ease-out dari 8 px. Transisi dapat berbalik saat arah scroll berubah.
+- Saat exit dimulai, inert, aria-hidden dan pointer-events none menonaktifkan interaksi. Reduced motion menghapus jeda visibility; dialog terbuka juga memakai fade-out.
+- Sampel DOM desktop menunjukkan opacity turun bertahap dari 1 ke 0 sebelum visibility hidden. Sampel mobile 430 x 932 menunjukkan penurunan bertahap dan inert aktif sejak exit dimulai. Typecheck, lint, format check, production build dan git diff check lolos; tanpa commit atau push.
+
+## Design study 20 — logo kampus sebelum footer
+
+- Sesuai koreksi penanda pengguna, deretan foto penutup setelah Untuk hari ini. Untuk nanti. diganti section Cerita dari berbagai kampus, dengan subjudul Beragam almamater, satu momen yang berarti. Carousel ulasan beserta kontrol mobile dikembalikan. Urutan akhir: ulasan, pesan penutup, logo kampus, footer.
+- Lima logo dari pengguna tampil hitam putih melalui CSS grayscale, tanpa kotak/border: PTIQ, IIQ, UBL, UNINDRA, UIN Jakarta. Deretan logo berjalan horizontal pada desktop dan mobile dengan dua grup identik untuk loop 60 detik desktop dan 30 detik mobile (dua kali lebih cepat daripada sebelumnya). Grup duplikat disembunyikan dari pembaca layar; nama institusi hanya tersedia sebagai alt text, tanpa label di bawah logo.
+- Semua aset WebP mempunyai alpha, maksimal 600 px, total sekitar 236 KiB. PTIQ, UNINDRA dan UIN mempertahankan alpha asli; IIQ dan UBL dibersihkan dengan imagegen bawaan. Sumber dan prompt edit dicatat di asset-credits.md.
+- Pemeriksaan browser pada 1413 x 871, 430 x 932 dan 320 x 740: semua logo berhasil dimuat, object-fit contain menjaga bentuk utuh, dan lebar 320 tidak memiliki overflow horizontal. Ulasan tetap diberi penanda contoh/dummy. Tidak ada error console saat pemeriksaan.
+- Judul/subjudul memakai reveal teks yang sama dengan bagian About; deretan logo memakai fade dan gerakan naik 25 px saat masuk viewport. Sampel mobile menunjukkan opacity 0 sebelum masuk, 0,6705 selama masuk, lalu 1. Transform track berubah dari -628,13 ke -817,485 px; desktop juga bergerak dan kedua grup memiliki lebar identik. Hover tidak menjeda loop sesuai anotasi terbaru. Reduced motion menggunakan grid statis tanpa duplikasi atau reveal; fallback ini diperiksa pada kode, preferensi sistem tidak diubah. Typecheck, lint, format check, production build dan git diff check lolos. Pekerjaan berada di dev, tanpa commit, push atau deployment.
+
+- Koreksi alignment kampus: selector khusus title/subtitle menghindari reset margin umum About sehingga margin auto mobile bekerja. Pada viewport 430 px, pusat judul dan subjudul sama dengan pusat section (207,33 px setelah gutter). Padding penutup dikosongkan dan jarak menuju kampus menjadi 96 px desktop / 64 px mobile; pengukuran judul setelah mask sekitar 91 / 61 px. Loop berstatus running ketika wrapper benar-benar hover.
+
+- Komposisi mobile diperbarui menjadi 2,5 slot logo per lebar area: setiap slot 40cqw, satu grup lima logo 200cqw, dengan offset awal -10cqw. Saat satu slot tepat di tengah, slot tetangga terlihat sekitar tiga perempat; komposisi terus berubah mengikuti marquee. Pada lebar 430 dan 320 px rasio terukur sekitar 2,5 tanpa overflow halaman. Desktop tetap slot 190 px dan loop 60 detik. Typecheck, lint komponen, format file dan diff check lolos.

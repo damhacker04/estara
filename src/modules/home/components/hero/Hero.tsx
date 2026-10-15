@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { BookingLink } from '@/modules/booking/components/BookingLink';
 import { useRef, useState } from 'react';
 import { useReducedMotion } from '@/shared/motion/useReducedMotion';
 import { Intro } from '../intro/Intro';
@@ -134,6 +135,7 @@ export function Hero() {
           Explore <span aria-hidden="true">↓</span>
         </button>
       </section>
+      <BookingLink enabled={started && selection === null} />
       {selection && (
         <Album
           selection={selection}

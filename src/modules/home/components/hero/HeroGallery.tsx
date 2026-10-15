@@ -64,6 +64,10 @@ export function HeroGallery({ mode, reducedMotion, onSelect, onScrollSound }: Pr
             </div>
           ))}
         </div>
+        <p className={styles.albumHint} data-hero-detail>
+          <span className={styles.desktopAlbumHint}>Klik untuk membuka album</span>
+          <span className={styles.mobileAlbumHint}>Ketuk untuk membuka album</span>
+        </p>
       </div>
       <div
         className={styles.tickMarks}

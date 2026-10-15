@@ -82,14 +82,18 @@ export function Intro({
           }),
       );
       const tl = gsap.timeline();
-      tl.from('[data-intro-photo]', {
-        opacity: 0,
-        scale: 0.88,
-        y: 32,
-        duration: reduced ? 0 : 1.1,
-        stagger: reduced ? 0 : 0.28,
-        ease: 'power3.out',
-      });
+      tl.fromTo(
+        '[data-intro-photo]',
+        { autoAlpha: 0, scale: 0.88, y: 32 },
+        {
+          autoAlpha: 1,
+          scale: 1,
+          y: 0,
+          duration: reduced ? 0 : 1.1,
+          stagger: reduced ? 0 : 0.28,
+          ease: 'power3.out',
+        },
+      );
       tl.to(
         progress,
         {

@@ -3,11 +3,12 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useId, useRef, type MouseEvent } from 'react';
-import { site } from '@/config/site';
+import { site, whatsappUrl } from '@/config/site';
 import { heroPhotos } from '@/modules/home/content/hero.content';
 import { scrollToSection } from '@/shared/motion/scrollToSection';
 import { useHomeExperience } from '@/modules/home/components/HomeExperience';
 import { useAboutMotion } from '../motion/useAboutMotion';
+import { AboutCampuses } from './AboutCampuses';
 import { AboutStories } from './AboutStories';
 import styles from './About.module.css';
 
@@ -47,8 +48,8 @@ export function AboutBrand() {
   );
 }
 
-function Collage({ closing = false }: { closing?: boolean }) {
-  const photos = closing ? [...heroPhotos.slice(0, 5)].reverse() : heroPhotos.slice(0, 5);
+function Collage() {
+  const photos = heroPhotos.slice(0, 5);
   return (
     <div className={styles.collage} aria-label="Galeri portrait wisuda">
       <div className={styles.ribbonTrack}>
@@ -255,7 +256,7 @@ export function About() {
               Ceritakan harimu ↗
             </a>
           </section>
-          <Collage closing />
+          <AboutCampuses />
         </div>
       </div>
       <footer id="contact" tabIndex={-1} className={styles.footer}>
@@ -303,6 +304,9 @@ export function About() {
             <div className={styles.footerSocial}>
               <a href={site.instagram} target="_blank" rel="noopener noreferrer">
                 Instagram ↗
+              </a>
+              <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+                WhatsApp ↗
               </a>
             </div>
           </div>
