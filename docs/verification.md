@@ -250,3 +250,9 @@ Efek mengikuti rekaman baru secara visual; belum ada klaim kesamaan shader atau 
 - Browser desktop 1280 x 720: drag kiri 1 ke 2, drag kanan 2 ke 1, wheel kanan/kiri 1 ke 2 ke 1 berhasil. Dua klik cepat menghasilkan review 2 lalu 3 setelah animasi selesai. Wheel vertikal menggulir halaman tanpa mengganti review. Style posisi track hero tetap sama selama berada di luar layar.
 - Browser mobile 430 x 932: intro otomatis tanpa suara, swipe kiri 1 ke 2, kanan 2 ke 1, drag vertikal tetap review 1. Tidak ada error console pada tab pengujian desktop/mobile. Gesture diuji memakai input pointer pada viewport browser, belum jari pada Android/iOS fisik. Reduced motion diperiksa di kode, tanpa mengubah preferensi OS.
 - Typecheck, lint, format check, production build, dan diff check lolos. Metadata SEO staging tidak diubah. Perubahan pada dev tanpa commit atau push.
+
+## Pengembalian swipe review — 16 Oktober 2026
+
+- Sesuai permintaan pengguna, interaksi review dikembalikan ke versi sebelum perubahan gesture terakhir (76e8cb0): swipe khusus mobile, navigasi langsung tanpa antrean transisi, dan klik next desktop. Dukungan drag/wheel horizontal desktop serta penundaan perpindahan beruntun dihapus.
+- Tombol panah mobile, indikator, keyboard, styling dan animasi review sebelumnya dipertahankan. Hook useReviewNavigation dihapus karena tidak digunakan lagi.
+- Perbaikan timeout preload intro, penghentian render galeri tersembunyi, Ctrl+klik footer, dan koreksi label Aperture tetap dipertahankan. SEO staging tidak berubah. Perubahan hanya lokal di dev, tanpa commit, push atau deployment.

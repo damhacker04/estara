@@ -1,18 +1,29 @@
 'use client';
 
 import Image from 'next/image';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { moments } from '../content/about.content';
 import { useReviewSwipe } from '../motion/useReviewSwipe';
 import { useReviewMotion } from '../motion/useReviewMotion';
-import { useReviewNavigation } from '../motion/useReviewNavigation';
 import styles from './About.module.css';
 
 export function AboutStories() {
   const scope = useRef<HTMLElement>(null);
-  const { slide, move, step, settle } = useReviewNavigation(moments.length);
-  const swipe = useReviewSwipe(scope, step);
-  useReviewMotion(scope, slide.active, slide.previous !== null, settle);
+  const [slide, setSlide] = useState<{ active: number; previous: number | null }>({
+    active: 0,
+    previous: null,
+  });
+  const move = (index: number) =>
+    setSlide((value) =>
+      index === value.active ? value : { active: index, previous: value.active },
+    );
+  const step = (direction: number) =>
+    setSlide((value) => ({
+      active: (value.active + direction + moments.length) % moments.length,
+      previous: value.active,
+    }));
+  const swipe = useReviewSwipe(step);
+  useReviewMotion(scope, slide.active, slide.previous !== null);
   return (
     <section
       ref={scope}
@@ -66,7 +77,6 @@ export function AboutStories() {
       </div>
       <button
         className={styles.nextClicker}
-        data-review-surface
         aria-label="Review berikutnya"
         onClick={() => step(1)}
       />
