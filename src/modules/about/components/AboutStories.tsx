@@ -6,6 +6,7 @@ import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { moments } from '../content/about.content';
+import { useReviewSwipe } from '../motion/useReviewSwipe';
 import styles from './About.module.css';
 
 gsap.registerPlugin(useGSAP, SplitText);
@@ -24,6 +25,7 @@ export function AboutStories() {
       active: (value.active + direction + moments.length) % moments.length,
       previous: value.active,
     }));
+  const swipe = useReviewSwipe(step);
   useGSAP(
     () => {
       const media = gsap.matchMedia();
@@ -82,6 +84,7 @@ export function AboutStories() {
       className={styles.stories}
       aria-roledescription="carousel"
       aria-label="Review Estara — contoh ulasan"
+      {...swipe}
       onKeyDown={(e) => {
         if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
           e.preventDefault();
@@ -103,7 +106,13 @@ export function AboutStories() {
             }
             aria-hidden="true"
           >
-            <Image src={item.photo} alt="" fill sizes="(max-width: 600px) 40vw, 26vw" />
+            <Image
+              src={item.photo}
+              alt=""
+              fill
+              sizes="(max-width: 600px) 40vw, 26vw"
+              draggable={false}
+            />
           </div>
         ))}
         {slide.previous !== null && (
