@@ -408,6 +408,7 @@
   border-top: 1px solid rgb(55 52 59 / 12%);
   margin-top: 0;
   padding-top: 12vw;
+  padding-bottom: 0;
 }
 .closingStatement > p {
   margin-bottom: 40px;
@@ -667,6 +668,7 @@
   .closingStatement {
     margin-top: 0;
     padding-top: 100px;
+    padding-bottom: 0;
   }
   .closingStatement h2 {
     margin-bottom: 100px;
