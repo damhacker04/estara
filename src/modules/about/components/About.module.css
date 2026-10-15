@@ -622,6 +622,8 @@
   .stories {
     min-height: 800px;
     padding: 360px 15px 110px;
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
   }
   .quoteMark {
     top: 345px;

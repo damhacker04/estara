@@ -220,3 +220,10 @@ Efek mengikuti rekaman baru secara visual; belum ada klaim kesamaan shader atau 
 - Video desktop menunjukkan halaman masih berada di tengah hero setelah CLOSE. Pemulihan scroll/fokus yang sebelumnya hanya berlaku di mobile kini berlaku untuk semua ukuran layar.
 - Viewport 1413 x 871: album dibuka dengan klik dari halaman pada scrollY 400, isi album digulir, lalu CLOSE ditekan. Selama entrance, percobaan scroll tetap menghasilkan scrollY 0, hero top 0, fokus index dan pengunci aktif.
 - Typecheck, lint, format file perubahan dan production build lolos. Tidak ada commit atau push.
+
+## Design study 25 — swipe review mobile
+
+- Review menerima gesture horizontal pada viewport sampai 600 px. Swipe kiri membuka review berikutnya; swipe kanan membuka review sebelumnya, tetap berputar antar tiga review. Panah, indikator dan keyboard tetap tersedia.
+- Arah dikunci setelah gerakan awal; swipe minimal 48 px dan dominan horizontal diperlukan. Gesture vertikal, sentuhan pendek, pembatalan pointer dan multitouch tidak mengganti review. Touch-action pan-y pinch-zoom mempertahankan scroll vertikal dan zoom browser; gesture dari tombol diabaikan.
+- Pengujian drag pointer pada browser viewport 430 x 932: kiri 1 ke 2, kanan 2 ke 1, kanan 1 ke 3, dan tombol next 3 ke 1 berhasil. Drag vertikal dan gerakan 20 px mempertahankan review 1. Scroll halaman tetap berfungsi. Gesture jari pada perangkat fisik belum diuji langsung.
+- Typecheck, lint, format file perubahan, production build dan diff check lolos. Perubahan di dev, tanpa commit, push atau deployment staging.
