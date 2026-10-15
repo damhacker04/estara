@@ -4,5 +4,5 @@ export const albumInfo = [
   { label: 'Location', value: 'Prague' },
   { label: 'Camera', value: 'Canon EOS 60D' },
   { label: 'Lens', value: '50mm' },
-  { label: 'Focal Length', value: 'f/1.8' },
+  { label: 'Aperture', value: 'f/1.8' },
 ] as const;

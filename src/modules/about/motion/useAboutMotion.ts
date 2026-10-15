@@ -5,6 +5,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import type { RefObject } from 'react';
+import { prepareLineMasks, revealTextLines } from '@/shared/motion/textReveal';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
 
@@ -91,24 +92,14 @@ export function useAboutMotion(scope: RefObject<HTMLElement | null>, enabled: bo
                 mask: 'lines',
                 autoSplit: true,
                 onSplit: (self) => {
-                  gsap.set(self.masks, {
-                    paddingBottom: '0.22em',
-                    marginBottom: '-0.22em',
-                    paddingTop: '0.08em',
-                    marginTop: '-0.08em',
-                  });
+                  prepareLineMasks(self);
                   if (seen) {
                     gsap.set(self.masks, { overflow: 'visible' });
                     return;
                   }
-                  return gsap.from(self.lines, {
-                    yPercent: 140,
-                    onComplete: () => {
-                      gsap.set(self.masks, { overflow: 'visible' });
-                    },
+                  return revealTextLines(self, {
                     duration: 1,
                     stagger: 0.09,
-                    ease: 'power3.out',
                     scrollTrigger: {
                       trigger: element,
                       start: 'top 88%',

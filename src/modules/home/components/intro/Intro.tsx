@@ -7,6 +7,7 @@ import { useGSAP } from '@gsap/react';
 import { heroPhotos } from '../../content/hero.content';
 import { useReducedMotion } from '@/shared/motion/useReducedMotion';
 import styles from './Intro.module.css';
+import { preloadImages } from '../../utils/preloadImages';
 
 export function Intro({
   onEnter,
@@ -72,15 +73,7 @@ export function Intro({
     () => {
       let disposed = false;
       const progress = { value: 0 };
-      const photos = heroPhotos.slice(0, 5).map(
-        (photo) =>
-          new Promise<void>((resolve) => {
-            const image = new window.Image();
-            image.onload = () => resolve();
-            image.onerror = () => resolve();
-            image.src = photo.src;
-          }),
-      );
+      const photos = preloadImages(heroPhotos.slice(0, 5).map((photo) => photo.src));
       const tl = gsap.timeline();
       tl.fromTo(
         '[data-intro-photo]',
@@ -106,7 +99,7 @@ export function Intro({
         },
         0,
       );
-      Promise.all(photos).then(() => {
+      photos.ready.then(() => {
         if (disposed) return;
         tl.to(progress, {
           value: 100,
@@ -126,6 +119,7 @@ export function Intro({
       });
       return () => {
         disposed = true;
+        photos.cancel();
         tl.kill();
       };
     },

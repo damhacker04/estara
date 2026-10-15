@@ -154,6 +154,18 @@ export function useGalleryMotion({ scope, mode, reducedMotion, onScrollSound }: 
       const render = (_time: number, delta: number) => {
         if (!groupWidth) return;
         const p = position.current;
+        // Keep the current frame while hidden; no DOM writes or WebGL draws are needed.
+        if (
+          !inView ||
+          document.hidden ||
+          root.dataset.started !== 'true' ||
+          root.dataset.albumHidden === 'true'
+        ) {
+          if (autoDriving) p.target = p.current;
+          autoDriving = false;
+          previous = p.current;
+          return;
+        }
         const elapsed = Math.min(delta, 50);
         const dt = elapsed / 16.667;
         const currentX = focused ? p.current : wrap(p.current, groupWidth);

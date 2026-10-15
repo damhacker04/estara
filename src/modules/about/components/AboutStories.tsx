@@ -1,83 +1,18 @@
 'use client';
 
 import Image from 'next/image';
-import { useRef, useState } from 'react';
-import { useGSAP } from '@gsap/react';
-import gsap from 'gsap';
-import { SplitText } from 'gsap/SplitText';
+import { useRef } from 'react';
 import { moments } from '../content/about.content';
 import { useReviewSwipe } from '../motion/useReviewSwipe';
+import { useReviewMotion } from '../motion/useReviewMotion';
+import { useReviewNavigation } from '../motion/useReviewNavigation';
 import styles from './About.module.css';
 
-gsap.registerPlugin(useGSAP, SplitText);
 export function AboutStories() {
   const scope = useRef<HTMLElement>(null);
-  const [slide, setSlide] = useState<{ active: number; previous: number | null }>({
-    active: 0,
-    previous: null,
-  });
-  const move = (index: number) =>
-    setSlide((value) =>
-      index === value.active ? value : { active: index, previous: value.active },
-    );
-  const step = (direction: number) =>
-    setSlide((value) => ({
-      active: (value.active + direction + moments.length) % moments.length,
-      previous: value.active,
-    }));
-  const swipe = useReviewSwipe(step);
-  useGSAP(
-    () => {
-      const media = gsap.matchMedia();
-      media.add('(prefers-reduced-motion: no-preference)', () => {
-        const text = scope.current?.querySelector('[data-quote-copy]');
-        if (!text) return;
-        const split = SplitText.create(text, {
-          type: 'lines',
-          mask: 'lines',
-          autoSplit: true,
-          onSplit: (self) => {
-            gsap.set(self.masks, {
-              paddingBottom: '0.22em',
-              marginBottom: '-0.22em',
-              paddingTop: '0.08em',
-              marginTop: '-0.08em',
-            });
-            return gsap.from(self.lines, {
-              yPercent: 140,
-              onComplete: () => {
-                gsap.set(self.masks, { overflow: 'visible' });
-              },
-              duration: 0.85,
-              stagger: 0.08,
-              ease: 'power3.out',
-              delay: slide.previous === null ? 0 : 0.2,
-            });
-          },
-        });
-        const outgoing = scope.current?.querySelector('[data-quote-outgoing]');
-        const previousSplit = outgoing
-          ? SplitText.create(outgoing, {
-              type: 'lines',
-              mask: 'lines',
-              onSplit: (self) =>
-                gsap.to(self.lines, {
-                  yPercent: -110,
-                  duration: 0.45,
-                  stagger: 0.04,
-                  ease: 'power3.in',
-                }),
-            })
-          : null;
-        return () => {
-          split.revert();
-          previousSplit?.revert();
-        };
-      });
-      return () => media.revert();
-    },
-    { scope, dependencies: [slide.active], revertOnUpdate: true },
-  );
+  const { slide, move, step, settle } = useReviewNavigation(moments.length);
+  const swipe = useReviewSwipe(scope, step);
+  useReviewMotion(scope, slide.active, slide.previous !== null, settle);
   return (
     <section
       ref={scope}
@@ -131,6 +66,7 @@ export function AboutStories() {
       </div>
       <button
         className={styles.nextClicker}
+        data-review-surface
         aria-label="Review berikutnya"
         onClick={() => step(1)}
       />
