@@ -694,6 +694,9 @@
   display: none;
 }
 @media (max-width: 600px) {
+  .albumHint {
+    font-size: 10px;
+  }
   .desktopAlbumHint {
     display: none;
   }

@@ -191,3 +191,11 @@ Efek mengikuti rekaman baru secara visual; belum ada klaim kesamaan shader atau 
 - Koreksi alignment kampus: selector khusus title/subtitle menghindari reset margin umum About sehingga margin auto mobile bekerja. Pada viewport 430 px, pusat judul dan subjudul sama dengan pusat section (207,33 px setelah gutter). Padding penutup dikosongkan dan jarak menuju kampus menjadi 96 px desktop / 64 px mobile; pengukuran judul setelah mask sekitar 91 / 61 px. Loop berstatus running ketika wrapper benar-benar hover.
 
 - Komposisi mobile diperbarui menjadi 2,5 slot logo per lebar area: setiap slot 40cqw, satu grup lima logo 200cqw, dengan offset awal -10cqw. Saat satu slot tepat di tengah, slot tetangga terlihat sekitar tiga perempat; komposisi terus berubah mengikuti marquee. Pada lebar 430 dan 320 px rasio terukur sekitar 2,5 tanpa overflow halaman. Desktop tetap slot 190 px dan loop 60 detik. Typecheck, lint komponen, format file dan diff check lolos.
+
+## Design study 21 — album memenuhi viewport mobile
+
+- Album dan pembesaran foto memakai tinggi 100dvh (fallback 100%) menggantikan 100svh, agar mengikuti tinggi viewport ketika bilah browser mobile berubah. Backdrop transparan tetap dipertahankan untuk animasi pembukaan.
+- Album mengunci overflow root dan body, memulihkan nilai sebelumnya saat ditutup, serta membatasi overscroll vertikal pada scroller album.
+- Browser viewport mobile 430 x 932: album terbuka, foto pertama dapat digulir utuh, zoom foto bisa dibuka/ditutup, menu About menutup album sebelum navigasi, dan Kembali mengembalikan hero. Scroll lock root/body pulih setelah tutup; scroll halaman tetap 0 selama scroll album.
+- Resize album terbuka ke tinggi 780 dan 980 px menghasilkan tinggi dialog yang sama dengan viewport. Desktop 1413 x 871 tetap memenuhi layar. Tidak ada error console yang tercatat saat pemeriksaan. Pengujian memakai viewport browser desktop; perilaku bilah alamat Android pada perangkat fisik belum diverifikasi langsung.
+- Typecheck, lint, pemeriksaan format file perubahan, production build dan git diff check lolos. Perubahan pada dev tanpa commit atau push.
