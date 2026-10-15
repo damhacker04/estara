@@ -26,20 +26,6 @@
 .page img {
   object-fit: cover;
 }
-.header {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 96px;
-  z-index: 30;
-  pointer-events: none;
-}
-.desktopNav {
-  top: 4.15svh;
-  pointer-events: auto;
-}
-.header > div {
-  pointer-events: auto;
-}
 .footerBrand svg {
   display: block;
   width: 100%;
@@ -507,14 +493,6 @@
   .page {
     --about-edge: 15px;
   }
-  .desktopNav {
-    display: none;
-  }
-  .header {
-    height: 55px;
-    background: var(--color-paper);
-  }
-
   .titleBlock {
     padding: 95px 0 50px;
   }

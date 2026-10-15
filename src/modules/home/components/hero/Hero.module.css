@@ -255,76 +255,6 @@
   opacity: 0.55;
 }
 
-.info {
-  max-width: 610px;
-  margin: 20px auto;
-}
-.eyebrow {
-  font-size: 9px;
-  letter-spacing: 0.17em;
-  margin: 0 0 20px;
-}
-.info h2 {
-  font: 300 clamp(48px, 6vw, 85px)/0.98 var(--font-display);
-  letter-spacing: -0.045em;
-  margin: 25px 0;
-}
-.info h2 em {
-  font-weight: 300;
-}
-.info > p:not(.eyebrow) {
-  font-size: 13px;
-  line-height: 1.9;
-  max-width: 440px;
-}
-.infoNote {
-  border-top: 1px solid var(--color-line);
-  margin-top: 35px;
-  padding-top: 20px;
-  font-size: 10px;
-  line-height: 1.8;
-  color: var(--color-muted);
-}
-.contactLink {
-  display: flex;
-  justify-content: space-between;
-  font-size: 17px;
-  text-decoration: none;
-  border-bottom: 1px solid var(--color-ink);
-  padding: 15px 0;
-  margin-top: 25px;
-}
-.lightbox {
-  position: relative;
-  height: 58svh;
-  background: #efedf1;
-}
-.photoDetails {
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-  gap: 20px;
-  padding-top: 20px;
-}
-.photoDetails .eyebrow {
-  font-size: 7px;
-  margin-bottom: 8px;
-}
-.photoDetails h2 {
-  font: 300 36px/1 var(--font-display);
-  letter-spacing: -0.03em;
-  margin: 0;
-}
-.photoDetails > a {
-  font-size: 9px;
-  color: var(--color-muted);
-  white-space: nowrap;
-}
-.photoNote {
-  font-size: 8px;
-  color: var(--color-muted);
-  margin: 20px 0 0;
-}
 @media (min-width: 1700px) {
   .photoCard {
     height: 17vw;
@@ -424,20 +354,6 @@
   .tickMarks {
     bottom: 2%;
     gap: 8px;
-  }
-
-  .photoDetails {
-    display: block;
-  }
-  .photoDetails h2 {
-    font-size: 30px;
-  }
-  .photoDetails > a {
-    display: inline-block;
-    margin-top: 15px;
-  }
-  .lightbox {
-    height: 53svh;
   }
 }
 @media (max-height: 680px) and (min-width: 901px) {

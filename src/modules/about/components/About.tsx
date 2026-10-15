@@ -12,7 +12,7 @@ import { AboutCampuses } from './AboutCampuses';
 import { AboutStories } from './AboutStories';
 import styles from './About.module.css';
 
-export function AboutPhoto({
+function AboutPhoto({
   src,
   alt,
   sizes = '(max-width: 600px) 100vw, 50vw',
@@ -26,7 +26,7 @@ export function AboutPhoto({
   return <Image src={src} alt={alt} fill sizes={sizes} priority={priority} />;
 }
 
-export function AboutBrand() {
+function AboutBrand() {
   const filterId = useId();
   return (
     <svg viewBox="118 338 576 145" role="img" aria-label="Estara">
@@ -84,7 +84,6 @@ export function About() {
     event.preventDefault();
     scrollToSection('index');
   };
-  const scrollTo = scrollToSection;
   return (
     <section
       ref={scope}
@@ -292,7 +291,7 @@ export function About() {
                 href="#tentang"
                 onClick={(e) => {
                   e.preventDefault();
-                  scrollTo('tentang');
+                  scrollToSection('tentang');
                 }}
               >
                 About
