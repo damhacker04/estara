@@ -19,9 +19,14 @@ export function assetSize(limit: number, warning = false) {
     if (!hasImage(value) || blockDisabled(context)) return true;
     const ref = String(record(record(value).asset)._ref);
     try {
+      // The validation engine wraps fetch for concurrency control. getDocument
+      // can lose its private-field receiver through that wrapper in client v8.
       const asset = await context
         .getClient({ apiVersion })
-        .getDocument<{ size: number; mimeType: string }>(ref);
+        .fetch<{ size: number; mimeType: string } | null>(
+          '*[_type == "sanity.imageAsset" && _id == $id][0]{size, mimeType}',
+          { id: ref },
+        );
       if (!asset) return warning ? true : 'Aset tidak ditemukan; pilih gambar yang tersedia.';
       if (!['image/jpeg', 'image/png', 'image/webp', 'image/avif'].includes(asset.mimeType)) {
         return warning ? true : 'Gunakan JPG, PNG, WebP, atau AVIF.';

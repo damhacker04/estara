@@ -23,10 +23,9 @@ test('compiled schema preserves shared image checks when a field is required', a
     useCdn: false,
   });
   t.mock.method(client, 'withConfig', () => client);
-  t.mock.method(client, 'getDocument', async () => ({ size: 5_000_001, mimeType: 'image/jpeg' }));
-  // Any unexpected network fetch fails this test instead of touching Content Lake.
-  t.mock.method(client, 'fetch', async () => {
-    throw new Error('Unexpected request');
+  t.mock.method(client, 'fetch', async (query: string) => {
+    assert.equal(query, '*[_type == "sanity.imageAsset" && _id == $id][0]{size, mimeType}');
+    return { size: 5_000_001, mimeType: 'image/jpeg' };
   });
   const photo = {
     _type: 'contentImage',

@@ -1,6 +1,6 @@
 # Fondasi Sanity Estara
 
-Implementasi lokal pada 16 Oktober 2026, branch `feat/sanity`. Tidak melakukan commit, push, deployment, migrasi, atau publish konten.
+Implementasi lokal pada 16 Oktober 2026, branch `feat/sanity`. Fondasi awal tidak mencakup migrasi. Migrasi staging kemudian dilaksanakan atas permintaan pengguna; lihat [laporan migrasi](sanity-migration.md). Tidak melakukan commit, push, deployment, atau publish konten.
 
 ## Menjalankan Studio
 
@@ -62,7 +62,7 @@ Sepuluh tes Sanity menguji batas array, gambar wajib, CTA tidak aman, referensi 
 
 Hasil lokal: typecheck, lint, format check, production build, 10 tes Sanity, 17 tes keamanan dan kompatibilitas dependency, dan ekstraksi schema **lolos**. Smoke test production: `/studio` mengembalikan 200 dan `noindex`; CSP production tidak memakai `unsafe-eval`; URL tidak dikenal mengembalikan halaman 404 Estara; `/about` tetap redirect 307 ke `/#about`. Pemeriksaan runtime mencakup 7 trace dan 735 bundle. Security audit sudah diperbaiki; hasil verifikasi terbaru dan catatan pemeliharaan ada di bawah.
 
-Login browser ke staging berhasil; enam menu dan kelompok form About terverifikasi. Menu create hanya menampilkan tiga koleksi. Pengujian upload/publish/migrasi belum dilakukan. Website tetap memakai konten lokal; preview visual/Presentation Tool, draft frontend, query, cache, dan webhook belum diimplementasikan.
+Login browser ke staging berhasil; enam menu dan kelompok form About terverifikasi. Menu create hanya menampilkan tiga koleksi. Migrasi berikutnya berhasil mengunggah 10 aset dan mengisi 18 draft; pengujian publish belum dilakukan. Website tetap memakai konten lokal; preview visual/Presentation Tool, draft frontend, query, cache, dan webhook belum diimplementasikan.
 
 ## Perbaikan dependency — 16 Oktober 2026
 

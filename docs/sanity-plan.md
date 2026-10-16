@@ -2,7 +2,7 @@
 
 Tanggal: 16 Oktober 2026.
 
-Status: fondasi Studio dan schema diimplementasikan pada branch `feat/sanity`, memakai project `f8vgb7ax` dan dataset `staging`. Enam schema, object bersama, singleton, menu, serta validasi tersedia. Lihat [setup dan hasil pemeriksaan fondasi](sanity-setup.md). Migrasi konten, integrasi frontend, preview visual, dan pengujian keamanan menyeluruh masih tahap berikutnya. Temuan audit dependency sudah ditangani melalui pembaruan dan patch teruji; lihat catatan pemeliharaan pada dokumentasi setup. Kelulusan audit tidak menyelesaikan checklist keamanan produksi lainnya. Batas konten di bawah perlu diuji dengan aset asli.
+Status: fondasi Studio dan schema diimplementasikan pada branch `feat/sanity`, memakai project `f8vgb7ax` dan dataset `staging`. Enam schema, object bersama, singleton, menu, serta validasi tersedia. Lihat [setup dan hasil pemeriksaan fondasi](sanity-setup.md). Konten lokal sudah dimigrasikan menjadi 18 draft dengan 10 aset; ketiga testimoni tetap contoh. Lihat [laporan migrasi staging](sanity-migration.md). Integrasi frontend, preview visual, dan pengujian keamanan menyeluruh masih tahap berikutnya. Temuan audit dependency sudah ditangani melalui pembaruan dan patch teruji; lihat catatan pemeliharaan pada dokumentasi setup. Kelulusan audit tidak menyelesaikan checklist keamanan produksi lainnya. Batas konten di bawah perlu diuji dengan aset asli.
 
 Sanity akan memungkinkan pengelola mengubah teks, foto, album, testimoni, kampus, dan kontak tanpa mengedit kode. Editor akan melihat preview website berdampingan dengan form agar mengetahui bagian yang sedang diubah. Struktur awal terdiri dari enam jenis dokumen: tiga singleton dan tiga koleksi.
 
@@ -16,7 +16,7 @@ Sanity akan memungkinkan pengelola mengubah teks, foto, album, testimoni, kampus
 - Foto yang sama dapat dipakai ulang melalui aset Sanity tanpa upload ulang. Pengulangan visual untuk animasi tidak disimpan sebagai duplikat konten.
 - Konten contoh tetap ditandai sebagai contoh; metadata kamera contoh tidak diperlakukan sebagai fakta sesi Estara.
 - Booking, pembayaran, jadwal fotografer, akun pelanggan, dan portal pengiriman foto tidak termasuk rencana CMS ini.
-- Implementasi fondasi sudah diizinkan pengguna. Integrasi konten frontend, preview visual, migrasi, dan deployment mengikuti tahap selanjutnya. Commit dan push tetap dilakukan pengguna.
+- Implementasi fondasi dan migrasi konten ke staging sudah diizinkan serta dikerjakan. Integrasi konten frontend, preview visual, dan deployment mengikuti tahap selanjutnya. Commit dan push tetap dilakukan pengguna.
 
 ## Menu Studio dan hubungan dokumen
 
@@ -510,7 +510,7 @@ Seluruh item berikut belum dinilai karena integrasi belum dibuat. Gunakan saat r
 
 ## Tahapan implementasi berikutnya
 
-Tahap 1–3 telah dikerjakan untuk fondasi lokal `staging`; pengaturan role/backup serta pengujian keamanan lengkap belum selesai. Tahap 4–10 tetap menjadi rencana lanjutan, bukan bagian perubahan fondasi ini.
+Tahap 1–3 telah dikerjakan untuk fondasi lokal `staging`. Tahap 4 selesai sebagai draft staging pada 16 Oktober 2026, termasuk backup sebelum migrasi dan pengecekan ulang tanpa duplikasi. Pengaturan role, prosedur backup/restore menyeluruh, serta pengujian keamanan lengkap belum selesai. Tahap 5–10 tetap menjadi rencana lanjutan.
 
 1. Tetapkan schema, label editor, batas awal, dan perilaku fallback menggunakan rencana ini sebagai acuan. Sepakati batas tanggung jawab modul serta kontrak data sesuai pedoman clean code dan SOLID sebelum menulis integrasi.
 2. Siapkan project Sanity milik pemilik Estara. Usulan awal Studio berada di `/studio` dalam repository yang sama. Tentukan dataset untuk staging dan produksi sesuai kebutuhan serta paket; branch Git dan dataset adalah pengaturan terpisah. Tetapkan visibilitas dataset, akun/role, origin, dan pengelolaan secret sesuai rencana keamanan.

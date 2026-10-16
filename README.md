@@ -69,6 +69,8 @@ pnpm security:check
 
 Perbaikan dependency Sanity menggunakan patch pnpm yang teruji. Detail pemeliharaan dan pemeriksaan keamanan ada di [catatan dependency](docs/sanity-dependencies.md).
 
+Konten lokal sudah disalin ke dataset staging sebagai 18 draft dan 10 aset. Ketiga testimoni tetap ditandai contoh; frontend masih memakai konten lokal. Pemetaan, perintah migrasi, backup, dan hasil verifikasi ada di [laporan migrasi staging](docs/sanity-migration.md).
+
 ## Tahap berikutnya
 
 Iterasi desain hero bersama pemilik proyek, kemudian galeri dan pengalaman booking. Modul backend dibuat bertahap setelah kebutuhan tampilan disepakati. Rencana produk tersimpan di [alur booking](docs/booking-flow.md) dan [arsitektur](docs/architecture.md). Deployment produksi dan domain masih ditunda.

@@ -128,7 +128,7 @@ test('informative images need assets and alt; logos can use campus names', () =>
 
 test('asset metadata enforces size and format, and fails closed on unavailable metadata', async (t) => {
   const metadata = { size: imageLimits.maximum, mimeType: 'image/jpeg' };
-  t.mock.method(client, 'getDocument', async () => metadata);
+  t.mock.method(client, 'fetch', async () => metadata);
   const validate = assetSize(imageLimits.maximum);
   assert.equal(await validate(image, context()), true);
   metadata.size++;
@@ -136,7 +136,7 @@ test('asset metadata enforces size and format, and fails closed on unavailable m
   metadata.size = 100;
   metadata.mimeType = 'image/svg+xml';
   assert.notEqual(await validate(image, context()), true);
-  t.mock.method(client, 'getDocument', async () => {
+  t.mock.method(client, 'fetch', async () => {
     throw new Error('Offline');
   });
   assert.notEqual(await validate(image, context()), true);
