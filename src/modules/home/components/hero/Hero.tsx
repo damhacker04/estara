@@ -21,6 +21,7 @@ import { MobileNavigation } from '../navigation/MobileNavigation';
 import { scrollToSection } from '@/shared/motion/scrollToSection';
 import { useHomeExperience } from '../HomeExperience';
 import { useSiteContent } from '@/modules/about/components/SiteContentProvider';
+import { useEditor, useEdit } from '@/sanity/preview/EditorProvider';
 
 export function Hero({
   initialContent,
@@ -36,6 +37,8 @@ export function Hero({
   previewError?: string;
 }) {
   const { content, error } = useHomeContent(initialContent, preview, previewError);
+  const { quiet } = useEditor();
+  const editHome = useEdit('homePage', 'homePage', content.source === 'sanity');
   const { error: siteError } = useSiteContent();
   const scope = useRef<HTMLElement>(null);
   const [mode, setMode] = useState<GalleryMode>('ribbon');
@@ -56,7 +59,7 @@ export function Hero({
   const [returning, setReturning] = useState(false);
   const sound = useSound();
   const reducedMotion = useReducedMotion();
-  useHeroEntrance(scope, started, entrance);
+  useHeroEntrance(scope, started && !quiet, entrance);
 
   return (
     <>
@@ -79,6 +82,7 @@ export function Hero({
         tabIndex={-1}
         ref={scope}
         data-started={started}
+        data-quiet={quiet || undefined}
         data-album-hidden={selection !== null && !returning}
         onClickCapture={(event) => {
           if ((event.target as Element).closest('button, a')) sound.play();
@@ -129,7 +133,7 @@ export function Hero({
               setMode((value) => (value === 'ribbon' ? 'wave' : 'ribbon'));
             }}
             aria-pressed={mode === 'wave'}
-            disabled={reducedMotion}
+            disabled={reducedMotion || quiet}
           >
             <span className={styles.modeDot} data-active={mode === 'wave'} />
             CHANGE ANIMATION
@@ -152,6 +156,27 @@ export function Hero({
             });
           }}
         />
+        {quiet && (
+          <div className={styles.editorAlbums}>
+            <button {...editHome('featuredAlbums')}>Atur album Beranda</button>
+            <label>
+              Buka album{' '}
+              <select
+                value=""
+                onChange={(event) => {
+                  if (event.target.value) setSelection({ id: event.target.value });
+                }}
+              >
+                <option value="">Pilih album untuk diperiksa</option>
+                {content.cards.map((card) => (
+                  <option key={card.id} value={card.id}>
+                    {card.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        )}
         <p className={styles.mobileCaption} data-hero-detail>
           Merayakan perjalananmu.
           <br />
@@ -196,7 +221,17 @@ export function Hero({
           }}
         />
       )}
-      {preview && <PreviewTools error={error || siteError} drafts={previewDrafts} />}
+      {preview && (
+        <PreviewTools
+          error={error || siteError}
+          drafts={previewDrafts}
+          notice={
+            selection && !content.cards.some((card) => card.id === selection.id)
+              ? 'Preview album terisolasi: album ini belum tampil di pilihan Beranda.'
+              : undefined
+          }
+        />
+      )}
     </>
   );
 }

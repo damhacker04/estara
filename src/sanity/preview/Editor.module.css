@@ -1,0 +1,35 @@
+.quiet {
+  display: contents;
+}
+.quiet *,
+.quiet *::before,
+.quiet *::after {
+  scroll-behavior: auto !important;
+  animation: none !important;
+  transition: none !important;
+}
+.quiet :global([data-lens-canvas]),
+.quiet [hidden],
+.quiet :global([data-gallery-group][aria-hidden='true']) {
+  display: none !important;
+}
+.quiet :global([data-gallery-viewport]) {
+  overflow-x: auto;
+  touch-action: pan-x pan-y;
+  cursor: default;
+}
+.quiet :global([data-gallery-track]) {
+  transform: none !important;
+  margin: 0 24px;
+}
+.quiet :global([data-photo-card] img) {
+  opacity: 1 !important;
+  visibility: visible !important;
+  scale: 1 !important;
+}
+.quiet :global([data-changing-word]) {
+  grid-area: auto;
+  visibility: visible !important;
+  opacity: 1 !important;
+  font-size: 0.5em;
+}

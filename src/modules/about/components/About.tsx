@@ -11,6 +11,7 @@ import type { ContentPhoto } from '../types';
 import { AboutCampuses } from './AboutCampuses';
 import { AboutStories } from './AboutStories';
 import styles from './About.module.css';
+import { useEditor, useEdit, itemPath } from '@/sanity/preview/EditorProvider';
 
 function AboutPhoto({
   photo,
@@ -54,7 +55,8 @@ function AboutBrand({ name }: { name: string }) {
   );
 }
 
-function Collage({ photos }: { photos: ContentPhoto[] }) {
+function Collage({ photos, isSanity }: { photos: ContentPhoto[]; isSanity: boolean }) {
+  const edit = useEdit('aboutPage', 'aboutPage', isSanity);
   return (
     <div className={styles.collage} aria-label="Galeri portrait wisuda">
       <div className={styles.ribbonTrack} data-single={photos.length === 1}>
@@ -65,7 +67,11 @@ function Collage({ photos }: { photos: ContentPhoto[] }) {
             aria-hidden={copy === 1 ? true : undefined}
           >
             {photos.map((photo) => (
-              <div className={styles.collageCard} key={photo.id}>
+              <div
+                className={styles.collageCard}
+                key={photo.id}
+                {...(copy === 0 ? edit(itemPath('ribbon.images', photo.id)) : {})}
+              >
                 <AboutPhoto
                   photo={photo}
                   decorative={copy === 1}
@@ -85,10 +91,17 @@ export function About() {
     content: { about, settings },
   } = useSiteContent();
   const scope = useRef<HTMLElement>(null);
+  const { quiet } = useEditor();
+  const edit = useEdit('aboutPage', 'aboutPage', about.source === 'sanity');
+  const editSettings = useEdit('siteSettings', 'siteSettings', settings.source === 'sanity');
   const { started } = useHomeExperience();
   // Detached keyed text blocks let SplitText clean up without restoring stale CMS text.
-  const key = JSON.stringify;
-  useAboutMotion(scope, started, key({ about: { ...about, testimonials: undefined }, settings }));
+  const key = (value: unknown) => JSON.stringify([quiet, value]);
+  useAboutMotion(
+    scope,
+    started && !quiet,
+    key({ about: { ...about, testimonials: undefined }, settings }),
+  );
   const goHome = (event: MouseEvent<HTMLAnchorElement>) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -100,6 +113,7 @@ export function About() {
       id="about"
       tabIndex={-1}
       className={styles.page}
+      data-quiet={quiet || undefined}
       aria-label="Tentang Estara"
       inert={!started}
     >
@@ -114,11 +128,18 @@ export function About() {
               aria-label={`${about.intro.prefix} ${about.intro.words[0]?.text || ''}`}
             >
               <span className={styles.titleMask} aria-hidden="true">
-                <span data-title-line>{about.intro.prefix}</span>
+                <span data-title-line {...edit('intro.prefix')}>
+                  {about.intro.prefix}
+                </span>
               </span>
               <span className={styles.wordMask} aria-hidden="true" data-title-line>
                 {about.intro.words.map((word) => (
-                  <span key={word.id} data-changing-word className={styles.changingWord}>
+                  <span
+                    key={word.id}
+                    data-changing-word
+                    className={styles.changingWord}
+                    {...edit(`${itemPath('intro.rotatingWords', word.id)}.text`)}
+                  >
                     {Array.from(word.text).map((letter, index) => (
                       <span key={index}>{letter}</span>
                     ))}
@@ -127,21 +148,29 @@ export function About() {
               </span>
             </h2>
           </div>
-          {about.ribbon.length > 0 && <Collage photos={about.ribbon} />}
+          {about.ribbon.length > 0 && (
+            <Collage photos={about.ribbon} isSanity={about.source === 'sanity'} />
+          )}
           {about.manifesto && (
             <div className={styles.manifesto} key={key(about.manifesto)}>
-              <h2 data-reveal>{about.manifesto.title}</h2>
-              <p data-text-reveal>{about.manifesto.body}</p>
+              <h2 data-reveal {...edit('manifesto.title')}>
+                {about.manifesto.title}
+              </h2>
+              <p data-text-reveal {...edit('manifesto.body')}>
+                {about.manifesto.body}
+              </p>
             </div>
           )}
           {about.banner && (
             <div className={styles.storyBanner} key={key(about.banner)}>
-              <div className={styles.bannerPhoto} data-banner-photo>
+              <div className={styles.bannerPhoto} data-banner-photo {...edit('storyBanner.image')}>
                 <AboutPhoto photo={about.banner.image} sizes="100vw" />
               </div>
               <h2 data-banner-title>
                 {about.banner.lines.map((line) => (
-                  <span key={line.id}>{line.text}</span>
+                  <span key={line.id} {...edit(`${itemPath('storyBanner.lines', line.id)}.text`)}>
+                    {line.text}
+                  </span>
                 ))}
               </h2>
             </div>
@@ -151,7 +180,10 @@ export function About() {
           <section id="cerita" tabIndex={-1} className={styles.profiles} aria-label="Cerita Estara">
             {about.stories.map((story) => (
               <article className={styles.storyRow} key={key(story)}>
-                <div className={styles.storyPhoto}>
+                <div
+                  className={styles.storyPhoto}
+                  {...edit(`${itemPath('storySections', story.id)}.image`)}
+                >
                   <div className={styles.photoReveal} data-photo-reveal>
                     <div className={styles.photoInner} data-photo-drift>
                       <AboutPhoto photo={story.image} />
@@ -159,8 +191,12 @@ export function About() {
                   </div>
                 </div>
                 <div className={styles.storyCopy}>
-                  <h2 data-reveal>{story.title}</h2>
-                  <p data-text-reveal>{story.body}</p>
+                  <h2 data-reveal {...edit(`${itemPath('storySections', story.id)}.title`)}>
+                    {story.title}
+                  </h2>
+                  <p data-text-reveal {...edit(`${itemPath('storySections', story.id)}.body`)}>
+                    {story.body}
+                  </p>
                 </div>
               </article>
             ))}
@@ -178,11 +214,19 @@ export function About() {
             <div className={styles.crossBackdrop}>
               <div className={styles.crossWindow}>
                 <div className={styles.photoReveal} data-photo-reveal data-cross-reveal>
-                  <div className={styles.crossImage} data-cross-first>
-                    <AboutPhoto photo={about.moments.first} sizes="100vw" />
+                  <div
+                    className={styles.crossImage}
+                    data-cross-first
+                    {...edit('moments.backgroundFirst')}
+                  >
+                    <AboutPhoto photo={about.moments.first} sizes={quiet ? '50vw' : '100vw'} />
                   </div>
-                  <div className={styles.crossImage} data-cross-second>
-                    <AboutPhoto photo={about.moments.second} sizes="100vw" />
+                  <div
+                    className={styles.crossImage}
+                    data-cross-second
+                    {...edit('moments.backgroundSecond')}
+                  >
+                    <AboutPhoto photo={about.moments.second} sizes={quiet ? '50vw' : '100vw'} />
                   </div>
                 </div>
               </div>
@@ -190,11 +234,17 @@ export function About() {
             <div className={styles.scalingPanel}>
               <div className={styles.scalingPaper} data-scaling-paper />
               <div className={styles.scalingCopy}>
-                <p data-text-reveal>{about.moments.body}</p>
-                <h2 data-reveal>{about.moments.title}</h2>
+                <p data-text-reveal {...edit('moments.body')}>
+                  {about.moments.body}
+                </p>
+                <h2 data-reveal {...edit('moments.title')}>
+                  {about.moments.title}
+                </h2>
                 <ul data-reveal>
                   {about.moments.items.map((item) => (
-                    <li key={item.id}>{item.text}</li>
+                    <li key={item.id} {...edit(`${itemPath('moments.items', item.id)}.text`)}>
+                      {item.text}
+                    </li>
                   ))}
                 </ul>
               </div>
@@ -213,14 +263,19 @@ export function About() {
                 {about.closing.lines.map((line, i) => (
                   <Fragment key={line.id}>
                     {i > 0 && <br />}
-                    {line.text}
+                    <span {...edit(`${itemPath('closing.titleLines', line.id)}.text`)}>
+                      {line.text}
+                    </span>
                   </Fragment>
                 ))}
               </h2>
-              <p data-text-reveal>{about.closing.body}</p>
+              <p data-text-reveal {...edit('closing.body')}>
+                {about.closing.body}
+              </p>
               {about.closing.cta && (
                 <a
                   className={styles.cta}
+                  {...edit('closing.cta')}
                   href={about.closing.cta.href}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -237,10 +292,11 @@ export function About() {
         <div className={styles.footerInner}>
           <div className={styles.footerTop}>
             <div className={styles.footerInvitation}>
-              <h2>{settings.footer.invitation}</h2>
+              <h2 {...editSettings('footer.invitation')}>{settings.footer.invitation}</h2>
               {settings.footer.cta && (
                 <a
                   className={styles.cta}
+                  {...editSettings('footer.cta')}
                   href={settings.footer.cta.href}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -274,12 +330,22 @@ export function About() {
             </div>
             <div className={styles.footerSocial}>
               {settings.instagramUrl && (
-                <a href={settings.instagramUrl} target="_blank" rel="noopener noreferrer">
+                <a
+                  href={settings.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  {...editSettings('instagramUrl')}
+                >
                   Instagram ↗
                 </a>
               )}
               {settings.whatsappUrl && (
-                <a href={settings.whatsappUrl} target="_blank" rel="noopener noreferrer">
+                <a
+                  href={settings.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  {...editSettings('whatsappNumber')}
+                >
                   WhatsApp ↗
                 </a>
               )}

@@ -11,6 +11,7 @@ import styles from './Album.module.css';
 import { PhotoZoom, type ZoomSelection } from './PhotoZoom';
 import { MobileNavigation, type MobileDestination } from '../navigation/MobileNavigation';
 import { animateMobileAlbumOpening } from '../../motion/album.motion';
+import { useEditor, useEdit, itemPath } from '@/sanity/preview/EditorProvider';
 
 gsap.registerPlugin(Flip);
 export interface AlbumSelection {
@@ -37,13 +38,21 @@ export function Album({
   const [grid, setGrid] = useState(false);
   const busy = useRef(false);
   const [zoom, setZoom] = useState<ZoomSelection | null>(null);
-  const reduced = useReducedMotion();
+  const { quiet } = useEditor();
+  const edit = useEdit('album', album.id, album.source === 'sanity');
+  const prefersReduced = useReducedMotion();
+  const reduced = prefersReduced || quiet;
   const opened = useRef(false);
   const photos = album.photos;
   if (zoom && !photos.some((photo) => photo.id === zoom.photo.id)) setZoom(null);
   useLayoutEffect(() => {
     const dialog = ref.current!;
-    dialog.showModal();
+    // A non-top-layer dialog lets Sanity's overlay receive clicks in quiet mode.
+    if (quiet) dialog.show();
+    else dialog.showModal();
+    const about = document.getElementById('about');
+    const previousInert = about?.inert;
+    if (about) about.inert = true;
     const root = document.documentElement;
     const previousRootOverflow = root.style.overflow;
     const previous = document.body.style.overflow;
@@ -52,9 +61,10 @@ export function Album({
     return () => {
       root.style.overflow = previousRootOverflow;
       document.body.style.overflow = previous;
+      if (about) about.inert = previousInert || false;
       dialog.close();
     };
-  }, []);
+  }, [quiet]);
   const { contextSafe } = useGSAP(
     () => {
       const figures = gsap.utils.toArray<HTMLElement>('[data-album-photo]', ref.current);
@@ -154,6 +164,12 @@ export function Album({
       className={styles.album}
       data-album-ready
       aria-label={`Album ${album.title}`}
+      onKeyDown={(event) => {
+        if (quiet && event.key === 'Escape') {
+          event.preventDefault();
+          close();
+        }
+      }}
       onCancel={(e) => {
         e.preventDefault();
         close();
@@ -163,8 +179,10 @@ export function Album({
       <div ref={scroll} className={styles.scroller} onScroll={onScrollSound}>
         <div className={styles.layout} data-grid={grid}>
           <aside className={styles.description} data-album-ui>
-            <h2 data-album-title>{album.title}</h2>
-            <p>
+            <h2 data-album-title {...edit('title')}>
+              {album.title}
+            </h2>
+            <p {...edit('description')}>
               {album.description.split(' ').map((word, index) => (
                 <span key={index}>
                   <span data-album-word>{word}</span>{' '}
@@ -176,7 +194,7 @@ export function Album({
                 <h3 data-album-info>INFO:</h3>
                 <dl>
                   {album.info.map(({ label, value }) => (
-                    <div key={label} data-album-info>
+                    <div key={label} data-album-info {...edit(`info.${label.toLowerCase()}`)}>
                       <dt>{label}:</dt>
                       <dd>{value}</dd>
                     </div>
@@ -192,6 +210,7 @@ export function Album({
                 data-album-photo
                 data-flip-id={`album-${i}`}
                 className={styles.figure}
+                {...edit(itemPath('photos', photo.id))}
               >
                 <button
                   className={styles.image}

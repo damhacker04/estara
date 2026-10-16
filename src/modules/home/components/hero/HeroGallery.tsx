@@ -6,6 +6,7 @@ import type { AlbumCard } from '../../types';
 import type { GalleryMode } from '../../motion/hero.motion-config';
 import { useGalleryMotion } from '../../motion/useGalleryMotion';
 import styles from './Hero.module.css';
+import { useEditor, editAttribute } from '@/sanity/preview/EditorProvider';
 
 interface Props {
   photos: AlbumCard[];
@@ -16,6 +17,7 @@ interface Props {
 }
 
 export function HeroGallery({ photos, mode, reducedMotion, onSelect, onScrollSound }: Props) {
+  const { quiet } = useEditor();
   const scope = useRef<HTMLDivElement>(null);
   const contentKey = photos
     .map((photo) => `${photo.id}:${photo.src}:${photo.position}:${photo.monochrome}`)
@@ -26,6 +28,7 @@ export function HeroGallery({ photos, mode, reducedMotion, onSelect, onScrollSou
     reducedMotion,
     onScrollSound,
     contentKey,
+    quiet,
   });
 
   return (
@@ -38,6 +41,15 @@ export function HeroGallery({ photos, mode, reducedMotion, onSelect, onScrollSou
         role="region"
         aria-label="Galeri foto wisuda. Geser atau gunakan tombol panah."
         tabIndex={0}
+        onKeyDown={(event) => {
+          if (quiet && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+            event.preventDefault();
+            event.currentTarget.scrollBy({
+              left: event.key === 'ArrowRight' ? 240 : -240,
+              behavior: 'instant',
+            });
+          }
+        }}
       >
         <canvas className={styles.lensCanvas} data-lens-canvas aria-hidden="true" />
         <div className={styles.galleryTrack} data-gallery-track>
@@ -56,6 +68,11 @@ export function HeroGallery({ photos, mode, reducedMotion, onSelect, onScrollSou
                   data-src={photo.src}
                   data-mono={photo.monochrome}
                   data-position={photo.position}
+                  data-sanity={
+                    quiet && copy === 1 && photo.source === 'sanity'
+                      ? editAttribute('album', photo.id, 'coverImage')
+                      : undefined
+                  }
                   tabIndex={copy === 1 ? 0 : -1}
                   onClick={(event) => onSelect(photo, event.currentTarget)}
                   aria-label={`Lihat foto ${photo.title}`}
@@ -76,12 +93,19 @@ export function HeroGallery({ photos, mode, reducedMotion, onSelect, onScrollSou
         </div>
         {!photos.length && <p className={styles.emptyGallery}>Album sedang disiapkan.</p>}
         <p className={styles.albumHint} data-hero-detail>
-          <span className={styles.desktopAlbumHint}>Klik untuk membuka album</span>
-          <span className={styles.mobileAlbumHint}>Ketuk untuk membuka album</span>
+          {quiet ? (
+            'Glir untuk memilih foto · Edit aktif di Studio: klik untuk mengedit'
+          ) : (
+            <>
+              <span className={styles.desktopAlbumHint}>Klik untuk membuka album</span>
+              <span className={styles.mobileAlbumHint}>Ketuk untuk membuka album</span>
+            </>
+          )}
         </p>
       </div>
       <div
         className={styles.tickMarks}
+        hidden={quiet}
         role="group"
         aria-label="Navigasi posisi galeri"
         data-hero-detail
@@ -99,7 +123,7 @@ export function HeroGallery({ photos, mode, reducedMotion, onSelect, onScrollSou
           </button>
         ))}
       </div>
-      <div className={styles.galleryNavigation} data-hero-detail>
+      <div className={styles.galleryNavigation} data-hero-detail hidden={quiet}>
         <button disabled={!photos.length} onClick={() => step(-1)} aria-label="Foto sebelumnya">
           ←
         </button>

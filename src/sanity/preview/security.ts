@@ -13,13 +13,18 @@ export function validPreviewPath(path: string) {
     if (url.origin !== 'https://preview.invalid' || url.pathname !== '/') return false;
     if (
       [...url.searchParams.keys()].some(
-        (key) => !['album', 'sanity-preview-perspective'].includes(key),
+        (key) => !['album', 'review', 'campus', 'sanity-preview-perspective'].includes(key),
       )
     )
       return false;
     const perspective = url.searchParams.get('sanity-preview-perspective');
     if (perspective && !['drafts', 'published'].includes(perspective)) return false;
-    return !url.searchParams.has('album') || validAlbumId(url.searchParams.get('album') || '');
+    return ['album', 'review', 'campus'].every(
+      (key) =>
+        !url.searchParams.has(key) ||
+        (url.searchParams.getAll(key).length === 1 &&
+          validAlbumId(url.searchParams.get(key) || '')),
+    );
   } catch {
     return false;
   }

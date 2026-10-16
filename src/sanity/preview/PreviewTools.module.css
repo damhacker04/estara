@@ -5,6 +5,8 @@
   transform: translateX(-50%);
   z-index: 100;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 12px;
   align-items: center;
   width: max-content;
@@ -15,6 +17,22 @@
   background: var(--color-paper);
   color: var(--color-ink);
   font: 12px/1.4 var(--font-body);
+}
+.toolbar details > nav,
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.toolbar details[open] {
+  flex-basis: 100%;
+  max-width: 480px;
+}
+.toolbar summary {
+  cursor: pointer;
+}
+.toolbar p {
+  margin: 10px 0;
 }
 .toolbar button {
   cursor: pointer;

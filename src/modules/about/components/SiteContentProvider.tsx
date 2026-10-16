@@ -3,17 +3,20 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import type { SiteContent } from '../types';
+import type { PreviewSelection } from '@/sanity/preview/selection';
 
 const SiteContext = createContext<{ content: SiteContent; error: string } | null>(null);
 
 export function SiteContentProvider({
   initial,
   preview,
+  selection = {},
   initialError = '',
   children,
 }: {
   initial: SiteContent;
   preview: boolean;
+  selection?: PreviewSelection;
   initialError?: string;
   children: ReactNode;
 }) {
@@ -21,6 +24,10 @@ export function SiteContentProvider({
   const [error, setError] = useState(initialError);
   const metadata = useRef(JSON.stringify([initial.settings.name, initial.settings.seo]));
   const router = useRouter();
+  const params = new URLSearchParams();
+  if (selection.review) params.set('review', selection.review);
+  if (selection.campus) params.set('campus', selection.campus);
+  const endpoint = `/api/content/site?${params}`;
   useEffect(() => {
     if (!preview) return;
     const controller = new AbortController();
@@ -28,7 +35,7 @@ export function SiteContentProvider({
     async function refresh() {
       try {
         if (document.hidden) return;
-        const response = await fetch('/api/content/site', {
+        const response = await fetch(endpoint, {
           cache: 'no-store',
           signal: controller.signal,
         });
@@ -58,7 +65,7 @@ export function SiteContentProvider({
       controller.abort();
       clearTimeout(timer);
     };
-  }, [preview, router]);
+  }, [preview, router, endpoint]);
   return (
     <SiteContext.Provider value={{ content: preview ? content : initial, error }}>
       {children}

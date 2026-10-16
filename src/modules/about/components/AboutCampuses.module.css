@@ -2,6 +2,18 @@
   padding: 96px 0 80px;
   text-align: center;
 }
+.campuses[data-quiet='true'] .track {
+  left: 0;
+  width: 100%;
+}
+.campuses[data-quiet='true'] .logos {
+  width: 100%;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+.campuses[data-quiet='true'] .logos[aria-hidden='true'] {
+  display: none;
+}
 .campuses .title {
   margin: 0 24px;
   font: 300 clamp(36px, 4.3vw, 64px)/1.1 var(--font-display);

@@ -52,4 +52,5 @@ export interface AboutContent {
 export interface SiteContent {
   settings: SiteSettings;
   about: AboutContent;
+  preview?: { reviewId?: string; notices: string[] };
 }

@@ -7,6 +7,7 @@ import { heroMotion, type GalleryMode } from './hero.motion-config';
 import { createLensRenderer, type LensItem } from './lens-renderer';
 
 interface Options {
+  quiet?: boolean;
   contentKey: string;
   scope: RefObject<HTMLDivElement | null>;
   mode: GalleryMode;
@@ -21,6 +22,7 @@ interface Actions {
 const wrap = (value: number, width: number) => (((value % width) + width) % width) - width;
 
 export function useGalleryMotion({
+  quiet = false,
   scope,
   mode,
   reducedMotion,
@@ -49,6 +51,7 @@ export function useGalleryMotion({
   useGSAP(
     () => {
       const viewport = scope.current;
+      if (quiet) return;
       const track = viewport?.querySelector<HTMLElement>('[data-gallery-track]');
       const group = viewport?.querySelector<HTMLElement>('[data-gallery-group]');
       if (!viewport || !track || !group) return;
@@ -383,7 +386,7 @@ export function useGalleryMotion({
         actions.current = null;
       };
     },
-    { scope, dependencies: [reducedMotion, contentKey], revertOnUpdate: true },
+    { scope, dependencies: [reducedMotion, contentKey, quiet], revertOnUpdate: true },
   );
   return {
     step: (direction: number) => actions.current?.step(direction),

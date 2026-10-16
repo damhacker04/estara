@@ -6,15 +6,29 @@ import type { Testimonial } from '../types';
 import { useReviewSwipe } from '../motion/useReviewSwipe';
 import { useReviewMotion } from '../motion/useReviewMotion';
 import styles from './About.module.css';
+import { useEditor, useEdit, editAttribute } from '@/sanity/preview/EditorProvider';
+import { useSiteContent } from './SiteContentProvider';
 
 export function AboutStories({ items }: { items: Testimonial[] }) {
+  const { quiet } = useEditor();
+  const {
+    content: { about, preview },
+  } = useSiteContent();
+  const requested = preview?.reviewId;
+  const [previousRequested, setPreviousRequested] = useState(requested);
   const scope = useRef<HTMLElement>(null);
   const [slide, setSlide] = useState<{ active: string; previous: string | null }>({
-    active: items[0]?.id || '',
+    active: requested || items[0]?.id || '',
     previous: null,
   });
-  const active = items.find((item) => item.id === slide.active) || items[0];
+  if (previousRequested !== requested) {
+    setPreviousRequested(requested);
+    if (requested) setSlide({ active: requested, previous: null });
+  }
+  const activeId = previousRequested !== requested && requested ? requested : slide.active;
+  const active = items.find((item) => item.id === activeId) || items[0];
   const previous = items.find((item) => item.id === slide.previous);
+  const edit = useEdit('testimonial', active?.id || '', about.source === 'sanity');
   if (active && active.id !== slide.active) setSlide({ active: active.id, previous: null });
   const activeIndex = items.findIndex((item) => item.id === active?.id);
   const move = (index: number) =>
@@ -40,6 +54,7 @@ export function AboutStories({ items }: { items: Testimonial[] }) {
     scope,
     JSON.stringify([active?.id, active?.quote, previous?.quote]),
     Boolean(previous),
+    !quiet,
   );
   if (!active) return null;
   return (
@@ -50,7 +65,7 @@ export function AboutStories({ items }: { items: Testimonial[] }) {
       className={styles.stories}
       aria-roledescription="carousel"
       aria-label={active.isSample ? 'Review Estara — contoh ulasan' : 'Review Estara'}
-      {...swipe}
+      {...(quiet ? {} : swipe)}
       onKeyDown={(e) => {
         if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
           e.preventDefault();
@@ -72,7 +87,12 @@ export function AboutStories({ items }: { items: Testimonial[] }) {
             data-state={
               item.id === active.id ? 'active' : item.id === previous?.id ? 'previous' : 'hidden'
             }
-            aria-hidden="true"
+            aria-hidden={quiet && item.id === active.id ? undefined : true}
+            data-sanity={
+              quiet && item.id === active.id && about.source === 'sanity'
+                ? editAttribute('testimonial', item.id, 'photo')
+                : undefined
+            }
           >
             <ContentImage
               src={item.photo.src}
@@ -93,9 +113,11 @@ export function AboutStories({ items }: { items: Testimonial[] }) {
             <div data-quote-outgoing>{previous.quote}</div>
           </div>
         )}
-        <div key={`${active.id}-${active.quote}`} className={styles.quoteCopy}>
-          <div data-quote-copy>{active.quote}</div>
-          <p>{active.name}</p>
+        <div key={`${quiet}-${active.id}-${active.quote}`} className={styles.quoteCopy}>
+          <div data-quote-copy {...edit('quote')}>
+            {active.quote}
+          </div>
+          <p {...edit('reviewerName')}>{active.name}</p>
         </div>
       </div>
       <button

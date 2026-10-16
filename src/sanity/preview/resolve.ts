@@ -11,9 +11,27 @@ export const resolve: PresentationPluginOptions['resolve'] = {
       ],
     }),
     testimonial: defineLocations({
-      locations: [{ title: 'Testimoni pilihan', href: '/#testimoni' }],
+      select: { id: '_id', name: 'reviewerName' },
+      resolve: (doc) => ({
+        locations: [
+          {
+            title: doc?.name || 'Preview testimoni',
+            href: `/?review=${encodeURIComponent(String(doc?.id || '').replace(/^drafts\./, ''))}#testimoni`,
+          },
+        ],
+      }),
     }),
-    campus: defineLocations({ locations: [{ title: 'Kampus pilihan', href: '/#kampus' }] }),
+    campus: defineLocations({
+      select: { id: '_id', name: 'name' },
+      resolve: (doc) => ({
+        locations: [
+          {
+            title: doc?.name || 'Preview kampus',
+            href: `/?campus=${encodeURIComponent(String(doc?.id || '').replace(/^drafts\./, ''))}#kampus`,
+          },
+        ],
+      }),
+    }),
     homePage: defineLocations({ locations: [{ title: 'Galeri Beranda', href: '/' }] }),
     album: defineLocations({
       select: { title: 'title', id: '_id' },

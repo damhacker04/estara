@@ -6,6 +6,8 @@ import { SiteContentProvider } from '@/modules/about/components/SiteContentProvi
 import { mapAbout, mapSettings } from '@/sanity/content/site-mappers';
 import { siteMetadata } from '@/sanity/content/metadata';
 import { validAlbumId } from '@/sanity/content/mappers';
+import { EditorProvider } from '@/sanity/preview/EditorProvider';
+import { previewSelection } from '@/sanity/preview/selection';
 
 export async function generateMetadata() {
   const { drafts } = await previewState();
@@ -15,10 +17,11 @@ export async function generateMetadata() {
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ album?: string }>;
+  searchParams: Promise<{ album?: string; review?: string; campus?: string }>;
 }) {
   const { enabled: preview, drafts } = await previewState();
   const params = await searchParams;
+  const selection = previewSelection(preview, params);
   const requestedAlbum =
     typeof params.album === 'string' && validAlbumId(params.album) ? params.album : null;
   const { content, previewError } = await getHomeContent(drafts)
@@ -27,7 +30,7 @@ export default async function HomePage({
       content: { source: 'sanity' as const, cards: [] },
       previewError: 'Preview belum dapat dimuat. Periksa konfigurasi token dan koneksi.',
     }));
-  const site = await getSiteContent(drafts)
+  const site = await getSiteContent(drafts, selection)
     .then((content) => ({ content, error: '' }))
     .catch(() => {
       const settings = mapSettings(null);
@@ -38,16 +41,23 @@ export default async function HomePage({
     });
   return (
     <main id="main">
-      <SiteContentProvider initial={site.content} preview={preview} initialError={site.error}>
-        <Hero
-          initialContent={content}
+      <EditorProvider enabled={preview}>
+        <SiteContentProvider
+          initial={site.content}
           preview={preview}
-          previewDrafts={drafts}
-          requestedAlbum={requestedAlbum}
-          previewError={previewError}
-        />
-        <About />
-      </SiteContentProvider>
+          selection={selection}
+          initialError={site.error}
+        >
+          <Hero
+            initialContent={content}
+            preview={preview}
+            previewDrafts={drafts}
+            requestedAlbum={requestedAlbum}
+            previewError={previewError}
+          />
+          <About />
+        </SiteContentProvider>
+      </EditorProvider>
     </main>
   );
 }

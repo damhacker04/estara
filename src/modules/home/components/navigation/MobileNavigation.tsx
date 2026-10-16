@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useSiteContent } from '@/modules/about/components/SiteContentProvider';
 import styles from './MobileNavigation.module.css';
+import { useEditor } from '@/sanity/preview/EditorProvider';
 
 export type MobileDestination = 'index' | 'about' | 'contact';
 
@@ -21,6 +22,7 @@ export function MobileNavigation({
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
   const id = useId();
+  const { quiet } = useEditor();
 
   useEffect(() => {
     if (!open) return;
@@ -50,6 +52,15 @@ export function MobileNavigation({
 
   const close = (destination?: MobileDestination) => {
     if (closing) return;
+    // Quiet preview disables CSS animations, so there is no animationend to await.
+    if (quiet) {
+      ref.current?.close();
+      setOpen(false);
+      setClosing(false);
+      pending.current = null;
+      if (destination) requestAnimationFrame(() => onNavigate(destination));
+      return;
+    }
     onSound?.();
     pending.current = destination ?? null;
     setClosing(true);

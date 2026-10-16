@@ -1,5 +1,12 @@
 import { defineQuery } from 'next-sanity';
 
+export const previewReviewQuery = defineQuery(
+  `*[_type == "testimonial" && _id == $id][0]{_id,reviewerName,quote,isSample,isActive,photo{asset,alt,crop,hotspot}}`,
+);
+export const previewCampusQuery = defineQuery(
+  `*[_type == "campus" && _id == $id][0]{_id,name,slug,isActive,logo{asset,alt}}`,
+);
+
 // Initial payload contains only cards, never the full photos arrays.
 export const homeQuery = defineQuery(`*[_type == "homePage" && _id == "homePage"][0]{
   "cards": (featuredAlbums[0...12]->)[isActive == true]{
