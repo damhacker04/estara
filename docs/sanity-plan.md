@@ -2,7 +2,7 @@
 
 Tanggal: 16 Oktober 2026.
 
-Status: fondasi Studio dan schema diimplementasikan pada branch `feat/sanity`, memakai project `f8vgb7ax` dan dataset `staging`. Enam schema, object bersama, singleton, menu, serta validasi tersedia. Lihat [setup dan hasil pemeriksaan fondasi](sanity-setup.md). Migrasi konten, integrasi frontend, preview visual, dan pengujian keamanan menyeluruh masih tahap berikutnya. Audit dependency masih menjadi penghalang sebelum merge/deployment; fondasi belum dinyatakan siap produksi. Batas konten di bawah perlu diuji dengan aset asli.
+Status: fondasi Studio dan schema diimplementasikan pada branch `feat/sanity`, memakai project `f8vgb7ax` dan dataset `staging`. Enam schema, object bersama, singleton, menu, serta validasi tersedia. Lihat [setup dan hasil pemeriksaan fondasi](sanity-setup.md). Migrasi konten, integrasi frontend, preview visual, dan pengujian keamanan menyeluruh masih tahap berikutnya. Temuan audit dependency sudah ditangani melalui pembaruan dan patch teruji; lihat catatan pemeliharaan pada dokumentasi setup. Kelulusan audit tidak menyelesaikan checklist keamanan produksi lainnya. Batas konten di bawah perlu diuji dengan aset asli.
 
 Sanity akan memungkinkan pengelola mengubah teks, foto, album, testimoni, kampus, dan kontak tanpa mengedit kode. Editor akan melihat preview website berdampingan dengan form agar mengetahui bagian yang sedang diubah. Struktur awal terdiri dari enam jenis dokumen: tiga singleton dan tiga koleksi.
 

@@ -67,7 +67,7 @@ pnpm security:test
 pnpm security:check
 ```
 
-Audit dependency Sanity masih memiliki temuan yang menghalangi kelulusan security check. Detail dan batas verifikasi tercatat di [setup Sanity](docs/sanity-setup.md).
+Perbaikan dependency Sanity menggunakan patch pnpm yang teruji. Detail pemeliharaan dan pemeriksaan keamanan ada di [catatan dependency](docs/sanity-dependencies.md).
 
 ## Tahap berikutnya
 

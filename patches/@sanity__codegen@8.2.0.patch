@@ -1,0 +1,145 @@
+diff --git a/dist/actions/typegenWatch.js b/dist/actions/typegenWatch.js
+index 617727b9e106595c2e322e939565fec1d3a94db1..ae37f3ca4887893415b19a59d9861531ae89c3fc 100644
+--- a/dist/actions/typegenWatch.js	
++++ b/dist/actions/typegenWatch.js
+@@ -5,6 +5,7 @@ import { watch } from 'chokidar';
+ import debounce from 'lodash-es/debounce.js';
+ import mean from 'lodash-es/mean.js';
+ import { prepareConfig } from '../utils/config.js';
++import { prepareWatchPatterns } from '../utils/watchPatterns.js';
+ import { runTypegenGenerate } from './typegenGenerate.js';
+ const IGNORED_PATTERNS = [
+     '**/node_modules/**',
+@@ -77,7 +78,7 @@ const IGNORED_PATTERNS = [
+     const paths = Array.isArray(path) ? path : [
+         path
+     ];
+-    const absoluteQueryPatterns = paths.map((pattern)=>isAbsolute(pattern) ? pattern : join(workDir, pattern));
++    const absoluteQueryPatterns = paths;
+     const absoluteSchemaPath = isAbsolute(schema) ? schema : join(workDir, schema);
+     const watchTargets = options.extractedSchema ? absoluteQueryPatterns : [
+         ...absoluteQueryPatterns,
+@@ -86,12 +87,14 @@ const IGNORED_PATTERNS = [
+     // perform initial generation
+     debouncedGenerate();
+     // set up watcher
+-    const watcher = watch(watchTargets, {
++    const matching = prepareWatchPatterns(watchTargets, workDir, IGNORED_PATTERNS);
++    const watcher = watch(matching.roots, {
+         cwd: workDir,
+-        ignored: IGNORED_PATTERNS,
++        ignored: matching.ignored,
+         ignoreInitial: true
+     });
+     watcher.on('all', (event, filePath)=>{
++        if (!matching.matches(filePath)) return;
+         const timestamp = new Date().toLocaleTimeString();
+         const relativePath = isAbsolute(filePath) ? relative(workDir, filePath) : filePath;
+         log(`[${timestamp}] ${event}: ${relativePath}`);
+@@ -108,6 +111,7 @@ const IGNORED_PATTERNS = [
+                 watcherDuration: Date.now() - stats.startTime
+             }),
+         stop: async ()=>{
++            debouncedGenerate.cancel();
+             await watcher.close();
+         },
+         watcher
+diff --git a/dist/typescript/findQueriesInPath.js b/dist/typescript/findQueriesInPath.js
+index 98e2ac33fdbb2e901c984fc09056001127185fcf..15d21201ab3ab8a03dcc8cd4873cbc042fdc1663 100644
+--- a/dist/typescript/findQueriesInPath.js	
++++ b/dist/typescript/findQueriesInPath.js
+@@ -1,5 +1,5 @@
+ import fs from 'node:fs/promises';
+-import glob from 'globby';
++import { findQueryFiles } from '../utils/findQueryFiles.js';
+ import { createDebug } from 'obug';
+ import { getBabelConfig } from '../getBabelConfig.js';
+ import { findQueriesInSource } from './findQueriesInSource.js';
+@@ -21,13 +21,7 @@ const debug = createDebug('sanity:codegen:findQueries:debug');
+     debug(`Globing ${path}`);
+     // Normalize glob patterns to use forward slashes on all platforms
+     const normalizedPath = normalizeGlobPattern(path);
+-    const files = glob.sync(normalizedPath, {
+-        absolute: false,
+-        ignore: [
+-            '**/node_modules/**'
+-        ],
+-        onlyFiles: true
+-    }).toSorted();
++    const files = findQueryFiles(normalizedPath).toSorted();
+     async function* getQueries() {
+         for (const filename of files){
+             if (typeof filename !== 'string') {
+diff --git a/dist/utils/findQueryFiles.js b/dist/utils/findQueryFiles.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..ed9c84819c24a38e635350d91731d5922db1f6a3
+--- /dev/null
++++ b/dist/utils/findQueryFiles.js
+@@ -0,0 +1,29 @@
++import { isAbsolute, parse, relative, resolve } from 'node:path';
++import { globSync } from 'tinyglobby';
++
++export function findQueryFiles(input) {
++    const patterns = Array.isArray(input) ? input : [input];
++    const groups = new Map();
++    const ignore = ['**/node_modules/**'];
++    const absolute = (pattern) => resolve(pattern).replace(/\\/g, '/');
++    const outputAbsolute = patterns.some((pattern) => isAbsolute(pattern));
++    for (const pattern of patterns) {
++        if (pattern.startsWith('!') && !pattern.startsWith('!(')) {
++            ignore.push(absolute(pattern.slice(1)));
++        } else {
++            const target = absolute(pattern);
++            const root = parse(target).root;
++            if (!groups.has(root)) groups.set(root, []);
++            groups.get(root).push(target);
++        }
++    }
++    const files = new Set();
++    // Anchor at each filesystem root. This avoids tinyglobby's Windows issue
++    // with absolute patterns outside cwd, without changing the process cwd.
++    for (const [cwd, targets] of groups) {
++        for (const file of globSync(targets, { cwd, absolute: true, onlyFiles: true, ignore })) {
++            files.add(outputAbsolute ? file : relative(process.cwd(), file).replace(/\\/g, '/'));
++        }
++    }
++    return [...files];
++}
+diff --git a/dist/utils/watchPatterns.js b/dist/utils/watchPatterns.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..41c935072418403a1d711855c6ac9623f1d58110
+--- /dev/null
++++ b/dist/utils/watchPatterns.js
+@@ -0,0 +1,32 @@
++import { isAbsolute, join } from 'node:path';
++import globParent from 'glob-parent';
++import picomatch from 'picomatch';
++
++// Chokidar 4 watches paths, not globs. Watch their parent directories and filter
++// files separately so newly created matching files are discovered as well.
++export function prepareWatchPatterns(patterns, cwd, ignoredPatterns) {
++    const normalize = (path) => path.replace(/\\/g, '/');
++    const absolute = (path) => normalize(isAbsolute(path) ? path : join(cwd, path));
++    const positive = [];
++    const negative = [];
++    for (const pattern of patterns) {
++        if (pattern.startsWith('!') && !pattern.startsWith('!(')) {
++            negative.push(absolute(pattern.slice(1)));
++        } else {
++            positive.push(absolute(pattern));
++        }
++    }
++    const roots = [...new Set(positive.map((pattern) => globParent(pattern)))];
++    // Literal targets can be files or directories, including directories which
++    // do not exist yet. A file has no descendants, so both patterns are safe.
++    const matchPatterns = positive.flatMap((pattern) => picomatch.scan(pattern).isGlob
++        ? [pattern]
++        : [pattern, `${pattern}/**/*`]);
++    const matches = picomatch(matchPatterns, { dot: true, ignore: negative });
++    const excluded = picomatch(ignoredPatterns, { dot: true });
++    return {
++        roots,
++        matches: (path) => matches(absolute(path)) && !excluded(absolute(path)),
++        ignored: (path, stats) => excluded(absolute(path)) || Boolean(stats?.isFile() && !matches(absolute(path))),
++    };
++}

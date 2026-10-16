@@ -8,8 +8,31 @@
   },
   "pnpm": {
     "overrides": {
-      "@vercel/frameworks>js-yaml": "3.15.2",
-      "@vercel/frameworks>smol-toml": "1.9.0"
+      "@vercel/frameworks>js-yaml": "4.3.2",
+      "@vercel/frameworks>smol-toml": "1.9.0",
+      "typeid-js@1.2.0>uuid": "11.1.1",
+      "@sanity/codegen@8.2.0>chokidar": "4.0.3",
+      "@sanity/codegen@8.2.0>globby": "-",
+      "@next/eslint-plugin-next@16.4.0>fast-glob": "-"
+    },
+    "packageExtensions": {
+      "@sanity/codegen@8.2.0": {
+        "dependencies": {
+          "tinyglobby": "0.2.17",
+          "picomatch": "4.0.4",
+          "glob-parent": "6.0.2"
+        }
+      },
+      "@next/eslint-plugin-next@16.4.0": {
+        "dependencies": {
+          "tinyglobby": "0.2.17"
+        }
+      }
+    },
+    "patchedDependencies": {
+      "@sanity/codegen@8.2.0": "patches/@sanity__codegen@8.2.0.patch",
+      "@vercel/frameworks@3.29.0": "patches/@vercel__frameworks@3.29.0.patch",
+      "@next/eslint-plugin-next@16.4.0": "patches/@next__eslint-plugin-next@16.4.0.patch"
     }
   },
   "scripts": {

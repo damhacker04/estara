@@ -24,8 +24,8 @@ jobs:
         run: pnpm security:test
       - name: Build fresh runtime artifacts
         run: pnpm build
-      # Production has no exceptions. Full audit permits only the exact braces
-      # finding for a staging PR before expiry, after verifying this fresh build.
+      # Both production and full dependency audits require zero findings.
+      # No branch-specific exceptions or suppressed advisories are accepted.
       - name: Audit dependencies and verify runtime
         run: pnpm security:check
   secrets:

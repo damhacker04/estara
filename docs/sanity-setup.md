@@ -60,24 +60,16 @@ pnpm exec sanity schema extract --path .sanity/schema.json --force
 
 Sepuluh tes Sanity menguji batas array, gambar wajib, CTA tidak aman, referensi ganda, blok About nonaktif, serta kegagalan lookup aset. Seluruh akses jaringan dalam tes dimock. CI quality checks menjalankan `sanity:test`. Ekstraksi schema hanya menulis output lokal yang diabaikan Git.
 
-Hasil lokal: typecheck, lint, format check, production build, 10 tes Sanity, 16 tes security policy, dan ekstraksi schema **lolos**. Smoke test production: `/studio` mengembalikan 200 dan `noindex`; CSP production tidak memakai `unsafe-eval`; URL tidak dikenal mengembalikan halaman 404 Estara; `/about` tetap redirect 307 ke `/#about`. Pemeriksaan runtime mencakup 7 trace dan 735 bundle. Security audit **gagal** karena tiga advisory di bawah.
+Hasil lokal: typecheck, lint, format check, production build, 10 tes Sanity, 17 tes keamanan dan kompatibilitas dependency, dan ekstraksi schema **lolos**. Smoke test production: `/studio` mengembalikan 200 dan `noindex`; CSP production tidak memakai `unsafe-eval`; URL tidak dikenal mengembalikan halaman 404 Estara; `/about` tetap redirect 307 ke `/#about`. Pemeriksaan runtime mencakup 7 trace dan 735 bundle. Security audit sudah diperbaiki; hasil verifikasi terbaru dan catatan pemeliharaan ada di bawah.
 
 Login browser ke staging berhasil; enam menu dan kelompok form About terverifikasi. Menu create hanya menampilkan tiga koleksi. Pengujian upload/publish/migrasi belum dilakukan. Website tetap memakai konten lokal; preview visual/Presentation Tool, draft frontend, query, cache, dan webhook belum diimplementasikan.
 
-## Temuan dependency yang belum selesai
+## Perbaikan dependency — 16 Oktober 2026
 
-Audit pada 16 Oktober 2026 menemukan dependency CLI yang ikut dibawa paket `sanity@6.19.0`. Dua override terbatas pada `@vercel/frameworks` memperbarui `js-yaml` ke 3.15.2 dan `smol-toml` ke 1.9.0, menghilangkan advisory yang sudah memiliki pembaruan dalam major yang sama.
+Tiga temuan awal sudah ditangani: UUID diperbarui ke 11.1.1, parser YAML bermigrasi ke 4.3.2, dan seluruh jalur braces dihapus dengan migrasi pencarian file/watcher. Patch paket tersimpan di folder `patches/` dan otomatis diterapkan pnpm; bukan perubahan manual node_modules yang hilang saat install ulang.
 
-Temuan production audit yang masih ada:
+Lihat [rincian perbaikan dependency](sanity-dependencies.md) untuk versi, alasan patch, pengujian kompatibilitas, dan cara merawatnya. Audit production dan penuh harus nol temuan. Pengecualian braces khusus staging yang lama sudah dicabut; tidak ada advisory yang disembunyikan atau dipindahkan ke devDependencies untuk meluluskan audit.
 
-| Paket/jalur melalui `sanity > @sanity/cli`                   | Advisory            | Severity | Status                                                                                       |
-| ------------------------------------------------------------ | ------------------- | -------- | -------------------------------------------------------------------------------------------- |
-| `typeid-js > uuid@10.0.0`                                    | GHSA-w5hq-g745-h8pq | moderate | Patch mulai 11.1.1, di luar rentang dependency typeid-js; belum mengganti major secara paksa |
-| `@sanity/codegen > chokidar > braces@3.0.3`                  | GHSA-vfj7-8cjw-p6xm | high     | Audit belum melaporkan versi patched                                                         |
-| `@vercel/frameworks > js-yaml > argparse > sprintf-js@1.0.3` | GHSA-hp3w-g68c-fv3c | moderate | Audit belum melaporkan versi patched                                                         |
-
-`pnpm security:check` **masih gagal** sesuai kebijakan proyek: tidak boleh ada temuan production. Pengecualian lama untuk braces pada jalur lint tidak berlaku pada jalur baru ini. Pemeriksaan bundle/runtime terpisah tidak menemukan braces di hasil build, tetapi ini tidak menghapus risiko dependency CLI atau meluluskan audit production. Tidak mengubah policy, mematikan audit, ataupun memindahkan dependency ke dev hanya untuk menyembunyikan temuan.
-
-Instalasi juga melaporkan peer warning TypeScript dari `@sanity/workflow-blueprint`, fitur CLI yang tidak dipakai fondasi ini; typecheck aplikasi tetap harus lolos. Sebelum merge/deployment, tinjau pembaruan upstream Sanity/CLI yang menghilangkan jalur rentan atau lakukan perbaikan dependency teruji dalam pekerjaan tersendiri. Jalankan kembali audit dan seluruh pemeriksaan; jangan menyatakan implementasi siap produksi selama temuan masih ada.
+Instalasi masih melaporkan peer warning TypeScript dari `@sanity/workflow-blueprint`, fitur CLI yang tidak dipakai fondasi ini. Ini terpisah dari advisory keamanan; typecheck aplikasi tetap diperiksa.
 
 Checklist keamanan menyeluruh, preview, backup/restore, pencabutan akses, dan role tetap ada pada rencana lengkap dan belum diberi tanda selesai oleh pengujian fondasi.
