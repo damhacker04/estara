@@ -1,5 +1,6 @@
 node_modules/
 .next/
+.sanity/
 out/
 coverage/
 playwright-report/
