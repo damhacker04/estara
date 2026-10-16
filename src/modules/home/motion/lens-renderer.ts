@@ -135,6 +135,7 @@ export function createLensRenderer(
     loaded = false;
   const images = sources.map((src) => {
     const image = new Image();
+    image.crossOrigin = 'anonymous';
     image.onload = () => {
       if (disposed) return;
       const texture = gl.createTexture()!;

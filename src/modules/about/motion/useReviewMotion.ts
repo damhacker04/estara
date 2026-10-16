@@ -10,11 +10,13 @@ gsap.registerPlugin(useGSAP, SplitText);
 
 export function useReviewMotion(
   scope: RefObject<HTMLElement | null>,
-  active: number,
+  active: string,
   hasPrevious: boolean,
+  enabled = true,
 ) {
   useGSAP(
     () => {
+      if (!enabled) return;
       const media = gsap.matchMedia();
       media.add('(prefers-reduced-motion: no-preference)', () => {
         const text = scope.current?.querySelector('[data-quote-copy]');
@@ -53,6 +55,6 @@ export function useReviewMotion(
       });
       return () => media.revert();
     },
-    { scope, dependencies: [active], revertOnUpdate: true },
+    { scope, dependencies: [active, enabled], revertOnUpdate: true },
   );
 }

@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-import { site } from '@/config/site';
+import { useSiteContent } from '@/modules/about/components/SiteContentProvider';
 import styles from './MobileNavigation.module.css';
+import { useEditor } from '@/sanity/preview/EditorProvider';
 
 export type MobileDestination = 'index' | 'about' | 'contact';
 
@@ -13,11 +14,15 @@ export function MobileNavigation({
   onNavigate: (destination: MobileDestination) => void;
   onSound?: () => void;
 }) {
+  const {
+    content: { settings },
+  } = useSiteContent();
   const ref = useRef<HTMLDialogElement>(null);
   const pending = useRef<MobileDestination | null>(null);
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
   const id = useId();
+  const { quiet } = useEditor();
 
   useEffect(() => {
     if (!open) return;
@@ -47,6 +52,15 @@ export function MobileNavigation({
 
   const close = (destination?: MobileDestination) => {
     if (closing) return;
+    // Quiet preview disables CSS animations, so there is no animationend to await.
+    if (quiet) {
+      ref.current?.close();
+      setOpen(false);
+      setClosing(false);
+      pending.current = null;
+      if (destination) requestAnimationFrame(() => onNavigate(destination));
+      return;
+    }
     onSound?.();
     pending.current = destination ?? null;
     setClosing(true);
@@ -98,11 +112,15 @@ export function MobileNavigation({
           ))}
         </nav>
         <footer className={styles.footer}>
-          <p>Estara Graduation Photography</p>
-          <a href={site.instagram} target="_blank" rel="noopener noreferrer">
-            {site.instagramHandle} ↗
-          </a>
-          <p>© {new Date().getFullYear()} Estara. All rights reserved.</p>
+          <p>{settings.name} Graduation Photography</p>
+          {settings.instagramUrl && (
+            <a href={settings.instagramUrl} target="_blank" rel="noopener noreferrer">
+              {settings.instagramHandle || 'Instagram'} ↗
+            </a>
+          )}
+          <p>
+            © {new Date().getFullYear()} {settings.name}. All rights reserved.
+          </p>
         </footer>
       </dialog>
     </div>

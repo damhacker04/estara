@@ -1,6 +1,6 @@
 # Estara
 
-Fondasi desain website fotografi wisuda Estara. Saat ini fokus pada hero interaktif dan iterasi desain berdasarkan anotasi pemilik proyek. Backend, booking, pembayaran, dan dashboard admin belum diimplementasikan.
+Website fotografi wisuda Estara dengan hero interaktif dan konten editorial. Fondasi CMS Sanity tersedia di `/studio` memakai dataset `staging`; website publik masih memakai konten lokal. Booking dan pembayaran belum diimplementasikan.
 
 ## Menjalankan
 
@@ -11,7 +11,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Buka http://127.0.0.1:3000. Tidak membutuhkan akun cloud, database, atau environment variable. Untuk production lokal, jalankan `pnpm build` kemudian `pnpm start`.
+Buka http://127.0.0.1:3000. Website publik tidak membutuhkan akun cloud. Studio di http://127.0.0.1:3000/studio membutuhkan akun Sanity dengan akses project Estara. Identifier default dan petunjuk tersedia dalam [setup Sanity](docs/sanity-setup.md). Untuk build lokal, jalankan `pnpm build` kemudian `pnpm start`.
 
 ## Fondasi
 
@@ -30,6 +30,7 @@ src/shared/ui/            Komponen dialog bersama
 src/shared/motion/        Preferensi reduced motion
 src/styles/               Global reset dan design tokens
 src/config/               Identitas dan tautan Estara
+src/sanity/               Schema, object, validasi, dan menu Studio
 public/brand/             Logo asli dan favicon konsep
 public/images/demo/       Foto contoh dengan kredit
 docs/                     Arsitektur, arah desain, anotasi, rencana bisnis
@@ -59,9 +60,16 @@ Foto yang digunakan adalah ilustrasi Unsplash, bukan portofolio Estara. Lihat [k
 ```sh
 pnpm typecheck
 pnpm lint
+pnpm sanity:test
 pnpm format:check
 pnpm build
+pnpm security:test
+pnpm security:check
 ```
+
+Perbaikan dependency Sanity menggunakan patch pnpm yang teruji. Detail pemeliharaan dan pemeriksaan keamanan ada di [catatan dependency](docs/sanity-dependencies.md).
+
+Konten lokal sudah disalin ke dataset staging sebagai 18 draft dan 10 aset. Ketiga testimoni tetap ditandai contoh; frontend masih memakai konten lokal. Pemetaan, perintah migrasi, backup, dan hasil verifikasi ada di [laporan migrasi staging](docs/sanity-migration.md).
 
 ## Tahap berikutnya
 

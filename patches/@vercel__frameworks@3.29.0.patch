@@ -1,0 +1,13 @@
+diff --git a/dist/read-config-file.js b/dist/read-config-file.js
+index 44a581b25cf377882b0f7b709465a1fd3b082733..c0b1fd460e81d4fda77df7ae47d1795dff052835 100644
+--- a/dist/read-config-file.js	
++++ b/dist/read-config-file.js
+@@ -61,7 +61,7 @@ async function readConfigFile(files) {
+       } else if (name.endsWith(".toml")) {
+         return (0, import_smol_toml.parse)(str);
+       } else if (name.endsWith(".yaml") || name.endsWith(".yml")) {
+-        return import_js_yaml.default.safeLoad(str, { filename: name });
++        return import_js_yaml.default.load(str, { filename: name });
+       }
+     }
+   }

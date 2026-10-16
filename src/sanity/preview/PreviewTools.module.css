@@ -1,0 +1,40 @@
+.toolbar {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  align-items: center;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 8px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font: 12px/1.4 var(--font-body);
+}
+.toolbar details > nav,
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.toolbar details[open] {
+  flex-basis: 100%;
+  max-width: 480px;
+}
+.toolbar summary {
+  cursor: pointer;
+}
+.toolbar p {
+  margin: 10px 0;
+}
+.toolbar button {
+  cursor: pointer;
+  white-space: nowrap;
+}

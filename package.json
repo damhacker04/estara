@@ -6,6 +6,35 @@
   "engines": {
     "node": ">=22.16.0"
   },
+  "pnpm": {
+    "overrides": {
+      "@vercel/frameworks>js-yaml": "4.3.2",
+      "@vercel/frameworks>smol-toml": "1.9.0",
+      "typeid-js@1.2.0>uuid": "11.1.1",
+      "@sanity/codegen@8.2.0>chokidar": "4.0.3",
+      "@sanity/codegen@8.2.0>globby": "-",
+      "@next/eslint-plugin-next@16.4.0>fast-glob": "-"
+    },
+    "packageExtensions": {
+      "@sanity/codegen@8.2.0": {
+        "dependencies": {
+          "tinyglobby": "0.2.17",
+          "picomatch": "4.0.4",
+          "glob-parent": "6.0.2"
+        }
+      },
+      "@next/eslint-plugin-next@16.4.0": {
+        "dependencies": {
+          "tinyglobby": "0.2.17"
+        }
+      }
+    },
+    "patchedDependencies": {
+      "@sanity/codegen@8.2.0": "patches/@sanity__codegen@8.2.0.patch",
+      "@vercel/frameworks@3.29.0": "patches/@vercel__frameworks@3.29.0.patch",
+      "@next/eslint-plugin-next@16.4.0": "patches/@next__eslint-plugin-next@16.4.0.patch"
+    }
+  },
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1 --port 3000",
     "build": "next build",
@@ -15,24 +44,35 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "security:check": "node scripts/security/check.mjs",
-    "security:test": "node --test scripts/security/*.test.mjs"
+    "security:test": "node --test scripts/security/*.test.mjs",
+    "sanity:test": "tsx --test scripts/sanity/*.test.ts"
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "^5.2.0",
     "@fontsource/dm-sans": "^5.2.0",
     "@gsap/react": "2.1.2",
+    "@sanity/client": "8.9.0",
+    "@sanity/image-url": "2.1.1",
+    "@sanity/webhook": "4.0.4",
     "gsap": "3.15.0",
     "next": "16.4.0",
+    "next-sanity": "13.3.4",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "sanity": "6.19.0",
+    "server-only": "0.0.1",
+    "styled-components": "6.6.0"
   },
   "devDependencies": {
+    "@sanity/validation": "6.19.0",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "eslint": "^9.0.0",
     "eslint-config-next": "16.4.0",
+    "groq-js": "2.0.0",
     "prettier": "^3.0.0",
+    "tsx": "4.23.15",
     "typescript": "^5.9.0"
   }
 }

@@ -2,7 +2,7 @@
 
 Tanggal: 16 Oktober 2026.
 
-Status: rencana konten dan integrasi, belum diimplementasikan. Fitur preview visual, perlindungan keamanan, dan checklist pengujian keamanan termasuk dalam lingkup rencana. Batas konten di bawah adalah rekomendasi awal untuk desain Estara dan perlu diuji dengan aset asli.
+Status: tahap 1–7 telah diimplementasikan pada branch `feat/sanity`, project `f8vgb7ax`, dataset `staging`. Fondasi mencakup enam schema, object bersama, singleton, menu, dan validasi. Migrasi menghasilkan 18 draft dengan 10 aset; ketiga testimoni tetap contoh. Beranda, album, About, kontak, footer, dan SEO membaca Sanity. Presentation menyediakan klik untuk mengedit, navigasi bagian, preview dokumen pilihan/terisolasi, serta mode tenang khusus pengelola dengan opsi animasi normal. Lihat [setup dan verifikasi](sanity-setup.md) serta [laporan migrasi](sanity-migration.md). Tahap 8 telah memiliki endpoint webhook terverifikasi dan cache bertag; webhook Sanity disimpan nonaktif sambil menunggu deployment branch staging dan secret Vercel. Pengiriman nyata Sanity → Vercel serta pengujian menyeluruh/keamanan produksi belum selesai. Kelulusan audit dependency tidak menyelesaikan checklist keamanan produksi lainnya.
 
 Sanity akan memungkinkan pengelola mengubah teks, foto, album, testimoni, kampus, dan kontak tanpa mengedit kode. Editor akan melihat preview website berdampingan dengan form agar mengetahui bagian yang sedang diubah. Struktur awal terdiri dari enam jenis dokumen: tiga singleton dan tiga koleksi.
 
@@ -16,7 +16,7 @@ Sanity akan memungkinkan pengelola mengubah teks, foto, album, testimoni, kampus
 - Foto yang sama dapat dipakai ulang melalui aset Sanity tanpa upload ulang. Pengulangan visual untuk animasi tidak disimpan sebagai duplikat konten.
 - Konten contoh tetap ditandai sebagai contoh; metadata kamera contoh tidak diperlakukan sebagai fakta sesi Estara.
 - Booking, pembayaran, jadwal fotografer, akun pelanggan, dan portal pengiriman foto tidak termasuk rencana CMS ini.
-- Tahap saat ini hanya menyimpan rencana. Setup project, instalasi paket, schema, perubahan frontend, commit, push, dan deployment belum dilakukan melalui rencana ini.
+- Fondasi, migrasi staging, dan integrasi awal Album → Beranda → modal beserta preview draft telah diizinkan. Deployment belum dilakukan. Commit dan push tetap dilakukan pengguna.
 
 ## Menu Studio dan hubungan dokumen
 
@@ -440,19 +440,87 @@ Semua item masih belum dijalankan. Gunakan akun uji dengan peran berbeda dan dat
 
 Sebelum penggunaan produksi, item yang berlaku harus lulus atau memiliki penanganan yang tercatat. Kebocoran secret/draft dan perubahan data tanpa izin harus diperbaiki serta diuji ulang. Item webhook/endpoint yang belum ada ditandai tidak berlaku dengan alasan, bukan dinyatakan sudah diuji. Checklist membantu menilai implementasi, bukan sertifikasi bahwa sistem tidak memiliki celah.
 
+## Prinsip clean code dan SOLID
+
+Tujuannya adalah membuat schema dan integrasi mudah dipahami, dirawat, serta dikembangkan tanpa menambah kerumitan yang belum dibutuhkan. Schema Sanity bersifat deklaratif; SOLID diterapkan pada tanggung jawab dan kontrak modul secara proporsional, bukan dengan memaksakan class, inheritance, atau lapisan repository untuk setiap dokumen.
+
+Satu dokumen `aboutPage` tetap sesuai karena tanggung jawabnya mengelola konten halaman About. Object di dalamnya dapat didefinisikan pada file terpisah tanpa menjadikan setiap paragraf dokumen sendiri. Pemisahan dokumen ditentukan oleh siklus pengelolaan dan pemakaian ulang konten, bukan jumlah field semata.
+
+### Penerapan lima prinsip SOLID
+
+| Prinsip               | Penerapan untuk Estara                                                                                                                                                          | Batas penerapan                                                                                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Single Responsibility | Schema mendefinisikan konten dan aturan editor; query mengambil data; adapter memetakan hasil; komponen menampilkan; hook motion mengatur animasi                               | Komponen UI tidak sekaligus mengurus token, query, validasi dokumen, dan GSAP                                                                           |
+| Open Closed           | Object gambar, CTA, dan item teks dapat dipakai ulang; penambahan item koleksi memakai schema yang sama                                                                         | Perubahan kebutuhan tetap boleh mengubah schema secara eksplisit; jangan membuat sistem plugin atau page builder umum hanya demi kemungkinan fitur baru |
+| Liskov Substitution   | Jika kelak terdapat beberapa implementasi penyedia data dengan kontrak yang sama, semuanya harus memenuhi bentuk hasil, urutan, nullability, dan perilaku error yang dijanjikan | Tidak perlu membuat inheritance atau penyedia data kedua hanya untuk memenuhi prinsip ini; batas akses draft/published tetap dinyatakan eksplisit       |
+| Interface Segregation | Props dan tipe data mengikuti kebutuhan pemakai, misalnya ringkasan album untuk hero dan detail foto untuk modal                                                                | Hindari satu tipe dokumen besar yang wajib dibawa ke semua komponen                                                                                     |
+| Dependency Inversion  | Komponen tampilan bergantung pada kontrak data/props yang dibutuhkannya; integrasi Sanity dipasang pada titik penyusunan halaman atau fitur                                     | Fungsi dan tipe sederhana cukup; dependency injection container, service class, atau generic repository baru dibuat jika ada kebutuhan nyata            |
+
+### Pembagian modul yang direncanakan
+
+Lokasi berikut merupakan usulan tanggung jawab saat implementasi, bukan daftar folder yang perlu dibuat sekarang. Ikuti struktur fitur yang sudah ada dan buat file hanya ketika ada isi serta kebutuhan konkret.
+
+| Lokasi usulan                       | Tanggung jawab                                                                                                                                     |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/sanity/schemaTypes/documents/` | Satu file untuk masing-masing `album`, `campus`, `testimonial`, `homePage`, `aboutPage`, dan `siteSettings`                                        |
+| `src/sanity/schemaTypes/objects/`   | Definisi gambar, CTA, item teks, dan object bagian halaman yang layak dipisahkan                                                                   |
+| `src/sanity/schemaTypes/index.ts`   | Registrasi schema; tidak menjadi tempat seluruh definisi dan logika                                                                                |
+| `src/sanity/structure/`             | Susunan menu Studio, akses singleton, dan navigasi editor                                                                                          |
+| `src/sanity/presentation/`          | Pemetaan dokumen/field ke lokasi preview dan konfigurasi navigasinya                                                                               |
+| `src/sanity/lib/`                   | Konfigurasi client, helper gambar, dan mekanisme pengambilan data bersama; pisahkan modul server berkredensial dari helper yang aman untuk browser |
+| `src/sanity/queries/`               | Query bernama dan proyeksi sesuai kebutuhan layar; nama file mengikuti fitur atau jenis konten                                                     |
+| `src/modules/<feature>/content/`    | Kontrak data yang dipakai fitur dan adapter hasil query jika diperlukan; data contoh tetap jelas sebagai fixture/fallback yang disengaja           |
+| `src/modules/<feature>/components/` | Rendering dan interaksi UI berdasarkan props; tidak mengimpor kredensial atau menjalankan operasi tulis CMS                                        |
+| `src/modules/<feature>/motion/`     | Hook GSAP dengan cleanup dan reduced motion; menerima data/state yang diperlukan tanpa mengambil data sendiri                                      |
+| `src/app/`                          | Route tipis yang menyusun data dan komponen; route preview/webhook mendelegasikan pekerjaan setelah pemeriksaan akses                              |
+
+Alur data publik yang direncanakan: pengambilan data pada batas server → hasil query bertipe → adapter bila bentuk UI berbeda → props komponen → hook motion. Preview dapat memakai mekanisme pembaruan resmi Sanity; komponen visual tetap menerima kontrak konten yang jelas dan kode berkredensial tidak ikut masuk bundle publik.
+
+### Aturan penulisan dan perubahan kode
+
+- Gunakan nama schema dan field yang konsisten, seperti `coverImage` dan `reviewerName`, serta label editor berbahasa Indonesia. Komentar menjelaskan alasan atau batasan, bukan mengulang isi kode.
+- Pisahkan fungsi menurut tanggung jawab yang nyata. Hindari file serbaguna dan abstraksi yang hanya membungkus satu baris tanpa manfaat; tidak ada batas jumlah baris yang dipaksakan.
+- Terapkan DRY untuk aturan yang benar-benar sama. Object gambar/CTA dapat dipakai bersama, tetapi batas judul album dan judul banner tetap berbeda karena kebutuhan desainnya berbeda.
+- Letakkan batas konten bernama di modul yang relevan jika dipakai beberapa tempat. Jangan menyebarkan angka maksimum yang sama tanpa sumber aturan yang jelas; jangan memaksa semua batas masuk satu konfigurasi global besar.
+- Gunakan hasil query bertipe dan, bila didukung tooling yang dipilih, type generation. Bedakan data mentah yang mungkin kosong dengan data yang siap dirender; hindari `any`, cast paksa, dan non-null assertion sebagai pengganti penanganan kondisi nyata.
+- Props ringkasan album hanya memuat data yang dibutuhkan hero. Detail modal memuat foto saat diperlukan. Hindari query seluruh dokumen dan seluruh koleksi tanpa kebutuhan.
+- Adapter boleh menormalkan field opsional dan referensi kosong, tetapi tidak boleh menghilangkan `_id`, `_key`, atau hubungan sumber yang dibutuhkan visual editing. Uji pemetaan preview setelah transformasi data, khususnya teks yang dipecah GSAP.
+- Pisahkan kondisi konten kosong, referensi tidak valid, kegagalan jaringan, dan kegagalan izin. Berikan fallback yang disengaja; jangan menyamarkan setiap error sebagai array kosong atau menerbitkan data demo diam-diam sebagai karya asli.
+- Struktur array dan identitas item harus tetap stabil ketika diurutkan atau diedit. Hook motion mengikuti perubahan data dengan cleanup listener, observer, ticker, dan context yang benar.
+- Penggantian nama/tipe field atau penghapusan field setelah ada konten membutuhkan rencana migrasi, pembaruan query/tipe/preview, serta verifikasi data. Mengganti label editor saja tidak perlu mengganti nama field tersimpan.
+- Uji perilaku yang bermakna: pemetaan referensi, fallback data kosong, urutan, batas akses, dan preview. Hindari tes yang hanya menyalin definisi schema tanpa memeriksa perilaku atau risiko nyata.
+- Jalankan pemeriksaan proyek yang relevan dan pertahankan routes tipis, CSS Modules, token desain, serta pemisahan UI/motion sesuai `AGENTS.md`. Clean code dan SOLID tidak menggantikan kontrol keamanan atau pengujian performa.
+
+### Checklist review implementasi
+
+Checklist ini tetap menjadi acuan review akhir. Integrasi tahap 1–6 sudah dibuat dan diperiksa dengan tes serta uji browser yang dicatat di `sanity-setup.md`; checklist menyeluruh belum dinyatakan selesai.
+
+- [ ] Schema dokumen, object bersama, menu Studio, query, preview, UI, dan motion memiliki tanggung jawab yang dapat dijelaskan tanpa tumpang tindih yang tidak perlu.
+- [ ] Penambahan album/kampus/testimoni cukup melalui data; tidak membutuhkan perubahan daftar hardcoded di komponen.
+- [ ] Field, label, helper, dan query memiliki nama yang jelas; object dan aturan bersama digunakan ulang tanpa menggabungkan kebutuhan yang berbeda secara paksa.
+- [ ] Kontrak ringkasan hero dan detail album sesuai kebutuhan pemakai; query tidak mengambil data besar yang belum dibutuhkan.
+- [ ] Komponen visual tidak bergantung pada client berkredensial, detail query, atau operasi tulis Sanity; modul server dan browser terpisah.
+- [ ] Tipe data mencerminkan field opsional, referensi tidak terurai, serta hasil kosong; tidak ada cast yang hanya menyembunyikan ketidakcocokan kontrak.
+- [ ] Jika terdapat beberapa penyedia data, masing-masing memenuhi kontrak yang sama tanpa mengubah semantik akses publik/draft. Bila hanya satu, tidak perlu membuat implementasi tambahan untuk checklist ini.
+- [ ] Adapter menjaga ID, key, urutan, dan pemetaan field preview; mengedit atau menghapus item tidak merusak pilihan aktif dan animasi.
+- [ ] Error jaringan/izin tidak disamarkan sebagai konten kosong; fallback dan data contoh ditangani secara eksplisit.
+- [ ] Tidak ada inheritance, generic repository, container, atau folder kosong yang dibuat tanpa kebutuhan konkret.
+- [ ] Perubahan schema yang memengaruhi data tersimpan memiliki langkah migrasi dan verifikasi yang sesuai; query, tipe, serta lokasi preview ikut ditinjau.
+- [ ] Typecheck, lint, format check, build, serta pemeriksaan perilaku yang relevan lolos. Review manusia tetap menilai keterbacaan dan pembagian tanggung jawab; kelulusan alat saja tidak membuktikan kualitas arsitektur.
+
 ## Tahapan implementasi berikutnya
 
-Semua tahapan berikut menunggu permintaan implementasi. Tidak ada langkah setup yang dijalankan hanya karena tercantum di sini.
+Tahap 1–7 telah dikerjakan untuk lingkungan lokal `staging` pada 16 Oktober 2026. About, testimoni, kampus, kontak (termasuk menu mobile), footer, dan metadata SEO sudah memakai adapter Sanity. Testimoni dummy tetap ditandai contoh. Tidak ada konten migrasi yang dipublish pada tahap integrasi. Preview memakai token Viewer di server dan polling sekitar tiga detik selama tab terlihat; perubahan SEO juga memperbarui metadata halaman preview. Klik edit memakai anotasi dokumen/field dan key array pada mode tenang; mode normal menghapus anotasi agar GSAP tetap bekerja tanpa konflik overlay. Preview review/kampus dapat memperlihatkan dokumen yang belum dipilih tanpa mengubah pilihan About. Pengunjung memakai perspektif published; selama singleton published belum ada, demo lokal tetap tampil. Tahap 8 menambahkan cache published bertag dan endpoint webhook dengan verifikasi signature. Revalidasi 30 detik tetap menjadi fallback. Webhook remote dibuat nonaktif; aktivasi dan uji pengiriman nyata menunggu kode serta secret terdeploy pada https://estara-staging.vercel.app/. Pengaturan role, prosedur backup/restore menyeluruh, serta pengujian keamanan produksi lengkap belum selesai. Pengujian lintas lingkungan tahap 8 serta tahap 9–10 masih perlu dilanjutkan.
 
-1. Tetapkan schema, label editor, batas awal, dan perilaku fallback menggunakan rencana ini sebagai acuan.
+1. Tetapkan schema, label editor, batas awal, dan perilaku fallback menggunakan rencana ini sebagai acuan. Sepakati batas tanggung jawab modul serta kontrak data sesuai pedoman clean code dan SOLID sebelum menulis integrasi.
 2. Siapkan project Sanity milik pemilik Estara. Usulan awal Studio berada di `/studio` dalam repository yang sama. Tentukan dataset untuk staging dan produksi sesuai kebutuhan serta paket; branch Git dan dataset adalah pengaturan terpisah. Tetapkan visibilitas dataset, akun/role, origin, dan pengelolaan secret sesuai rencana keamanan.
 3. Buat schema, singleton, reference, validasi, menu, thumbnail, dan deskripsi field berbahasa Indonesia.
 4. Migrasikan teks dan aset yang sekarang digunakan. Pertahankan kredit ilustrasi serta `isSample` pada ulasan dummy. Jangan menerbitkan metadata kamera contoh sebagai data sesi asli.
 5. Hubungkan satu alur lengkap Album → Beranda → modal, termasuk optimasi gambar dan preview draft sejak awal.
 6. Hubungkan seluruh bagian About, Testimoni, Kampus, kontak, footer, dan metadata SEO.
 7. Lengkapi Presentation Tool, klik untuk mengedit, navigasi bagian, preview album/review, dan mode tenang khusus editor.
-8. Konfigurasikan pembaruan cache setelah publish serta pemisahan draft dan konten publik. Pilih mekanisme revalidasi/live update sesuai versi Next.js dan Sanity yang digunakan saat implementasi.
-9. Uji di staging dengan foto asli yang boleh publik, batas konten, desktop/mobile, reduced motion, serta interaksi galeri dan preview. Jalankan checklist keamanan menggunakan data dummy, catat bukti, dan perbaiki temuan sebelum penggunaan produksi.
+8. Endpoint webhook dan cache bertag sudah diimplementasikan serta diuji pada build produksi lokal dengan staging. Webhook Sanity nonaktif telah disiapkan. Tersisa deployment branch staging, pemasangan secret server Vercel, aktivasi, dan uji pengiriman nyata publish/update/unpublish. Lihat setup tahap 8 untuk checklist aktivasi; draft tetap terpisah.
+9. Uji di staging dengan foto asli yang boleh publik, batas konten, desktop/mobile, reduced motion, serta interaksi galeri dan preview. Jalankan checklist keamanan menggunakan data dummy dan checklist review implementasi, catat bukti, dan perbaiki temuan sebelum penggunaan produksi.
 10. Siapkan panduan singkat untuk teman pengelola: upload, crop/hotspot, pilih konten, urutkan, preview, publish, sembunyikan, dan hapus referensi dengan benar. Sertakan keamanan akun, batas privasi aset, penanggung jawab backup, dan langkah pelaporan insiden.
 
 ## Kriteria penerimaan
@@ -470,6 +538,7 @@ Semua tahapan berikut menunggu permintaan implementasi. Tidak ada langkah setup 
 - Publish, perubahan referensi, perubahan urutan, dan penyembunyian konten memperbarui website sesuai strategi cache yang dipilih.
 - Preview jarak jauh dapat diakses oleh teman pengelola melalui akses yang disiapkan, bukan localhost pengembang.
 - Checklist keamanan yang berlaku memiliki hasil dan bukti; tidak ada kebocoran secret/draft atau perubahan tanpa izin yang belum ditangani. Pencabutan akses dan pemulihan backup telah diuji pada data uji.
+- Pembagian modul, kontrak data, pemakaian ulang object, dan batas ketergantungan telah ditinjau menggunakan checklist clean code dan SOLID tanpa abstraksi berlebihan.
 - Saat implementasi selesai, typecheck, lint, format check, build, dan pemeriksaan perilaku yang relevan lolos. Tahap dokumentasi ini hanya membutuhkan pemeriksaan dokumen.
 
 ## Referensi

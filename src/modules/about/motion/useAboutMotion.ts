@@ -9,7 +9,11 @@ import { prepareLineMasks, revealTextLines } from '@/shared/motion/textReveal';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
 
-export function useAboutMotion(scope: RefObject<HTMLElement | null>, enabled: boolean) {
+export function useAboutMotion(
+  scope: RefObject<HTMLElement | null>,
+  enabled: boolean,
+  contentKey: string,
+) {
   useGSAP(
     () => {
       if (!enabled) return;
@@ -36,13 +40,14 @@ export function useAboutMotion(scope: RefObject<HTMLElement | null>, enabled: bo
             })
             .from('[data-title-line]', { yPercent: 115, duration: 1.25, stagger: 0.14 }, 0.15);
           const words = gsap.utils.toArray<HTMLElement>('[data-changing-word]', root);
-          gsap.set(words.slice(1), { autoAlpha: 0 });
+          if (words.length > 1) gsap.set(words.slice(1), { autoAlpha: 0 });
           const rotation = gsap.timeline({ repeat: -1, delay: 1.5 });
-          rotation
-            .set(words, { autoAlpha: 0 }, 0)
-            .set(words[0], { autoAlpha: 1 }, 0)
-            .set('[data-changing-word] span', { yPercent: 0, rotateX: 0 }, 0);
-          words.forEach((word, index) => {
+          if (words.length > 1)
+            rotation
+              .set(words, { autoAlpha: 0 }, 0)
+              .set(words[0], { autoAlpha: 1 }, 0)
+              .set('[data-changing-word] span', { yPercent: 0, rotateX: 0 }, 0);
+          (words.length > 1 ? words : []).forEach((word, index) => {
             const next = words[(index + 1) % words.length];
             rotation
               .to(
@@ -170,21 +175,22 @@ export function useAboutMotion(scope: RefObject<HTMLElement | null>, enabled: bo
               },
             ),
           );
-          gsap.fromTo(
-            '[data-banner-photo]',
-            { yPercent: -8 },
-            {
-              yPercent: 8,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: '[data-banner-title]',
-                start: 'top bottom',
-                end: 'bottom top',
-                scrub: 0.8,
+          if (root.querySelector('[data-banner-photo]'))
+            gsap.fromTo(
+              '[data-banner-photo]',
+              { yPercent: -8 },
+              {
+                yPercent: 8,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: '[data-banner-title]',
+                  start: 'top bottom',
+                  end: 'bottom top',
+                  scrub: 0.8,
+                },
               },
-            },
-          );
-          if (!mobile) {
+            );
+          if (!mobile && root.querySelector('[data-cross-section]')) {
             const cross = root.querySelector('[data-cross-section]');
             gsap.fromTo(
               '[data-cross-first]',
@@ -213,7 +219,7 @@ export function useAboutMotion(scope: RefObject<HTMLElement | null>, enabled: bo
               toggleActions: 'play none none reverse',
             });
           }
-          if (!mobile)
+          if (!mobile && root.querySelector('[data-scaling-paper]'))
             gsap.fromTo(
               '[data-scaling-paper]',
               { width: '76%' },
@@ -261,6 +267,6 @@ export function useAboutMotion(scope: RefObject<HTMLElement | null>, enabled: bo
         media.revert();
       };
     },
-    { scope, dependencies: [enabled], revertOnUpdate: true },
+    { scope, dependencies: [enabled, contentKey], revertOnUpdate: true },
   );
 }

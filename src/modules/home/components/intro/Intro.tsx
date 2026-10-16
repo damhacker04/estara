@@ -1,18 +1,20 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
+import { ContentImage } from '../ContentImage';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
-import { heroPhotos } from '../../content/hero.content';
+import type { AlbumCard } from '../../types';
 import { useReducedMotion } from '@/shared/motion/useReducedMotion';
 import styles from './Intro.module.css';
 import { preloadImages } from '../../utils/preloadImages';
 
 export function Intro({
+  photos,
   onEnter,
   onPrepareSound,
 }: {
+  photos: AlbumCard[];
   onEnter: () => void;
   onPrepareSound: (sound: boolean) => void;
 }) {
@@ -73,7 +75,7 @@ export function Intro({
     () => {
       let disposed = false;
       const progress = { value: 0 };
-      const photos = preloadImages(heroPhotos.slice(0, 5).map((photo) => photo.src));
+      const preload = preloadImages(photos.slice(0, 5).map((photo) => photo.src));
       const tl = gsap.timeline();
       tl.fromTo(
         '[data-intro-photo]',
@@ -99,7 +101,7 @@ export function Intro({
         },
         0,
       );
-      photos.ready.then(() => {
+      preload.ready.then(() => {
         if (disposed) return;
         tl.to(progress, {
           value: 100,
@@ -119,11 +121,11 @@ export function Intro({
       });
       return () => {
         disposed = true;
-        photos.cancel();
+        preload.cancel();
         tl.kill();
       };
     },
-    { scope, dependencies: [reduced], revertOnUpdate: true },
+    { scope, dependencies: [reduced, photos], revertOnUpdate: true },
   );
   return (
     <div ref={scope} className={styles.intro} aria-label="Pembuka Estara">
@@ -135,9 +137,9 @@ export function Intro({
           Menyiapkan foto Estara.
         </div>
       )}
-      {heroPhotos.slice(0, 5).map((photo, i) => (
+      {photos.slice(0, 5).map((photo, i) => (
         <div key={photo.id} className={styles.photo} data-intro-photo data-index={i}>
-          <Image
+          <ContentImage
             src={photo.src}
             alt=""
             fill

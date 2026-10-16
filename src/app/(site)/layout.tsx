@@ -11,6 +11,7 @@ import '@/styles/globals.css';
 import { HomeExperienceProvider } from '@/modules/home/components/HomeExperience';
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.SITE_URL || 'http://127.0.0.1:3000'),
   title: 'Estara — A chapter worth remembering',
   description:
     'Fotografi wisuda, untuk semua langkah yang membawamu ke sini. Konsep desain Estara.',
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function SiteLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="id">
       <body>

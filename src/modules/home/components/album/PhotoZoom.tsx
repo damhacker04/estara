@@ -1,13 +1,13 @@
 'use client';
-import Image from 'next/image';
+import { ContentImage } from '../ContentImage';
 import { useLayoutEffect, useRef } from 'react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
-import type { HeroPhoto } from '../../content/hero.content';
+import type { AlbumPhoto } from '../../types';
 import styles from './PhotoZoom.module.css';
 
 export interface ZoomSelection {
-  photo: HeroPhoto;
+  photo: AlbumPhoto;
   rect: { left: number; top: number; width: number; height: number };
   monochrome: boolean;
   trigger: HTMLButtonElement;
@@ -38,7 +38,7 @@ export function PhotoZoom({
       element.close();
       selection.trigger.focus({ preventScroll: true });
     };
-  }, [selection]);
+  }, [selection.trigger]);
   useGSAP(
     () => {
       const element = image.current!;
@@ -125,8 +125,8 @@ export function PhotoZoom({
       }}
     >
       <div ref={image} className={styles.image}>
-        <Image
-          src={selection.photo.src}
+        <ContentImage
+          src={selection.photo.zoomSrc || selection.photo.src}
           alt={selection.photo.alt}
           fill
           sizes={`(min-aspect-ratio: ${Math.round(selection.rect.width)}/${Math.round(selection.rect.height)}) 100vw, ${(selection.rect.width / selection.rect.height) * 100}vh`}

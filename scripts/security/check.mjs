@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, readFileSync } from 'node:fs';
-import { decideAudit, exception, readAudit, stagingPullRequest } from './audit-policy.mjs';
+import { appendFileSync } from 'node:fs';
+import { decideAudit, readAudit } from './audit-policy.mjs';
 import { verifyProductionGraph, verifyRuntime } from './runtime-check.mjs';
 
 function pnpm(args) {
@@ -43,22 +43,12 @@ try {
     `Runtime verification: PASS — ${runtime.traces} traces, ${runtime.tracedFiles} traced file entries, ${runtime.bundles} bundles inspected; no braces dependency identified.`,
   );
 
-  const event = process.env.GITHUB_EVENT_PATH
-    ? JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'))
-    : null;
-  const decision = decideAudit({
+  decideAudit({
     production,
     full,
-    isStagingPr: stagingPullRequest(process.env, event),
     runtimeVerified: true,
   });
-  if (decision.excepted) {
-    const warning = `Temporary staging-only exception: ${exception.ghsa}, braces ${exception.version}. Not fixed. Owner: ${exception.owner}. Expires 30 October 2026 23:59:59 WIB. Remove when patched.`;
-    console.log(`::warning title=Temporary braces risk acceptance::${warning}`);
-    report(warning);
-  } else {
-    report('Full dependency audit: PASS — no known vulnerabilities reported.');
-  }
+  report('Full dependency audit: PASS — no known vulnerabilities reported.');
 } catch (error) {
   console.error(`Security check FAILED: ${error.message}`);
   process.exitCode = 1;

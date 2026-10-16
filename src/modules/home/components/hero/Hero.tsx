@@ -2,11 +2,15 @@
 
 import Link from 'next/link';
 import { BookingLink } from '@/modules/booking/components/BookingLink';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useReducedMotion } from '@/shared/motion/useReducedMotion';
 import { Intro } from '../intro/Intro';
-import { Album, type AlbumSelection } from '../album/Album';
+import type { AlbumSelection } from '../album/Album';
+import { AlbumLoader } from '../album/AlbumLoader';
+import { useHomeContent } from '../../hooks/useHomeContent';
+import type { HomeContent } from '../../types';
+import { PreviewTools } from '@/sanity/preview/PreviewTools';
 import { useSound } from '../../motion/useSound';
 import type { GalleryMode } from '../../motion/hero.motion-config';
 import { useHeroEntrance } from '../../motion/useHeroEntrance';
@@ -16,23 +20,52 @@ import styles from './Hero.module.css';
 import { MobileNavigation } from '../navigation/MobileNavigation';
 import { scrollToSection } from '@/shared/motion/scrollToSection';
 import { useHomeExperience } from '../HomeExperience';
+import { useSiteContent } from '@/modules/about/components/SiteContentProvider';
+import { useEditor, useEdit } from '@/sanity/preview/EditorProvider';
 
-export function Hero() {
+export function Hero({
+  initialContent,
+  preview = false,
+  previewDrafts = false,
+  requestedAlbum = null,
+  previewError = '',
+}: {
+  initialContent: HomeContent;
+  preview?: boolean;
+  previewDrafts?: boolean;
+  requestedAlbum?: string | null;
+  previewError?: string;
+}) {
+  const { content, error } = useHomeContent(initialContent, preview, previewError);
+  const { quiet } = useEditor();
+  const editHome = useEdit('homePage', 'homePage', content.source === 'sanity');
+  const { error: siteError } = useSiteContent();
   const scope = useRef<HTMLElement>(null);
   const [mode, setMode] = useState<GalleryMode>('ribbon');
-  const [selection, setSelection] = useState<AlbumSelection | null>(null);
+  const [selection, setSelection] = useState<AlbumSelection | null>(
+    requestedAlbum ? { id: requestedAlbum } : null,
+  );
+  const [routeAlbum, setRouteAlbum] = useState(requestedAlbum);
+  if (routeAlbum !== requestedAlbum) {
+    setRouteAlbum(requestedAlbum);
+    setSelection(requestedAlbum ? { id: requestedAlbum } : null);
+  }
   const { started, start } = useHomeExperience();
+  useEffect(() => {
+    if (preview) start();
+  }, [preview, start]);
 
   const [entrance, setEntrance] = useState(0);
   const [returning, setReturning] = useState(false);
   const sound = useSound();
   const reducedMotion = useReducedMotion();
-  useHeroEntrance(scope, started, entrance);
+  useHeroEntrance(scope, started && !quiet, entrance);
 
   return (
     <>
-      {!started && (
+      {!started && !preview && (
         <Intro
+          photos={content.cards}
           onPrepareSound={(enabled) => {
             void sound.setEnabled(enabled).then(() => {
               if (enabled) sound.play();
@@ -49,6 +82,7 @@ export function Hero() {
         tabIndex={-1}
         ref={scope}
         data-started={started}
+        data-quiet={quiet || undefined}
         data-album-hidden={selection !== null && !returning}
         onClickCapture={(event) => {
           if ((event.target as Element).closest('button, a')) sound.play();
@@ -99,7 +133,7 @@ export function Hero() {
               setMode((value) => (value === 'ribbon' ? 'wave' : 'ribbon'));
             }}
             aria-pressed={mode === 'wave'}
-            disabled={reducedMotion}
+            disabled={reducedMotion || quiet}
           >
             <span className={styles.modeDot} data-active={mode === 'wave'} />
             CHANGE ANIMATION
@@ -109,6 +143,7 @@ export function Hero() {
           </span>
         </div>
         <HeroGallery
+          photos={content.cards}
           mode={mode}
           reducedMotion={reducedMotion}
           onScrollSound={sound.scroll}
@@ -116,11 +151,32 @@ export function Hero() {
             const rect = element.getBoundingClientRect();
 
             setSelection({
-              photo,
+              id: photo.id,
               rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
             });
           }}
         />
+        {quiet && (
+          <div className={styles.editorAlbums}>
+            <button {...editHome('featuredAlbums')}>Atur album Beranda</button>
+            <label>
+              Buka album{' '}
+              <select
+                value=""
+                onChange={(event) => {
+                  if (event.target.value) setSelection({ id: event.target.value });
+                }}
+              >
+                <option value="">Pilih album untuk diperiksa</option>
+                {content.cards.map((card) => (
+                  <option key={card.id} value={card.id}>
+                    {card.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        )}
         <p className={styles.mobileCaption} data-hero-detail>
           Merayakan perjalananmu.
           <br />
@@ -137,8 +193,10 @@ export function Hero() {
         </button>
       </section>
       <BookingLink enabled={started && selection === null} />
-      {selection && (
-        <Album
+      {selection && started && (
+        <AlbumLoader
+          key={selection.id}
+          preview={preview}
           selection={selection}
           onSound={sound.play}
           onScrollSound={sound.scroll}
@@ -161,6 +219,17 @@ export function Hero() {
               window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
             }
           }}
+        />
+      )}
+      {preview && (
+        <PreviewTools
+          error={error || siteError}
+          drafts={previewDrafts}
+          notice={
+            selection && !content.cards.some((card) => card.id === selection.id)
+              ? 'Preview album terisolasi: album ini belum tampil di pilihan Beranda.'
+              : undefined
+          }
         />
       )}
     </>

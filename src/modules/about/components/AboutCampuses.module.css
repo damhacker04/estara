@@ -2,6 +2,18 @@
   padding: 96px 0 80px;
   text-align: center;
 }
+.campuses[data-quiet='true'] .track {
+  left: 0;
+  width: 100%;
+}
+.campuses[data-quiet='true'] .logos {
+  width: 100%;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+.campuses[data-quiet='true'] .logos[aria-hidden='true'] {
+  display: none;
+}
 .campuses .title {
   margin: 0 24px;
   font: 300 clamp(36px, 4.3vw, 64px)/1.1 var(--font-display);
@@ -24,7 +36,7 @@
 .logos {
   display: flex;
   flex: none;
-  width: max(100vw, 1200px);
+  width: max(100vw, calc(var(--campus-count, 5) * 240px));
   align-items: center;
   justify-content: space-around;
   margin: 0;
@@ -80,7 +92,7 @@
   }
   /* Five equal slots span two windows: 2.5 logos are visible at a time. */
   .logos {
-    width: 200cqw;
+    width: calc(var(--campus-count, 5) * 40cqw);
   }
   .campus {
     width: 40cqw;
@@ -102,7 +114,7 @@
   }
   .logos {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
     width: 100%;
     gap: 24px;
     padding: 0 24px;
@@ -119,9 +131,20 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 32px 24px;
   }
-  .campus:last-child {
+  .campus:last-child:nth-child(odd) {
     grid-column: 1 / -1;
     width: 150px;
     justify-self: center;
   }
+}
+.campuses[data-single='true'] .track {
+  animation: none;
+  left: 0;
+  width: 100%;
+}
+.campuses[data-single='true'] .logos {
+  width: 100%;
+}
+.campuses[data-single='true'] .logos[aria-hidden='true'] {
+  display: none;
 }
