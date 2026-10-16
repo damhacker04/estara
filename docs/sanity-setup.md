@@ -283,6 +283,14 @@ Verifikasi 16 Oktober 2026 di lokal: Studio menampilkan draft dan klik judul mem
 
 Bukti lokal: `.sanity/verification/visitor-with-preview-session.png` dan `isolated-studio-preview.png`. Build, typecheck, lint, 37 tes Sanity, serta security check lolos. Tidak ada perubahan dokumen/aset Sanity, commit, push, atau deployment. Verifikasi domain staging perlu diulang setelah pengguna mendeploy perubahan.
 
+### Persiapan gambar sebelum membuka album — verifikasi lokal
+
+Rekaman pengguna memperlihatkan panel loading di kanan dan foto kosong sebelum gambar masuk ke tumpukan. Album sebelumnya langsung dibuka setelah JSON diterima. Kini dialog album tetap tertutup sampai seluruh elemen gambar yang dipakai animasi selesai `decode()` dan mempunyai dimensi gambar valid. Yang ditunggu adalah elemen `ContentImage` sebenarnya beserta kandidat responsive yang dipilih browser; gambar tidak dimuat ulang melalui URL preloader yang berbeda. Semua foto album dimuat eager karena ikut dalam animasi tumpukan, tetap mengikuti batas maksimal 24 foto.
+
+Galeri tetap terlihat dan posisi galeri tetap berhenti selama persiapan. Penanda `data-album-ready`, pembukaan dialog, dan GSAP baru aktif setelah persiapan selesai. Indikator visual hanya muncul bila menunggu lebih dari 600 ms, sebagai baris ringkas di bawah tengah; status pembaca layar dan Escape tersedia sejak awal. Kegagalan decode atau timeout 15 detik menampilkan pesan coba lagi, tanpa membuka album berisi foto kosong. Pembatalan/unmount membatalkan penantian dan membersihkan timer/listener. Animasi CLOSE dan logo Estara saat kembali ke galeri dipertahankan sesuai arahan pengguna.
+
+Pengujian lokal 16 Oktober 2026: 50 sampel pembukaan pengunjung terdiri dari 26 sampel menunggu dengan galeri terlihat dan 24 sampel animasi; seluruh lima gambar sudah loaded pada semua sampel animasi. Preview animasi ponsel 360 px menghasilkan 47 transform berbeda dengan lima gambar siap pada setiap sampel; tidak ada sampel foto kosong. Pembukaan ulang juga berhasil. Empat tes persiapan gambar mencakup decode tertunda/cache, gambar gagal, abort/timeout, dan album kosong. Total 41 tes, typecheck, lint, dan build lolos. Bukti lokal `.sanity/verification/album-prepared-opening.png` dan `album-image-readiness.json`. Belum commit/push/deploy.
+
 ## Perbaikan dependency — 16 Oktober 2026
 
 Tiga temuan awal sudah ditangani: UUID diperbarui ke 11.1.1, parser YAML bermigrasi ke 4.3.2, dan seluruh jalur braces dihapus dengan migrasi pencarian file/watcher. Patch paket tersimpan di folder `patches/` dan otomatis diterapkan pnpm; bukan perubahan manual node_modules yang hilang saat install ulang.

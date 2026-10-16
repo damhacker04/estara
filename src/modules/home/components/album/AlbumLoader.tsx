@@ -1,16 +1,31 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+} from 'react';
 import { Album } from './Album';
 import type { AlbumDetail } from '../../types';
 import styles from './Album.module.css';
 
-type Props = Omit<ComponentProps<typeof Album>, 'album'> & { preview: boolean };
+type Props = Omit<ComponentProps<typeof Album>, 'album' | 'onPrepared' | 'onPreparationError'> & {
+  preview: boolean;
+};
 
 export function AlbumLoader({ preview, ...props }: Props) {
   const id = props.selection.id;
   const [state, setState] = useState<{ id: string; album?: AlbumDetail; error?: string }>({ id });
   const [attempt, setAttempt] = useState(0);
+  const [prepared, setPrepared] = useState(false);
+  const onPrepared = useCallback(() => setPrepared(true), []);
+  const onPreparationError = useCallback(() => {
+    setPrepared(false);
+    setState({ id, error: 'Foto album belum dapat dimuat. Silakan coba lagi.' });
+  }, [id]);
   useEffect(() => {
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout>;
@@ -38,11 +53,13 @@ export function AlbumLoader({ preview, ...props }: Props) {
               : { id, album },
           );
       } catch (error) {
-        if (!controller.signal.aborted)
+        if (!controller.signal.aborted) {
+          setPrepared(false);
           setState({
             id,
             error: error instanceof Error ? error.message : 'Album belum dapat dimuat.',
           });
+        }
       } finally {
         if (preview && !controller.signal.aborted) timer = setTimeout(load, 3000);
       }
@@ -54,13 +71,24 @@ export function AlbumLoader({ preview, ...props }: Props) {
     };
   }, [id, preview, attempt]);
 
-  if (state.id === id && state.album) return <Album {...props} album={state.album} />;
   return (
-    <AlbumLoadState
-      error={state.id === id ? state.error : undefined}
-      retry={() => setAttempt((value) => value + 1)}
-      close={() => props.onClose()}
-    />
+    <>
+      {state.id === id && state.album && (
+        <Album
+          {...props}
+          album={state.album}
+          onPrepared={onPrepared}
+          onPreparationError={onPreparationError}
+        />
+      )}
+      {!prepared && (
+        <AlbumLoadState
+          error={state.id === id ? state.error : undefined}
+          retry={() => setAttempt((value) => value + 1)}
+          close={() => props.onClose()}
+        />
+      )}
+    </>
   );
 }
 
@@ -74,6 +102,11 @@ function AlbumLoadState({
   close: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const [showFeedback, setShowFeedback] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setShowFeedback(true), 600);
+    return () => clearTimeout(timer);
+  }, []);
   useLayoutEffect(() => {
     const dialog = ref.current!;
     dialog.showModal();
@@ -94,7 +127,12 @@ function AlbumLoadState({
         close();
       }}
     >
-      <div className={styles.loadPanel}>
+      {!error && !showFeedback && (
+        <p className="sr-only" role="status">
+          Menyiapkan album…
+        </p>
+      )}
+      <div className={styles.loadPanel} hidden={!error && !showFeedback}>
         <p role="status">{error || 'Memuat album…'}</p>
         {error && <button onClick={retry}>Coba lagi</button>}
         <button onClick={close}>{error ? 'Kembali' : 'Batal'}</button>

@@ -1,6 +1,6 @@
 'use client';
 import { ContentImage } from '../ContentImage';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
@@ -12,6 +12,7 @@ import { PhotoZoom, type ZoomSelection } from './PhotoZoom';
 import { MobileNavigation, type MobileDestination } from '../navigation/MobileNavigation';
 import { animateMobileAlbumOpening } from '../../motion/album.motion';
 import { useEditor, useEdit, itemPath } from '@/sanity/preview/EditorProvider';
+import { waitForAlbumImages } from './image-readiness';
 
 gsap.registerPlugin(Flip);
 export interface AlbumSelection {
@@ -25,6 +26,8 @@ export function Album({
   onSound,
   onScrollSound,
   onCloseStart,
+  onPrepared,
+  onPreparationError,
 }: {
   album: AlbumDetail;
   selection: AlbumSelection;
@@ -32,6 +35,8 @@ export function Album({
   onSound: () => void;
   onScrollSound: () => void;
   onCloseStart: () => void;
+  onPrepared: () => void;
+  onPreparationError: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const scroll = useRef<HTMLDivElement>(null);
@@ -44,8 +49,26 @@ export function Album({
   const reduced = prefersReduced || quiet;
   const opened = useRef(false);
   const photos = album.photos;
+  const [prepared, setPrepared] = useState(false);
+  const imageKey = photos.map((photo) => `${photo.id}:${photo.src}`).join('|');
+  useEffect(() => {
+    if (prepared) return;
+    const controller = new AbortController();
+    const images = [...ref.current!.querySelectorAll<HTMLImageElement>('[data-album-photo] img')];
+    void waitForAlbumImages(images, controller.signal)
+      .then(() => {
+        if (controller.signal.aborted) return;
+        setPrepared(true);
+        onPrepared();
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) onPreparationError();
+      });
+    return () => controller.abort();
+  }, [imageKey, prepared, onPrepared, onPreparationError]);
   if (zoom && !photos.some((photo) => photo.id === zoom.photo.id)) setZoom(null);
   useLayoutEffect(() => {
+    if (!prepared) return;
     const dialog = ref.current!;
     // A non-top-layer dialog lets Sanity's overlay receive clicks in quiet mode.
     if (quiet) dialog.show();
@@ -64,9 +87,10 @@ export function Album({
       if (about) about.inert = previousInert || false;
       dialog.close();
     };
-  }, [quiet]);
+  }, [quiet, prepared]);
   const { contextSafe } = useGSAP(
     () => {
+      if (!prepared) return;
       const figures = gsap.utils.toArray<HTMLElement>('[data-album-photo]', ref.current);
       busy.current = false;
       if (opened.current || reduced || !selection.rect || !figures.length) return;
@@ -121,7 +145,7 @@ export function Album({
       });
       tl.from('[data-album-ui]', { opacity: 0, y: 8, duration: 0.45, stagger: 0.04 }, 1.2);
     },
-    { scope: ref, dependencies: [album.revision, reduced], revertOnUpdate: true },
+    { scope: ref, dependencies: [album.revision, reduced, prepared], revertOnUpdate: true },
   );
   const changeView = () =>
     contextSafe(() => {
@@ -163,7 +187,7 @@ export function Album({
       ref={ref}
       className={styles.album}
       style={quiet ? { top: toolbarInset, height: `calc(100dvh - ${toolbarInset}px)` } : undefined}
-      data-album-ready
+      data-album-ready={prepared || undefined}
       aria-label={`Album ${album.title}`}
       onKeyDown={(event) => {
         if (quiet && event.key === 'Escape') {
@@ -239,7 +263,7 @@ export function Album({
                     alt={photo.alt}
                     fill
                     sizes={grid ? '(max-width:600px) 91vw, 15vw' : '(max-width:600px) 91vw, 55vw'}
-                    loading={i < 2 ? 'eager' : 'lazy'}
+                    loading="eager"
                     style={{
                       objectFit: 'cover',
                       objectPosition: photo.position,
