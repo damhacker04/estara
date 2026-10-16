@@ -112,7 +112,7 @@ test('migration payload passes the actual compiled schemas, with only original S
 });
 
 test('editorial paragraphs are copied from the current website without rewriting', async () => {
-  const source = (await readFile('src/modules/about/components/About.tsx', 'utf8')).replace(
+  const source = (await readFile('src/modules/about/content/fallback.ts', 'utf8')).replace(
     /\s+/g,
     ' ',
   );

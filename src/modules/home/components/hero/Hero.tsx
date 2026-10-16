@@ -2,11 +2,15 @@
 
 import Link from 'next/link';
 import { BookingLink } from '@/modules/booking/components/BookingLink';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useReducedMotion } from '@/shared/motion/useReducedMotion';
 import { Intro } from '../intro/Intro';
-import { Album, type AlbumSelection } from '../album/Album';
+import type { AlbumSelection } from '../album/Album';
+import { AlbumLoader } from '../album/AlbumLoader';
+import { useHomeContent } from '../../hooks/useHomeContent';
+import type { HomeContent } from '../../types';
+import { PreviewTools } from '@/sanity/preview/PreviewTools';
 import { useSound } from '../../motion/useSound';
 import type { GalleryMode } from '../../motion/hero.motion-config';
 import { useHeroEntrance } from '../../motion/useHeroEntrance';
@@ -16,12 +20,37 @@ import styles from './Hero.module.css';
 import { MobileNavigation } from '../navigation/MobileNavigation';
 import { scrollToSection } from '@/shared/motion/scrollToSection';
 import { useHomeExperience } from '../HomeExperience';
+import { useSiteContent } from '@/modules/about/components/SiteContentProvider';
 
-export function Hero() {
+export function Hero({
+  initialContent,
+  preview = false,
+  previewDrafts = false,
+  requestedAlbum = null,
+  previewError = '',
+}: {
+  initialContent: HomeContent;
+  preview?: boolean;
+  previewDrafts?: boolean;
+  requestedAlbum?: string | null;
+  previewError?: string;
+}) {
+  const { content, error } = useHomeContent(initialContent, preview, previewError);
+  const { error: siteError } = useSiteContent();
   const scope = useRef<HTMLElement>(null);
   const [mode, setMode] = useState<GalleryMode>('ribbon');
-  const [selection, setSelection] = useState<AlbumSelection | null>(null);
+  const [selection, setSelection] = useState<AlbumSelection | null>(
+    requestedAlbum ? { id: requestedAlbum } : null,
+  );
+  const [routeAlbum, setRouteAlbum] = useState(requestedAlbum);
+  if (routeAlbum !== requestedAlbum) {
+    setRouteAlbum(requestedAlbum);
+    setSelection(requestedAlbum ? { id: requestedAlbum } : null);
+  }
   const { started, start } = useHomeExperience();
+  useEffect(() => {
+    if (preview) start();
+  }, [preview, start]);
 
   const [entrance, setEntrance] = useState(0);
   const [returning, setReturning] = useState(false);
@@ -31,8 +60,9 @@ export function Hero() {
 
   return (
     <>
-      {!started && (
+      {!started && !preview && (
         <Intro
+          photos={content.cards}
           onPrepareSound={(enabled) => {
             void sound.setEnabled(enabled).then(() => {
               if (enabled) sound.play();
@@ -109,6 +139,7 @@ export function Hero() {
           </span>
         </div>
         <HeroGallery
+          photos={content.cards}
           mode={mode}
           reducedMotion={reducedMotion}
           onScrollSound={sound.scroll}
@@ -116,7 +147,7 @@ export function Hero() {
             const rect = element.getBoundingClientRect();
 
             setSelection({
-              photo,
+              id: photo.id,
               rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
             });
           }}
@@ -137,8 +168,10 @@ export function Hero() {
         </button>
       </section>
       <BookingLink enabled={started && selection === null} />
-      {selection && (
-        <Album
+      {selection && started && (
+        <AlbumLoader
+          key={selection.id}
+          preview={preview}
           selection={selection}
           onSound={sound.play}
           onScrollSound={sound.scroll}
@@ -163,6 +196,7 @@ export function Hero() {
           }}
         />
       )}
+      {preview && <PreviewTools error={error || siteError} drafts={previewDrafts} />}
     </>
   );
 }

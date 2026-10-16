@@ -7,6 +7,7 @@ import { heroMotion, type GalleryMode } from './hero.motion-config';
 import { createLensRenderer, type LensItem } from './lens-renderer';
 
 interface Options {
+  contentKey: string;
   scope: RefObject<HTMLDivElement | null>;
   mode: GalleryMode;
   reducedMotion: boolean;
@@ -19,7 +20,13 @@ interface Actions {
 }
 const wrap = (value: number, width: number) => (((value % width) + width) % width) - width;
 
-export function useGalleryMotion({ scope, mode, reducedMotion, onScrollSound }: Options) {
+export function useGalleryMotion({
+  scope,
+  mode,
+  reducedMotion,
+  onScrollSound,
+  contentKey,
+}: Options) {
   const scrollSound = useRef(onScrollSound);
   useGSAP(
     () => {
@@ -48,6 +55,8 @@ export function useGalleryMotion({ scope, mode, reducedMotion, onScrollSound }: 
       const root = viewport.closest('section')!;
       const mobile = window.matchMedia('(max-width: 600px)');
       const cards = [...track.querySelectorAll<HTMLElement>('[data-photo-card]')];
+      if (!cards.length) return;
+      position.current = { target: 0, current: 0 };
       const canvas = viewport.querySelector<HTMLCanvasElement>('[data-lens-canvas]');
       const ticks = [...root.querySelectorAll<HTMLElement>('[data-tick]')];
       const markers = [...root.querySelectorAll<HTMLButtonElement>('[data-gallery-marker]')];
@@ -246,7 +255,8 @@ export function useGalleryMotion({ scope, mode, reducedMotion, onScrollSound }: 
         );
         const rawPhase = (((-p.current / groupWidth) % 1) + 1) % 1;
         const phase = rawPhase > 1 - 0.01 / groupWidth ? 0 : rawPhase;
-        const progress = Math.min(1, (phase * groupWidth) / galleryTravel());
+        const progress =
+          galleryTravel() > 0 ? Math.min(1, (phase * groupWidth) / galleryTravel()) : 0;
         const nextMarker = Math.round(progress * (markers.length - 1));
         if (nextMarker !== activeMarker) {
           markers[activeMarker]?.removeAttribute('aria-current');
@@ -373,7 +383,7 @@ export function useGalleryMotion({ scope, mode, reducedMotion, onScrollSound }: 
         actions.current = null;
       };
     },
-    { scope, dependencies: [reducedMotion], revertOnUpdate: true },
+    { scope, dependencies: [reducedMotion, contentKey], revertOnUpdate: true },
   );
   return {
     step: (direction: number) => actions.current?.step(direction),

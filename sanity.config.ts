@@ -2,6 +2,8 @@
 
 import { defineConfig } from 'sanity';
 import { structureTool } from 'sanity/structure';
+import { presentationTool } from 'sanity/presentation';
+import { resolve } from './src/sanity/preview/resolve';
 import { dataset, projectId } from './src/sanity/env';
 import { schemaTypes } from './src/sanity/schemaTypes';
 import { singletonTypes, structure } from './src/sanity/structure';
@@ -12,7 +14,14 @@ export default defineConfig({
   projectId,
   dataset,
   basePath: '/studio',
-  plugins: [structureTool({ title: 'Konten', structure })],
+  plugins: [
+    structureTool({ title: 'Konten', structure }),
+    presentationTool({
+      title: 'Preview',
+      resolve,
+      previewUrl: { initial: '/', previewMode: { enable: '/api/draft-mode/enable' } },
+    }),
+  ],
   schema: { types: schemaTypes },
   document: {
     singletons: [...singletonTypes],

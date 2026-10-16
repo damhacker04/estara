@@ -1,35 +1,55 @@
 'use client';
 
-import Image from 'next/image';
+import { ContentImage } from '@/modules/home/components/ContentImage';
 import { useRef, useState } from 'react';
-import { moments } from '../content/about.content';
+import type { Testimonial } from '../types';
 import { useReviewSwipe } from '../motion/useReviewSwipe';
 import { useReviewMotion } from '../motion/useReviewMotion';
 import styles from './About.module.css';
 
-export function AboutStories() {
+export function AboutStories({ items }: { items: Testimonial[] }) {
   const scope = useRef<HTMLElement>(null);
-  const [slide, setSlide] = useState<{ active: number; previous: number | null }>({
-    active: 0,
+  const [slide, setSlide] = useState<{ active: string; previous: string | null }>({
+    active: items[0]?.id || '',
     previous: null,
   });
+  const active = items.find((item) => item.id === slide.active) || items[0];
+  const previous = items.find((item) => item.id === slide.previous);
+  if (active && active.id !== slide.active) setSlide({ active: active.id, previous: null });
+  const activeIndex = items.findIndex((item) => item.id === active?.id);
   const move = (index: number) =>
     setSlide((value) =>
-      index === value.active ? value : { active: index, previous: value.active },
+      !items[index] || items[index].id === value.active
+        ? value
+        : { active: items[index].id, previous: value.active },
     );
   const step = (direction: number) =>
-    setSlide((value) => ({
-      active: (value.active + direction + moments.length) % moments.length,
-      previous: value.active,
-    }));
+    setSlide((value) => {
+      if (items.length < 2) return value;
+      const index = Math.max(
+        0,
+        items.findIndex((item) => item.id === value.active),
+      );
+      return {
+        active: items[(index + direction + items.length) % items.length].id,
+        previous: value.active,
+      };
+    });
   const swipe = useReviewSwipe(step);
-  useReviewMotion(scope, slide.active, slide.previous !== null);
+  useReviewMotion(
+    scope,
+    JSON.stringify([active?.id, active?.quote, previous?.quote]),
+    Boolean(previous),
+  );
+  if (!active) return null;
   return (
     <section
       ref={scope}
+      id="testimoni"
+      tabIndex={-1}
       className={styles.stories}
       aria-roledescription="carousel"
-      aria-label="Review Estara — contoh ulasan"
+      aria-label={active.isSample ? 'Review Estara — contoh ulasan' : 'Review Estara'}
       {...swipe}
       onKeyDown={(e) => {
         if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
@@ -38,50 +58,55 @@ export function AboutStories() {
         }
       }}
     >
-      <p className={styles.reviewNotice}>Contoh ulasan · nama dan isi masih dummy</p>
+      {active.isSample && (
+        <p className={styles.reviewNotice}>Contoh ulasan · nama dan isi masih dummy</p>
+      )}
       <span className={styles.quoteMark} aria-hidden="true">
         “
       </span>
       <div className={styles.quoteStage}>
-        {moments.map((item, index) => (
+        {items.map((item) => (
           <div
-            key={item.photo}
+            key={item.id}
             className={styles.quotePhoto}
             data-state={
-              index === slide.active ? 'active' : index === slide.previous ? 'previous' : 'hidden'
+              item.id === active.id ? 'active' : item.id === previous?.id ? 'previous' : 'hidden'
             }
             aria-hidden="true"
           >
-            <Image
-              src={item.photo}
+            <ContentImage
+              src={item.photo.src}
               alt=""
               fill
               sizes="(max-width: 600px) 40vw, 26vw"
               draggable={false}
+              style={{ objectPosition: item.photo.position }}
             />
           </div>
         ))}
-        {slide.previous !== null && (
+        {previous && (
           <div
-            key={`out-${slide.previous}`}
+            key={`out-${previous.id}-${previous.quote}`}
             className={`${styles.quoteCopy} ${styles.quoteOutgoing}`}
             aria-hidden="true"
           >
-            <div data-quote-outgoing>{moments[slide.previous].text}</div>
+            <div data-quote-outgoing>{previous.quote}</div>
           </div>
         )}
-        <div key={slide.active} className={styles.quoteCopy}>
-          <div data-quote-copy>{moments[slide.active].text}</div>
-          <p>{moments[slide.active].title}</p>
+        <div key={`${active.id}-${active.quote}`} className={styles.quoteCopy}>
+          <div data-quote-copy>{active.quote}</div>
+          <p>{active.name}</p>
         </div>
       </div>
       <button
+        disabled={items.length < 2}
         className={styles.nextClicker}
         aria-label="Review berikutnya"
         onClick={() => step(1)}
       />
       <div className={styles.reviewControls} role="group" aria-label="Navigasi review">
         <button
+          disabled={items.length < 2}
           type="button"
           className={styles.reviewArrow}
           aria-label="Review sebelumnya"
@@ -98,11 +123,11 @@ export function AboutStories() {
           </svg>
         </button>
         <div className={styles.dots}>
-          {moments.map((item, index) => (
+          {items.map((item, index) => (
             <button
-              key={item.title}
+              key={item.id}
               aria-label={`Tampilkan review ${index + 1}`}
-              aria-pressed={slide.active === index}
+              aria-pressed={active.id === item.id}
               onClick={() => move(index)}
             >
               <span />
@@ -110,6 +135,7 @@ export function AboutStories() {
           ))}
         </div>
         <button
+          disabled={items.length < 2}
           type="button"
           className={styles.reviewArrow}
           aria-label="Review berikutnya"
@@ -127,7 +153,8 @@ export function AboutStories() {
         </button>
       </div>
       <p className="sr-only" aria-live="polite">
-        {moments[slide.active].title} {slide.active + 1} dari {moments.length}
+        {active.name} {activeIndex + 1} dari {items.length}
+        {active.isSample ? ', contoh ulasan' : ''}
       </p>
     </section>
   );

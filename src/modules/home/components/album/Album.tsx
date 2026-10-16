@@ -1,33 +1,31 @@
 'use client';
-import Image from 'next/image';
+import { ContentImage } from '../ContentImage';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { Flip } from 'gsap/Flip';
-import { heroPhotos, type HeroPhoto } from '../../content/hero.content';
+import type { AlbumDetail } from '../../types';
 import { useReducedMotion } from '@/shared/motion/useReducedMotion';
 import styles from './Album.module.css';
 import { PhotoZoom, type ZoomSelection } from './PhotoZoom';
-import { albumInfo } from '../../content/album.content';
 import { MobileNavigation, type MobileDestination } from '../navigation/MobileNavigation';
 import { animateMobileAlbumOpening } from '../../motion/album.motion';
 
-const description =
-  'Merayakan perjalanan, senyum lega, dan orang-orang yang membuat hari wisudamu berarti.';
-
 gsap.registerPlugin(Flip);
 export interface AlbumSelection {
-  photo: HeroPhoto;
-  rect: { left: number; top: number; width: number; height: number };
+  id: string;
+  rect?: { left: number; top: number; width: number; height: number };
 }
 export function Album({
+  album,
   selection,
   onClose,
   onSound,
   onScrollSound,
   onCloseStart,
 }: {
+  album: AlbumDetail;
   selection: AlbumSelection;
   onClose: (destination?: MobileDestination) => void;
   onSound: () => void;
@@ -40,11 +38,9 @@ export function Album({
   const busy = useRef(false);
   const [zoom, setZoom] = useState<ZoomSelection | null>(null);
   const reduced = useReducedMotion();
-  const photos = [
-    selection.photo,
-    ...heroPhotos.filter((p) => p.id !== selection.photo.id),
-    ...heroPhotos.slice(0, 5),
-  ];
+  const opened = useRef(false);
+  const photos = album.photos;
+  if (zoom && !photos.some((photo) => photo.id === zoom.photo.id)) setZoom(null);
   useLayoutEffect(() => {
     const dialog = ref.current!;
     dialog.showModal();
@@ -62,7 +58,9 @@ export function Album({
   const { contextSafe } = useGSAP(
     () => {
       const figures = gsap.utils.toArray<HTMLElement>('[data-album-photo]', ref.current);
-      if (reduced) return;
+      busy.current = false;
+      if (opened.current || reduced || !selection.rect || !figures.length) return;
+      opened.current = true;
       const origin = selection.rect;
       busy.current = true;
       const tl = gsap.timeline({
@@ -111,14 +109,16 @@ export function Album({
       });
       tl.from('[data-album-ui]', { opacity: 0, y: 8, duration: 0.45, stagger: 0.04 }, 1.2);
     },
-    { scope: ref, dependencies: [], revertOnUpdate: true },
+    { scope: ref, dependencies: [album.revision, reduced], revertOnUpdate: true },
   );
   const changeView = () =>
     contextSafe(() => {
       if (busy.current) return;
       busy.current = true;
       onSound();
-      const state = Flip.getState('[data-album-photo]', { props: 'width,height' });
+      const state = Flip.getState(ref.current!.querySelectorAll('[data-album-photo]'), {
+        props: 'width,height',
+      });
       scroll.current?.scrollTo({ top: 0, behavior: 'instant' });
       flushSync(() => setGrid(!grid));
       Flip.from(state, {
@@ -150,7 +150,7 @@ export function Album({
     <dialog
       ref={ref}
       className={styles.album}
-      aria-label={`Album ${selection.photo.title}`}
+      aria-label={`Album ${album.title}`}
       onCancel={(e) => {
         e.preventDefault();
         close();
@@ -160,30 +160,32 @@ export function Album({
       <div ref={scroll} className={styles.scroller} onScroll={onScrollSound}>
         <div className={styles.layout} data-grid={grid}>
           <aside className={styles.description} data-album-ui>
-            <h2 data-album-title>{selection.photo.title}</h2>
+            <h2 data-album-title>{album.title}</h2>
             <p>
-              {description.split(' ').map((word, index) => (
+              {album.description.split(' ').map((word, index) => (
                 <span key={index}>
                   <span data-album-word>{word}</span>{' '}
                 </span>
               ))}
             </p>
-            <div className={styles.metadata}>
-              <h3 data-album-info>INFO:</h3>
-              <dl>
-                {albumInfo.map(({ label, value }) => (
-                  <div key={label} data-album-info>
-                    <dt>{label}:</dt>
-                    <dd>{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
+            {album.info.length > 0 && (
+              <div className={styles.metadata}>
+                <h3 data-album-info>INFO:</h3>
+                <dl>
+                  {album.info.map(({ label, value }) => (
+                    <div key={label} data-album-info>
+                      <dt>{label}:</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
           </aside>
           <div className={styles.photos}>
             {photos.map((photo, i) => (
               <figure
-                key={`${photo.id}-${i}`}
+                key={photo.id}
                 data-album-photo
                 data-flip-id={`album-${i}`}
                 className={styles.figure}
@@ -209,7 +211,7 @@ export function Album({
                     });
                   }}
                 >
-                  <Image
+                  <ContentImage
                     src={photo.src}
                     alt={photo.alt}
                     fill
@@ -226,6 +228,7 @@ export function Album({
               </figure>
             ))}
           </div>
+          {!photos.length && <p role="status">Foto album sedang disiapkan.</p>}
         </div>
         <div className={styles.mobileBack}>
           <button onClick={() => close('index')}>Kembali</button>
@@ -262,7 +265,11 @@ export function Album({
       </nav>
       {zoom && (
         <PhotoZoom
-          selection={zoom}
+          key={`${zoom.photo.id}-${photos.find((photo) => photo.id === zoom.photo.id)?.src}`}
+          selection={{
+            ...zoom,
+            photo: photos.find((photo) => photo.id === zoom.photo.id) || zoom.photo,
+          }}
           reduced={reduced}
           onClose={() => setZoom(null)}
           onSound={onSound}

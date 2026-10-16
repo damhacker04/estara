@@ -1,22 +1,32 @@
 'use client';
 
-import Image from 'next/image';
+import { ContentImage } from '../ContentImage';
 import { useRef } from 'react';
-import { heroPhotos, type HeroPhoto } from '../../content/hero.content';
+import type { AlbumCard } from '../../types';
 import type { GalleryMode } from '../../motion/hero.motion-config';
 import { useGalleryMotion } from '../../motion/useGalleryMotion';
 import styles from './Hero.module.css';
 
 interface Props {
+  photos: AlbumCard[];
   mode: GalleryMode;
   reducedMotion: boolean;
   onScrollSound: () => void;
-  onSelect: (photo: HeroPhoto, element: HTMLButtonElement) => void;
+  onSelect: (photo: AlbumCard, element: HTMLButtonElement) => void;
 }
 
-export function HeroGallery({ mode, reducedMotion, onSelect, onScrollSound }: Props) {
+export function HeroGallery({ photos, mode, reducedMotion, onSelect, onScrollSound }: Props) {
   const scope = useRef<HTMLDivElement>(null);
-  const { step, seek } = useGalleryMotion({ scope, mode, reducedMotion, onScrollSound });
+  const contentKey = photos
+    .map((photo) => `${photo.id}:${photo.src}:${photo.position}:${photo.monochrome}`)
+    .join('|');
+  const { step, seek } = useGalleryMotion({
+    scope,
+    mode,
+    reducedMotion,
+    onScrollSound,
+    contentKey,
+  });
 
   return (
     <>
@@ -38,19 +48,19 @@ export function HeroGallery({ mode, reducedMotion, onSelect, onScrollSound }: Pr
               data-gallery-group
               aria-hidden={copy !== 1 ? true : undefined}
             >
-              {heroPhotos.map((photo) => (
+              {photos.map((photo) => (
                 <button
                   key={`${copy}-${photo.id}`}
-                  className={`${styles.photoCard} ${photo.id === 'little-joys' ? styles.monochrome : ''}`}
+                  className={`${styles.photoCard} ${photo.monochrome ? styles.monochrome : ''}`}
                   data-photo-card
                   data-src={photo.src}
-                  data-mono={photo.id === 'little-joys'}
+                  data-mono={photo.monochrome}
                   data-position={photo.position}
                   tabIndex={copy === 1 ? 0 : -1}
                   onClick={(event) => onSelect(photo, event.currentTarget)}
                   aria-label={`Lihat foto ${photo.title}`}
                 >
-                  <Image
+                  <ContentImage
                     src={photo.src}
                     alt={copy === 1 ? photo.alt : ''}
                     fill
@@ -64,6 +74,7 @@ export function HeroGallery({ mode, reducedMotion, onSelect, onScrollSound }: Pr
             </div>
           ))}
         </div>
+        {!photos.length && <p className={styles.emptyGallery}>Album sedang disiapkan.</p>}
         <p className={styles.albumHint} data-hero-detail>
           <span className={styles.desktopAlbumHint}>Klik untuk membuka album</span>
           <span className={styles.mobileAlbumHint}>Ketuk untuk membuka album</span>
@@ -79,6 +90,7 @@ export function HeroGallery({ mode, reducedMotion, onSelect, onScrollSound }: Pr
           <button
             key={index}
             type="button"
+            disabled={!photos.length}
             data-gallery-marker
             aria-label={`Tampilkan posisi galeri ${index + 1}`}
             onClick={() => seek(index / 12)}
@@ -88,11 +100,11 @@ export function HeroGallery({ mode, reducedMotion, onSelect, onScrollSound }: Pr
         ))}
       </div>
       <div className={styles.galleryNavigation} data-hero-detail>
-        <button onClick={() => step(-1)} aria-label="Foto sebelumnya">
+        <button disabled={!photos.length} onClick={() => step(-1)} aria-label="Foto sebelumnya">
           ←
         </button>
         <span>DRAG TO EXPLORE</span>
-        <button onClick={() => step(1)} aria-label="Foto berikutnya">
+        <button disabled={!photos.length} onClick={() => step(1)} aria-label="Foto berikutnya">
           →
         </button>
       </div>

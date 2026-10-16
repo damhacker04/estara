@@ -620,3 +620,9 @@
     display: inline;
   }
 }
+.emptyGallery {
+  position: absolute;
+  inset: 50% 0 auto;
+  text-align: center;
+  font-size: 14px;
+}

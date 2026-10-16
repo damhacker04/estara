@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-import { site } from '@/config/site';
+import { useSiteContent } from '@/modules/about/components/SiteContentProvider';
 import styles from './MobileNavigation.module.css';
 
 export type MobileDestination = 'index' | 'about' | 'contact';
@@ -13,6 +13,9 @@ export function MobileNavigation({
   onNavigate: (destination: MobileDestination) => void;
   onSound?: () => void;
 }) {
+  const {
+    content: { settings },
+  } = useSiteContent();
   const ref = useRef<HTMLDialogElement>(null);
   const pending = useRef<MobileDestination | null>(null);
   const [open, setOpen] = useState(false);
@@ -98,11 +101,15 @@ export function MobileNavigation({
           ))}
         </nav>
         <footer className={styles.footer}>
-          <p>Estara Graduation Photography</p>
-          <a href={site.instagram} target="_blank" rel="noopener noreferrer">
-            {site.instagramHandle} ↗
-          </a>
-          <p>© {new Date().getFullYear()} Estara. All rights reserved.</p>
+          <p>{settings.name} Graduation Photography</p>
+          {settings.instagramUrl && (
+            <a href={settings.instagramUrl} target="_blank" rel="noopener noreferrer">
+              {settings.instagramHandle || 'Instagram'} ↗
+            </a>
+          )}
+          <p>
+            © {new Date().getFullYear()} {settings.name}. All rights reserved.
+          </p>
         </footer>
       </dialog>
     </div>

@@ -1,10 +1,15 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { whatsappUrl } from '@/config/site';
+import { useSiteContent } from '@/modules/about/components/SiteContentProvider';
 import styles from './BookingLink.module.css';
 
 export function BookingLink({ enabled }: { enabled: boolean }) {
+  const {
+    content: {
+      settings: { whatsappUrl },
+    },
+  } = useSiteContent();
   const [pastHero, setPastHero] = useState(false);
 
   useEffect(() => {
@@ -17,7 +22,7 @@ export function BookingLink({ enabled }: { enabled: boolean }) {
     return () => observer.disconnect();
   }, []);
 
-  const visible = enabled && pastHero;
+  const visible = enabled && pastHero && Boolean(whatsappUrl);
 
   return (
     <a
@@ -25,7 +30,7 @@ export function BookingLink({ enabled }: { enabled: boolean }) {
       data-visible={visible}
       inert={!visible}
       aria-hidden={!visible}
-      href={whatsappUrl}
+      href={whatsappUrl || undefined}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Booking sekarang melalui WhatsApp (tab baru)"

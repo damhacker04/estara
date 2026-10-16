@@ -10,7 +10,7 @@ gsap.registerPlugin(useGSAP, SplitText);
 
 export function useReviewMotion(
   scope: RefObject<HTMLElement | null>,
-  active: number,
+  active: string,
   hasPrevious: boolean,
 ) {
   useGSAP(

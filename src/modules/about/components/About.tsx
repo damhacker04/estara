@@ -1,35 +1,41 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
-import { useId, useRef, type MouseEvent } from 'react';
-import { site, whatsappUrl } from '@/config/site';
-import { heroPhotos } from '@/modules/home/content/hero.content';
+import { Fragment, useId, useRef, type MouseEvent } from 'react';
+import { ContentImage } from '@/modules/home/components/ContentImage';
 import { scrollToSection } from '@/shared/motion/scrollToSection';
 import { useHomeExperience } from '@/modules/home/components/HomeExperience';
 import { useAboutMotion } from '../motion/useAboutMotion';
+import { useSiteContent } from './SiteContentProvider';
+import type { ContentPhoto } from '../types';
 import { AboutCampuses } from './AboutCampuses';
 import { AboutStories } from './AboutStories';
 import styles from './About.module.css';
 
 function AboutPhoto({
-  src,
-  alt,
+  photo,
   sizes = '(max-width: 600px) 100vw, 50vw',
-  priority = false,
+  decorative = false,
 }: {
-  src: string;
-  alt: string;
+  photo: ContentPhoto;
   sizes?: string;
-  priority?: boolean;
+  decorative?: boolean;
 }) {
-  return <Image src={src} alt={alt} fill sizes={sizes} priority={priority} />;
+  return (
+    <ContentImage
+      src={photo.src}
+      alt={decorative ? '' : photo.alt}
+      fill
+      sizes={sizes}
+      style={{ objectPosition: photo.position }}
+    />
+  );
 }
 
-function AboutBrand() {
+function AboutBrand({ name }: { name: string }) {
   const filterId = useId();
   return (
-    <svg viewBox="118 338 576 145" role="img" aria-label="Estara">
+    <svg viewBox="118 338 576 145" role="img" aria-label={name}>
       <defs>
         <filter id={filterId} colorInterpolationFilters="sRGB">
           <feColorMatrix
@@ -48,11 +54,10 @@ function AboutBrand() {
   );
 }
 
-function Collage() {
-  const photos = heroPhotos.slice(0, 5);
+function Collage({ photos }: { photos: ContentPhoto[] }) {
   return (
     <div className={styles.collage} aria-label="Galeri portrait wisuda">
-      <div className={styles.ribbonTrack}>
+      <div className={styles.ribbonTrack} data-single={photos.length === 1}>
         {[0, 1].map((copy) => (
           <div
             className={styles.ribbonGroup}
@@ -62,8 +67,8 @@ function Collage() {
             {photos.map((photo) => (
               <div className={styles.collageCard} key={photo.id}>
                 <AboutPhoto
-                  src={photo.src}
-                  alt={copy ? '' : photo.alt}
+                  photo={photo}
+                  decorative={copy === 1}
                   sizes="(max-width: 600px) 56vw, 23vw"
                 />
               </div>
@@ -76,9 +81,14 @@ function Collage() {
 }
 
 export function About() {
+  const {
+    content: { about, settings },
+  } = useSiteContent();
   const scope = useRef<HTMLElement>(null);
   const { started } = useHomeExperience();
-  useAboutMotion(scope, started);
+  // Detached keyed text blocks let SplitText clean up without restoring stale CMS text.
+  const key = JSON.stringify;
+  useAboutMotion(scope, started, key({ about: { ...about, testimonials: undefined }, settings }));
   const goHome = (event: MouseEvent<HTMLAnchorElement>) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -96,18 +106,20 @@ export function About() {
       <a href="#tentang" className={styles.skip}>
         Lewati ke cerita Estara
       </a>
-
       <div className={styles.editorial}>
         <section id="tentang" tabIndex={-1} aria-label="Tentang Estara">
-          <div className={styles.titleBlock} data-about-title>
-            <h2 className={styles.title} aria-label="Crafted with love">
+          <div className={styles.titleBlock} data-about-title key={key(about.intro)}>
+            <h2
+              className={styles.title}
+              aria-label={`${about.intro.prefix} ${about.intro.words[0]?.text || ''}`}
+            >
               <span className={styles.titleMask} aria-hidden="true">
-                <span data-title-line>Crafted With</span>
+                <span data-title-line>{about.intro.prefix}</span>
               </span>
               <span className={styles.wordMask} aria-hidden="true" data-title-line>
-                {['Love', 'Feeling', 'Authenticity'].map((word) => (
-                  <span key={word} data-changing-word className={styles.changingWord}>
-                    {Array.from(word).map((letter, index) => (
+                {about.intro.words.map((word) => (
+                  <span key={word.id} data-changing-word className={styles.changingWord}>
+                    {Array.from(word.text).map((letter, index) => (
                       <span key={index}>{letter}</span>
                     ))}
                   </span>
@@ -115,173 +127,130 @@ export function About() {
               </span>
             </h2>
           </div>
-          <Collage />
-          <div className={styles.manifesto}>
-            <h2 data-reveal>A chapter worth remembering.</h2>
-            <p data-text-reveal>
-              Hari wisuda bukan hanya tentang toga. Ada perjalanan panjang, senyum lega, dan
-              orang-orang yang selalu ada. Estara hadir untuk mengabadikan cerita itu dengan cara
-              yang personal dan hangat. Kami ingin setiap foto membawa kembali rasa bahagia hari
-              itu, bahkan ketika kamu membuka lembaran hidup yang baru.
-            </p>
-          </div>
-          <div className={styles.storyBanner}>
-            <div className={styles.bannerPhoto} data-banner-photo>
-              <AboutPhoto
-                src="/images/demo/couple.jpg"
-                alt="Dua wisudawan merayakan perjalanan bersama"
-                sizes="100vw"
-              />
+          {about.ribbon.length > 0 && <Collage photos={about.ribbon} />}
+          {about.manifesto && (
+            <div className={styles.manifesto} key={key(about.manifesto)}>
+              <h2 data-reveal>{about.manifesto.title}</h2>
+              <p data-text-reveal>{about.manifesto.body}</p>
             </div>
-            <h2 data-banner-title>
-              <span>A</span>
-              <span>Journey</span>
-              <span>Woven</span>
-              <span>in</span>
-              <span>Memories</span>
-            </h2>
-          </div>
-        </section>
-        <section id="cerita" tabIndex={-1} className={styles.profiles} aria-label="Cerita Estara">
-          <article className={styles.storyRow}>
-            <div className={styles.storyPhoto}>
-              <div className={styles.photoReveal} data-photo-reveal>
-                <div className={styles.photoInner} data-photo-drift>
-                  <AboutPhoto
-                    src="/images/demo/portrait.jpg"
-                    alt="Wisudawati berdiri di halaman kampus"
-                  />
-                </div>
+          )}
+          {about.banner && (
+            <div className={styles.storyBanner} key={key(about.banner)}>
+              <div className={styles.bannerPhoto} data-banner-photo>
+                <AboutPhoto photo={about.banner.image} sizes="100vw" />
               </div>
+              <h2 data-banner-title>
+                {about.banner.lines.map((line) => (
+                  <span key={line.id}>{line.text}</span>
+                ))}
+              </h2>
             </div>
-            <div className={styles.storyCopy}>
-              <h2 data-reveal>Tentang perjalananmu</h2>
-              <p data-text-reveal>
-                Setiap orang sampai di hari wisuda dengan cerita yang berbeda. Ada perjuangan yang
-                sunyi, persahabatan yang tumbuh, dan mimpi yang pelan-pelan menjadi nyata. Itulah
-                yang ingin kami simpan. Bukan hanya bagaimana hari itu terlihat, tetapi juga
-                bagaimana rasanya menjadi dirimu saat itu.
-              </p>
-            </div>
-          </article>
-          <article className={styles.storyRow}>
-            <div className={styles.storyPhoto}>
-              <div className={styles.photoReveal} data-photo-reveal>
-                <div className={styles.photoInner} data-photo-drift>
-                  <AboutPhoto src="/images/demo/smile.jpg" alt="Senyum spontan pada hari wisuda" />
-                </div>
-              </div>
-            </div>
-            <div className={styles.storyCopy}>
-              <h2 data-reveal>Ruang untuk menjadi dirimu</h2>
-              <p data-text-reveal>
-                Kami menyukai foto yang terasa dekat: ekspresi yang lepas, gerakan kecil, dan tawa
-                di sela-sela momen. Keindahan yang tidak perlu dipaksakan. Dengan arahan yang
-                sederhana dan suasana yang hangat, kami ingin sesi foto menjadi bagian menyenangkan
-                dari hari wisudamu.
-              </p>
-            </div>
-          </article>
+          )}
         </section>
-        <section
-          id="pengalaman"
-          tabIndex={-1}
-          className={styles.crossSection}
-          data-cross-section
-          aria-label="Pengalaman bersama Estara"
-        >
-          <div className={styles.crossBackdrop}>
-            <div className={styles.crossWindow}>
-              <div className={styles.photoReveal} data-photo-reveal data-cross-reveal>
-                <div className={styles.crossImage} data-cross-first>
-                  <AboutPhoto
-                    src="/images/demo/smile.jpg"
-                    alt="Detail potret kelulusan dalam hitam putih"
-                    sizes="100vw"
-                  />
+        {about.stories.length > 0 && (
+          <section id="cerita" tabIndex={-1} className={styles.profiles} aria-label="Cerita Estara">
+            {about.stories.map((story) => (
+              <article className={styles.storyRow} key={key(story)}>
+                <div className={styles.storyPhoto}>
+                  <div className={styles.photoReveal} data-photo-reveal>
+                    <div className={styles.photoInner} data-photo-drift>
+                      <AboutPhoto photo={story.image} />
+                    </div>
+                  </div>
                 </div>
-                <div className={styles.crossImage} data-cross-second>
-                  <AboutPhoto
-                    src="/images/demo/together.jpg"
-                    alt="Kebersamaan para sahabat setelah wisuda"
-                    sizes="100vw"
-                  />
+                <div className={styles.storyCopy}>
+                  <h2 data-reveal>{story.title}</h2>
+                  <p data-text-reveal>{story.body}</p>
                 </div>
-              </div>
-            </div>
-          </div>
-          <div className={styles.scalingPanel}>
-            <div className={styles.scalingPaper} data-scaling-paper />
-            <div className={styles.scalingCopy}>
-              <p data-text-reveal>
-                Estara mengabadikan hari wisuda dengan perhatian pada cerita di baliknya. Dari
-                potret diri hingga kebersamaan dengan orang-orang terdekat, setiap momen punya arti.
-                Personal, hangat, dan penuh cerita—sebuah kenangan yang tetap terasa dekat, ke mana
-                pun langkahmu berikutnya.
-              </p>
-              <h2 data-reveal>Momen yang berarti</h2>
-              <ul data-reveal>
-                <li>Dirimu dan pencapaianmu</li>
-                <li>Sahabat seperjalanan</li>
-                <li>Orang-orang terdekat</li>
-                <li>Tawa di sela perayaan</li>
-                <li>Awal sebuah babak baru</li>
-              </ul>
-            </div>
-          </div>
-        </section>
-        <div className={styles.overlayer}>
-          <AboutStories />
-          <section
-            className={`${styles.manifesto} ${styles.closingStatement}`}
-            aria-label="Kenangan untuk dibawa pulang"
-          >
-            <h2 data-reveal>
-              Untuk hari ini.
-              <br />
-              Untuk nanti.
-            </h2>
-            <p data-text-reveal>
-              Suatu hari, foto-foto ini akan membawamu kembali. Ke pelukan yang hangat, ke tawa yang
-              lepas, dan ke rasa bangga yang sulit dijelaskan. Mari simpan cerita wisudamu dengan
-              cara yang terasa seperti dirimu.
-            </p>
-            <a
-              className={styles.cta}
-              href={site.instagram}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Ceritakan harimu ↗
-            </a>
+              </article>
+            ))}
           </section>
-          <AboutCampuses />
+        )}
+        {about.moments && (
+          <section
+            id="pengalaman"
+            tabIndex={-1}
+            className={styles.crossSection}
+            data-cross-section
+            aria-label="Pengalaman bersama Estara"
+            key={key(about.moments)}
+          >
+            <div className={styles.crossBackdrop}>
+              <div className={styles.crossWindow}>
+                <div className={styles.photoReveal} data-photo-reveal data-cross-reveal>
+                  <div className={styles.crossImage} data-cross-first>
+                    <AboutPhoto photo={about.moments.first} sizes="100vw" />
+                  </div>
+                  <div className={styles.crossImage} data-cross-second>
+                    <AboutPhoto photo={about.moments.second} sizes="100vw" />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className={styles.scalingPanel}>
+              <div className={styles.scalingPaper} data-scaling-paper />
+              <div className={styles.scalingCopy}>
+                <p data-text-reveal>{about.moments.body}</p>
+                <h2 data-reveal>{about.moments.title}</h2>
+                <ul data-reveal>
+                  {about.moments.items.map((item) => (
+                    <li key={item.id}>{item.text}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </section>
+        )}
+        <div className={styles.overlayer}>
+          {about.testimonials.length > 0 && <AboutStories items={about.testimonials} />}
+          {about.closing && (
+            <section
+              className={`${styles.manifesto} ${styles.closingStatement}`}
+              aria-label="Kenangan untuk dibawa pulang"
+              key={key(about.closing)}
+            >
+              <h2 data-reveal>
+                {about.closing.lines.map((line, i) => (
+                  <Fragment key={line.id}>
+                    {i > 0 && <br />}
+                    {line.text}
+                  </Fragment>
+                ))}
+              </h2>
+              <p data-text-reveal>{about.closing.body}</p>
+              {about.closing.cta && (
+                <a
+                  className={styles.cta}
+                  href={about.closing.cta.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {about.closing.cta.label} ↗
+                </a>
+              )}
+            </section>
+          )}
+          {about.campuses && <AboutCampuses content={about.campuses} key={key(about.campuses)} />}
         </div>
       </div>
-      <footer id="contact" tabIndex={-1} className={styles.footer}>
+      <footer id="contact" tabIndex={-1} className={styles.footer} key={key(settings)}>
         <div className={styles.footerInner}>
           <div className={styles.footerTop}>
             <div className={styles.footerInvitation}>
-              <h2>
-                Momenmu layak
-                <br />
-                untuk dikenang.
-                <br />
-                Mari ceritakan
-                <br />
-                hari wisudamu.
-              </h2>
-              <a
-                className={styles.cta}
-                href={site.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Hubungi Estara ↗
-              </a>
+              <h2>{settings.footer.invitation}</h2>
+              {settings.footer.cta && (
+                <a
+                  className={styles.cta}
+                  href={settings.footer.cta.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {settings.footer.cta.label} ↗
+                </a>
+              )}
             </div>
             <div className={styles.footerBrand}>
-              <AboutBrand />
+              <AboutBrand name={settings.name} />
             </div>
             <div className={styles.footerLinks}>
               <Link href="#index" onClick={goHome}>
@@ -289,29 +258,37 @@ export function About() {
               </Link>
               <a
                 href="#tentang"
-                onClick={(e) => {
-                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                  e.preventDefault();
+                onClick={(event) => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                  event.preventDefault();
                   scrollToSection('tentang');
                 }}
               >
                 About
               </a>
-              <a href={site.instagram} target="_blank" rel="noopener noreferrer">
-                Contact ↗
-              </a>
+              {settings.footer.cta && (
+                <a href={settings.footer.cta.href} target="_blank" rel="noopener noreferrer">
+                  Contact ↗
+                </a>
+              )}
             </div>
             <div className={styles.footerSocial}>
-              <a href={site.instagram} target="_blank" rel="noopener noreferrer">
-                Instagram ↗
-              </a>
-              <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-                WhatsApp ↗
-              </a>
+              {settings.instagramUrl && (
+                <a href={settings.instagramUrl} target="_blank" rel="noopener noreferrer">
+                  Instagram ↗
+                </a>
+              )}
+              {settings.whatsappUrl && (
+                <a href={settings.whatsappUrl} target="_blank" rel="noopener noreferrer">
+                  WhatsApp ↗
+                </a>
+              )}
             </div>
           </div>
           <div className={styles.footerBottom}>
-            <p>© {new Date().getFullYear()} Estara</p>
+            <p>
+              © {new Date().getFullYear()} {settings.name}
+            </p>
           </div>
         </div>
       </footer>
