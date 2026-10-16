@@ -1,13 +1,15 @@
 import { defineLocations, type PresentationPluginOptions } from 'sanity/presentation';
 
 export const resolve: PresentationPluginOptions['resolve'] = {
-  mainDocuments: [{ route: '/', filter: '_type == "homePage" && _id == "homePage"' }],
+  mainDocuments: [{ route: '/preview', filter: '_type == "homePage" && _id == "homePage"' }],
   locations: {
-    aboutPage: defineLocations({ locations: [{ title: 'Tentang Estara', href: '/#tentang' }] }),
+    aboutPage: defineLocations({
+      locations: [{ title: 'Tentang Estara', href: '/preview#tentang' }],
+    }),
     siteSettings: defineLocations({
       locations: [
-        { title: 'Kontak dan footer', href: '/#contact' },
-        { title: 'SEO halaman utama', href: '/' },
+        { title: 'Kontak dan footer', href: '/preview#contact' },
+        { title: 'SEO halaman utama', href: '/preview' },
       ],
     }),
     testimonial: defineLocations({
@@ -16,7 +18,7 @@ export const resolve: PresentationPluginOptions['resolve'] = {
         locations: [
           {
             title: doc?.name || 'Preview testimoni',
-            href: `/?review=${encodeURIComponent(String(doc?.id || '').replace(/^drafts\./, ''))}#testimoni`,
+            href: `/preview?review=${encodeURIComponent(String(doc?.id || '').replace(/^drafts\./, ''))}#testimoni`,
           },
         ],
       }),
@@ -27,19 +29,19 @@ export const resolve: PresentationPluginOptions['resolve'] = {
         locations: [
           {
             title: doc?.name || 'Preview kampus',
-            href: `/?campus=${encodeURIComponent(String(doc?.id || '').replace(/^drafts\./, ''))}#kampus`,
+            href: `/preview?campus=${encodeURIComponent(String(doc?.id || '').replace(/^drafts\./, ''))}#kampus`,
           },
         ],
       }),
     }),
-    homePage: defineLocations({ locations: [{ title: 'Galeri Beranda', href: '/' }] }),
+    homePage: defineLocations({ locations: [{ title: 'Galeri Beranda', href: '/preview' }] }),
     album: defineLocations({
       select: { title: 'title', id: '_id' },
       resolve: (doc) => ({
         locations: [
           {
             title: doc?.title || 'Album',
-            href: `/?album=${encodeURIComponent(String(doc?.id || '').replace(/^drafts\./, ''))}`,
+            href: `/preview?album=${encodeURIComponent(String(doc?.id || '').replace(/^drafts\./, ''))}`,
           },
         ],
       }),

@@ -38,7 +38,7 @@ export function Album({
   const [grid, setGrid] = useState(false);
   const busy = useRef(false);
   const [zoom, setZoom] = useState<ZoomSelection | null>(null);
-  const { quiet } = useEditor();
+  const { quiet, toolbarInset } = useEditor();
   const edit = useEdit('album', album.id, album.source === 'sanity');
   const prefersReduced = useReducedMotion();
   const reduced = prefersReduced || quiet;
@@ -162,6 +162,7 @@ export function Album({
     <dialog
       ref={ref}
       className={styles.album}
+      style={quiet ? { top: toolbarInset, height: `calc(100dvh - ${toolbarInset}px)` } : undefined}
       data-album-ready
       aria-label={`Album ${album.title}`}
       onKeyDown={(event) => {

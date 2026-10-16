@@ -161,8 +161,8 @@ Preview yang dibuka dari Studio sekarang dimulai dalam **Mode tenang**. Intro di
 3. Gunakan **Bagian & SEO** untuk menuju Pembuka, Cerita, Momen, Testimoni, Kampus, atau Kontak & footer. Panel ini juga menyediakan field pilihan testimoni/kampus, foto pembuka, pengaturan momen, nama situs, pesan WhatsApp, dan pratinjau title/description SEO.
 4. Gunakan **Buka album** di Beranda untuk memeriksa isi modal. Dalam mode tenang, dialog tidak memakai top layer agar overlay Sanity dapat menerima klik. Background tetap inert; tombol kembali, Escape, dan penutupan menu mobile tetap berfungsi. Mode normal menggunakan dialog modal dan animasi yang sama seperti pengunjung.
 5. Lokasi dokumen Testimoni membawa `?review=<id>#testimoni`; Kampus membawa `?campus=<id>#kampus`. Reviewer yang dipilih langsung menjadi slide aktif. Dokumen nonaktif/belum dipilih mendapat preview terisolasi dan keterangan. Override ini tidak menulis referensi Beranda/About. Dokumen hilang/belum lengkap mendapat pesan; data biasa tetap tersedia. Album yang dibuka di luar pilihan Beranda juga diberi keterangan.
-6. Tekan **Mode tenang aktif** untuk beralih ke **Animasi normal aktif**. Anotasi klik edit hanya aktif dalam mode tenang, supaya observer Visual Editing tidak bertabrakan dengan perubahan DOM GSAP/SplitText. Untuk kembali mengedit dari album mode normal, tutup album lalu aktifkan mode tenang. Membuka ulang preview memulai mode tenang lagi.
-7. **Keluar preview** mengakhiri sesi dan menampilkan pengalaman pengunjung. Preview lokal tetap memerlukan perangkat/server pengembang; belum menjadi alamat editor jarak jauh.
+6. Tekan **Mode tenang aktif** untuk beralih ke **Animasi normal aktif**. Anotasi klik edit hanya aktif dalam mode tenang, supaya observer Visual Editing tidak bertabrakan dengan perubahan DOM GSAP/SplitText. Registry overlay dibuat ulang saat mode berubah, sehingga sakelar **Edit** Studio boleh tetap aktif ketika menguji animasi normal. Untuk kembali mengedit dari album mode normal, tutup album lalu aktifkan mode tenang. Membuka ulang preview memulai mode tenang lagi.
+7. Halaman `/` selalu memakai pengalaman pengunjung, termasuk saat browser masih memiliki cookie preview. Studio membuka halaman khusus `/preview`; alamat ini juga dapat dibuka sengaja selama sesi preview sah masih aktif. **Keluar preview** mengakhiri sesi dan kembali ke `/`. Tanpa sesi, `/preview` mengarahkan ke halaman utama. Preview lokal tetap memerlukan server pengembang; preview domain staging tersedia setelah perubahan dideploy pengguna.
 
 ### Implementasi dan pengamanan
 
@@ -180,9 +180,9 @@ Parameter reviewer/kampus hanya digunakan setelah sesi preview diverifikasi di r
 
 ## Webhook dan revalidasi staging — tahap 8
 
-Implementasi lokal selesai; aktivasi pada deployment Vercel masih menunggu kode tersedia. Domain staging yang diberikan pengguna adalah `https://estara-staging.vercel.app/`, terhubung ke branch GitHub `staging`. Kode ini berada di `feat/sanity` dan belum di-commit/push. Pemeriksaan endpoint remote pada 16 Oktober 2026 mendapat **404**.
+Implementasi sudah dideploy oleh pengguna dari branch GitHub `staging` ke `https://estara-staging.vercel.app/`. Pengguna memasang lima environment variables pada environment Production proyek Vercel **estara-staging** (dataset Sanity tetap staging), lalu mengaktifkan webhook. Endpoint yang sebelumnya 404 kini mengembalikan 405 untuk GET, 401 untuk signature hilang/palsu, dan 200 untuk signature valid. Agent tidak melakukan commit atau push.
 
-Webhook **Estara staging — revalidasi konten**, ID `iU09j72yf79jWbWF`, sudah dibuat pada project `f8vgb7ax` dengan `isDisabledByUser: true` dan telah dibaca kembali untuk verifikasi. Flag `isDisabled` milik sistem berbeda dari flag penonaktifan pengguna; gunakan `isDisabledByUser` untuk memastikan status ini. Tujuan: `https://estara-staging.vercel.app/api/sanity/revalidate`. Secret server lokal telah disiapkan di `.env.local` yang diabaikan Git; nilainya tidak ditulis dalam dokumentasi atau chat.
+Webhook **Estara staging — revalidasi konten**, ID `iU09j72yf79jWbWF`, pada project `f8vgb7ax` telah diverifikasi aktif (`isDisabledByUser: false`, `isDisabled: false`). Tujuan: `https://estara-staging.vercel.app/api/sanity/revalidate`. Filter/projection sesuai manifest dan draft tetap dikecualikan. Secret server lokal berada di `.env.local` yang diabaikan Git; nilainya tidak ditulis dalam dokumentasi atau chat. Skrip prepare tetap membuat konfigurasi baru dalam keadaan nonaktif sebagai default yang aman.
 
 ### Perilaku dan batas keamanan
 
@@ -200,7 +200,7 @@ Webhook **Estara staging — revalidasi konten**, ID `iU09j72yf79jWbWF`, sudah d
 2. Pada proyek Vercel yang melayani domain staging, isi `NEXT_PUBLIC_SANITY_PROJECT_ID=f8vgb7ax`, `NEXT_PUBLIC_SANITY_DATASET=staging`, dan `SANITY_WEBHOOK_SECRET` dengan nilai yang sama dari `.env.local`. Pilih environment Vercel yang benar-benar melayani branch/domain itu; nama branch `staging` tidak otomatis berarti environment Vercel Preview. Preview draft juga memerlukan token Viewer server sebelumnya dan konfigurasi origin/preview HTTPS yang sesuai. Jangan menyalin secret ke chat, URL, atau repositori.
 3. Deploy ulang setelah environment tersimpan. GET endpoint harus 405; POST tanpa signature harus 401 saat konfigurasi lengkap, bukan 404/503. Pastikan endpoint tidak terhalang login Deployment Protection, tanpa membuka preview draft kepada pengunjung.
 4. Pastikan URL, dataset, secret, dan konfigurasi webhook sesuai manifest, kemudian aktifkan webhook di Sanity Manage. Draft dan versi release tetap dimatikan. Jangan aktifkan sebelum endpoint siap.
-5. Uji publish/update/unpublish dokumen QA terpisah di staging, periksa delivery log Sanity mendapat 2xx, dan pastikan pembacaan pengunjung berikutnya berubah. Periksa juga dependency Beranda/album, About/review/kampus, kontak/footer/SEO; perubahan draft tidak boleh mengubah konten publik. Bersihkan dokumen QA. Tes pengiriman nyata Sanity → Vercel ini **belum dilakukan**.
+5. Uji publish/update/unpublish dokumen QA terpisah di staging, periksa delivery log Sanity mendapat 2xx, dan pastikan pembacaan pengunjung berikutnya berubah. Periksa juga dependency Beranda/album, About/review/kampus, kontak/footer/SEO; perubahan draft tidak boleh mengubah konten publik. Bersihkan dokumen QA. Tes pengiriman nyata untuk album telah lulus sebagaimana laporan berikut; pengujian browser seluruh dependency tetap bagian tahap 9.
 6. Jika ada kegagalan, nonaktifkan webhook, periksa status delivery tanpa mencatat kredensial, dan gunakan fallback cache sementara. Untuk rotasi: nonaktifkan, ganti secret server Vercel dan Secret Sanity secara konsisten, redeploy, uji signature, lalu aktifkan kembali. Jangan gunakan token Viewer sebagai secret webhook.
 
 ### Pengujian yang telah dilakukan
@@ -215,6 +215,73 @@ Untuk mengulang smoke test, jalankan build lalu `pnpm exec next start --hostname
 `scripts/sanity/webhook/prepare.ts` tanpa flag apply hanya membaca konfigurasi/menampilkan rencana tanpa secret. Dengan flag yang sama, skrip membuat webhook nonaktif bila belum ada; konfigurasi yang sudah ada tidak ditimpa dan secret tidak dirotasi. Manifes disimpan dalam kode agar filter/projection tidak perlu disalin dari ingatan.
 
 Rujukan: [Sanity Webhooks API](https://www.sanity.io/docs/http-reference/webhooks), [validasi webhook Next.js](https://www.sanity.io/docs/nextjs/validating-sanity-webhooks-nextjs), serta dokumentasi `revalidateTag` dari Next.js yang terpasang. Checklist keamanan produksi tetap terpisah dari kelulusan tes staging ini.
+
+### Pengiriman nyata Sanity → Vercel — 16 Oktober 2026, 18:18–18:19 WIB
+
+`scripts/sanity/webhook/remote-smoke.ts` menguji endpoint staging dengan webhook yang dikirim oleh Sanity sendiri; tidak mengirim POST webhook manual atau membaca secret webhook. Satu UUID album QA terpisah dibuat tanpa menambah referensi Beranda/About dan memakai aset yang sudah ada. Revisi seluruh dokumen/aset diambil sebelum dan sesudah untuk membuktikan konten lama tetap utuh.
+
+| Operasi          | Log Sanity                                                     | Pembacaan pengunjung sesudah delivery |
+| ---------------- | -------------------------------------------------------------- | ------------------------------------- |
+| Draft sementara  | Tidak ditemukan pesan untuk ID draft                           | 404, draft tidak terlihat             |
+| Publish/create   | `msg-3Km4jmGFQdy0KLpLeRooq5ZRyo4`, success, 200, nol kegagalan | 200, judul QA A                       |
+| Update           | `msg-3Km4kUQa3sVutdkq6BMY3qOUUEd`, success, 200, nol kegagalan | 200, judul QA B                       |
+| Delete published | `msg-3Km4lAmhTClbPrAwT9RdsdAP517`, success, 200, nol kegagalan | 404, album sudah tidak tersedia       |
+
+Delivery sukses teramati sekitar 4,9 detik untuk create, 4,9 detik untuk update, dan 8,2 detik untuk delete; angka mencakup mutation dan polling log, bukan SLA. Pembacaan sebelum mutation mengisi cache terlebih dahulu, sehingga perubahan teramati sebelum fallback 30 detik. Publish QA dilakukan dengan transaksi create published/delete draft; ini bukan pengujian tombol Publish/Unpublish di Studio.
+
+Pembersihan diverifikasi: ID published dan draft QA tidak tersisa; seluruh ID/revisi dokumen dan aset awal identik dengan snapshot sebelum tes. Konten migrasi dan penanda testimoni contoh tidak berubah. Bukti terperinci lokal tanpa kredensial: `.sanity/verification/webhook-remote.json` (diabaikan Git). Webhook dibiarkan aktif sesuai pengaturan pengguna.
+
+Untuk mengulang, set `$env:ESTARA_WEBHOOK_APPLY='1'` di PowerShell lalu jalankan `pnpm exec sanity exec scripts/sanity/webhook/remote-smoke.ts --with-user-token`, kemudian hapus flag env tersebut. Target dikunci ke project/dataset/domain staging ini; skrip berhenti bila webhook nonaktif atau filter/projection tidak sesuai. `finally` membersihkan hanya UUID run tersebut. Bila proses dihentikan paksa, periksa ID di laporan untuk pembersihan spesifik. Pemeriksaan typecheck, ESLint dan format skrip juga dijalankan; tidak ada perubahan kode aplikasi/desain/animasi pada pengujian remote ini.
+
+### Studio dan Presentation pada domain staging — 16 Oktober 2026
+
+Pengguna menyetujui origin `https://estara-staging.vercel.app` dengan **Allow credentials**. Origin tersebut ditambahkan melalui Sanity Manage, lalu Studio terbuka memakai sesi Sanity yang sudah ada. Origin lokal tetap dipertahankan; tidak memakai wildcard dan tidak menambah token/role. Studio belum diregistrasi untuk schema sync; pengujian ini memakai CORS origin eksplisit.
+
+Album sementara `qa-studio-9482a57f-73a5-4184-a304-7b192a1e857f` disiapkan sebagai draft dari konten album contoh, tanpa menambahkan referensi Beranda atau About. Foto/kredit contoh tetap dipertahankan. Pengeditan judul, kedua publish, dan unpublish dilakukan lewat UI Studio HTTPS, bukan mutation API pengganti tombol Studio.
+
+| Langkah                                            | Bukti hasil                                                                                                                                      |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Edit judul A → B lewat form Studio                 | Iframe draft mengikuti judul B; endpoint pengunjung tetap 404 dan tidak ada delivery untuk draft                                                 |
+| Tombol Publish pertama                             | Dokumen published B tersedia; pengunjung 200/B; delivery create `msg-3Km9YO1j2jFMHkPiv4gAn3r41wP` sukses 200                                     |
+| Edit draft B → C                                   | Preview menunjukkan C; endpoint pengunjung tetap B; belum ada event update published                                                             |
+| Tombol Publish kedua                               | Pengunjung membaca C; delivery update `msg-3Km9cwGMxocLke59huRA0TMjhab` sukses 200                                                               |
+| Published → Unpublish → Unpublish now              | Published dihapus, draft C masih tersedia; pengunjung 404; delivery delete `msg-3Km9mOSYq5uoBW5VgA5EC7UqCS2` sukses 200                          |
+| Klik foto pertama dalam mode tenang                | Studio memilih tab Foto dan membuka dialog field foto pertama yang sesuai                                                                        |
+| Mode animasi normal, overlay Edit Studio dimatikan | Transisi kartu → modal memiliki 20 sampel transform berbeda; zoom dapat dibuka/ditutup                                                           |
+| Keluar preview, halaman pengunjung terpisah        | Tidak ada toolbar pengelola; transisi kartu → modal memiliki 20 sampel transform berbeda; tidak ada error console pada tab pengunjung yang diuji |
+
+Setiap delivery published tercatat nol kegagalan. Pembersihan lewat CLI hanya menghapus dua ID QA (draft/published). Pemeriksaan akhir memastikan seluruh ID/revisi konten dan aset yang ada sebelum tes identik setelah pembersihan; tidak ada konten migrasi dipublish atau testimoni contoh diubah. Endpoint preview anonymous tetap 401/no-store. Mode pengunjung masih memakai fallback lokal karena singleton published belum tersedia.
+
+Bukti lokal diabaikan Git: `.sanity/verification/studio-stage.json`, `studio-stage-click-edit.png`, `studio-stage-published.png`, `studio-stage-motion.json`, dan `staging-visitor-album.png`. Ukuran Studio yang diuji mencakup layout sempit sekitar 695 px serta desktop 1440×900; tab pengunjung 1280 px. Override viewport dipulihkan. Pengujian mobile 390 px dan reduced motion menyeluruh belum diulang pada deployment ini.
+
+**Temuan pengujian remote dan tindak lanjut:**
+
+- Overlay Edit sempat menangkap klik setelah mode normal di deployment lama. Sudah diperbaiki dan diuji lokal melalui remount Visual Editing saat mode berubah; menunggu deployment pengguna dan verifikasi remote.
+- Toolbar sempat menutupi judul album di deployment lama. Sudah diperbaiki dan diuji lokal dengan ruang toolbar yang diukur otomatis khusus album mode tenang; menunggu deployment pengguna dan verifikasi remote.
+- Memilih perspektif Published dalam Presentation sempat kembali ke daftar dengan pesan `Missing a main document for /`, sementara Beranda published memang belum ada. Publish/unpublish album tetap dapat diuji melalui Konten; alur Presentation published dengan singleton lengkap belum diuji.
+- Log Studio memuat tiga `WebSocket connection error`; edit, sinkronisasi draft, publish, dan webhook tetap berhasil. Penyebab koneksi belum ditentukan. Tidak ditemukan error console pada tab pengunjung yang diperiksa.
+
+Tidak ada perubahan source UI, desain, animasi, atau kredensial dalam tes ini. Temuan di atas harus ditangani sebelum tahap 9 dinyatakan selesai. Tidak ada commit atau push oleh agent.
+
+### Perbaikan overlay dan toolbar preview — verifikasi lokal
+
+Pada 16 Oktober 2026, pergantian mode mereset registry Visual Editing setelah anotasi field berubah. Presentation kembali terhubung; klik foto dengan Edit Studio tetap aktif membuka album dalam mode normal, dan klik judul setelah kembali ke mode tenang memfokuskan field **Judul album**. Transisi kartu ke album menghasilkan 20 transform berbeda dari 20 sampel.
+
+Toolbar album diposisikan 8 px dari atas. `ResizeObserver` mengukur tinggi aktual termasuk baris yang membungkus, pemberitahuan, dan panel SEO; album mode tenang memakai sisa viewport di bawah toolbar. Panel dibatasi 45dvh dan dapat digulir. Observer dibersihkan saat mode/album berubah. Mode pengunjung dan album mode animasi normal tidak mendapat offset ini; timeline GSAP tidak diubah.
+
+Pada iframe desktop sekitar 625 px, batas bawah toolbar 48 px dan judul mulai 106 px; saat SEO dibuka, batas toolbar 287 px dan judul mulai 344 px. Pada iframe ponsel 360 px, toolbar berakhir 83 px dan judul mulai 169 px; panel SEO terbuka berakhir 280 px dan judul mulai 366 px. Bukti lokal: `.sanity/verification/preview-toolbar-fixed-mobile.png`.
+
+Mode pengunjung setelah keluar preview memiliki nol toolbar/anotasi edit dan 20 transform berbeda selama pembukaan album. Typecheck, lint, build, dan 35 tes Sanity lolos. Pengujian ini tidak mengubah atau mempublish dokumen Sanity. Perbaikan masih lokal, belum commit/push/deploy; pengujian reduced motion menyeluruh dan temuan remote lainnya tetap terbuka.
+
+### Pemisahan halaman pengunjung dan preview — verifikasi lokal
+
+Halaman `/` dan metadata-nya selalu mengambil perspektif published, tanpa menggunakan cookie draft sebagai penentu mode. Halaman `/preview` memakai komponen halaman yang sama untuk menjaga desain, tetapi memerlukan sesi Next Draft Mode yang diaktifkan melalui secret Presentation yang valid. Studio initial URL dan semua lokasi dokumen diarahkan ke `/preview`. Endpoint aktivasi menormalkan tujuan lama `/` ke `/preview` dengan mempertahankan pilihan album/review/kampus, perspektif, dan hash; URL asing/tidak valid tetap ditolak. Halaman preview memakai no-store/noindex.
+
+Permintaan data preview harus menyertakan `preview=1` **dan** cookie sesi yang sah. API album tanpa penanda selalu membaca published, walaupun browser memiliki cookie draft. API home/site tetap khusus preview. Penanda query saja tidak memberi akses; permintaan tanpa sesi ditolak 401. Navigasi pengelola tetap berada di `/preview`, sementara **Keluar preview** menonaktifkan sesi dan kembali ke `/`.
+
+Verifikasi 16 Oktober 2026 di lokal: Studio menampilkan draft dan klik judul membuka field **Judul album**; tab `/` pada browser yang sama memiliki nol toolbar dan anotasi edit. Album draft `album-portrait` terbaca lewat API dengan penanda preview dan sesi, tetapi API biasa mengembalikan **Album tidak ditemukan** karena belum published. Akses `/preview` tanpa sesi mengembalikan redirect 307 ke `/`; API preview home/site/album dan secret aktivasi palsu mengembalikan 401. Akses sengaja `/preview` dengan sesi tetap menampilkan mode tenang. Transisi album pengunjung memiliki 20 transform berbeda dari 20 sampel saat sesi preview masih aktif.
+
+Bukti lokal: `.sanity/verification/visitor-with-preview-session.png` dan `isolated-studio-preview.png`. Build, typecheck, lint, 37 tes Sanity, serta security check lolos. Tidak ada perubahan dokumen/aset Sanity, commit, push, atau deployment. Verifikasi domain staging perlu diulang setelah pengguna mendeploy perubahan.
 
 ## Perbaikan dependency — 16 Oktober 2026
 

@@ -1,9 +1,9 @@
 import { previewState } from '@/sanity/preview/server';
 import { getAlbumContent } from '@/sanity/content/server';
 import { validAlbumId } from '@/sanity/content/mappers';
-import { privateHeaders } from '@/sanity/preview/security';
+import { privateHeaders, requestsPreview } from '@/sanity/preview/security';
 
-export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!validAlbumId(id))
     return Response.json(
@@ -11,7 +11,11 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       { status: 404, headers: privateHeaders },
     );
   try {
-    const album = await getAlbumContent(id, (await previewState()).drafts);
+    const preview = requestsPreview(request);
+    const state = await previewState(preview);
+    if (preview && !state.enabled)
+      return new Response('Unauthorized', { status: 401, headers: privateHeaders });
+    const album = await getAlbumContent(id, state.drafts);
     return Response.json(album || { error: 'Album tidak ditemukan.' }, {
       status: album ? 200 : 404,
       headers: privateHeaders,

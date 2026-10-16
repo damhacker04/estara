@@ -1,6 +1,7 @@
 'use client';
 
 import { VisualEditing } from 'next-sanity/visual-editing/client-component';
+import { useLayoutEffect, useRef } from 'react';
 import styles from './PreviewTools.module.css';
 import { useEditor, useEdit } from './EditorProvider';
 import { useSiteContent } from '@/modules/about/components/SiteContentProvider';
@@ -20,12 +21,25 @@ export function PreviewTools({
   error,
   drafts,
   notice,
+  albumOpen,
 }: {
   error?: string;
   drafts: boolean;
   notice?: string;
+  albumOpen: boolean;
 }) {
-  const { quiet, setQuiet } = useEditor();
+  const { quiet, setQuiet, setToolbarInset } = useEditor();
+  const toolbar = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!quiet || !albumOpen) return;
+    const element = toolbar.current!;
+    // Reserve the actual wrapped height, including notices and expanded SEO controls.
+    const measure = () => setToolbarInset(Math.ceil(element.getBoundingClientRect().bottom) + 8);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [quiet, albumOpen, setToolbarInset]);
   const {
     content: { settings, about, preview },
   } = useSiteContent();
@@ -33,7 +47,12 @@ export function PreviewTools({
   const editAbout = useEdit('aboutPage', 'aboutPage', about.source === 'sanity');
   return (
     <>
-      <div className={styles.toolbar} aria-label="Kontrol preview pengelola">
+      <div
+        ref={toolbar}
+        className={styles.toolbar}
+        data-album-open={albumOpen || undefined}
+        aria-label="Kontrol preview pengelola"
+      >
         <span role="status">{error || `Preview ${drafts ? 'draft' : 'published'} · staging`}</span>
         <button aria-pressed={quiet} onClick={() => setQuiet(!quiet)}>
           {quiet ? 'Mode tenang aktif' : 'Animasi normal aktif'}
@@ -48,7 +67,7 @@ export function PreviewTools({
           <summary>Bagian & SEO</summary>
           <nav aria-label="Bagian preview">
             {sections.map(([id, title]) => (
-              <a key={id} href={`/#${id}`}>
+              <a key={id} href={`/preview#${id}`}>
                 {title}
               </a>
             ))}
@@ -76,7 +95,8 @@ export function PreviewTools({
           <button>Keluar preview</button>
         </form>
       </div>
-      <VisualEditing refresh={noReload} />
+      {/* Recreate the overlay registry after removing/adding edit annotations. */}
+      <VisualEditing key={quiet ? 'editing' : 'animation'} refresh={noReload} />
     </>
   );
 }

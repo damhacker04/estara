@@ -223,6 +223,7 @@ export function Hero({
       )}
       {preview && (
         <PreviewTools
+          albumOpen={Boolean(selection)}
           error={error || siteError}
           drafts={previewDrafts}
           notice={

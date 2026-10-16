@@ -13,7 +13,7 @@ export function useHomeContent(initial: HomeContent, preview: boolean, initialEr
     async function refresh() {
       try {
         if (!document.hidden) {
-          const response = await fetch('/api/content/home', {
+          const response = await fetch('/api/content/home?preview=1', {
             cache: 'no-store',
             signal: controller.signal,
           });

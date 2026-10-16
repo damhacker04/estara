@@ -19,7 +19,7 @@ export default defineConfig({
     presentationTool({
       title: 'Preview',
       resolve,
-      previewUrl: { initial: '/', previewMode: { enable: '/api/draft-mode/enable' } },
+      previewUrl: { initial: '/preview', previewMode: { enable: '/api/draft-mode/enable' } },
     }),
   ],
   schema: { types: schemaTypes },

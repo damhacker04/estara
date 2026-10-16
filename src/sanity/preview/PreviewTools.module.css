@@ -18,6 +18,11 @@
   color: var(--color-ink);
   font: 12px/1.4 var(--font-body);
 }
+.toolbar[data-album-open] {
+  top: 8px;
+  max-height: 45dvh;
+  overflow-y: auto;
+}
 .toolbar details > nav,
 .fields {
   display: flex;

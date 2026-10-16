@@ -17,10 +17,13 @@ export function AlbumLoader({ preview, ...props }: Props) {
     async function load() {
       try {
         if (preview && document.hidden) return;
-        const response = await fetch(`/api/content/albums/${encodeURIComponent(id)}`, {
-          cache: 'no-store',
-          signal: controller.signal,
-        });
+        const response = await fetch(
+          `/api/content/albums/${encodeURIComponent(id)}${preview ? '?preview=1' : ''}`,
+          {
+            cache: 'no-store',
+            signal: controller.signal,
+          },
+        );
         if (!response.ok)
           throw new Error(
             response.status === 404

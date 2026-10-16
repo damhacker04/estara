@@ -10,7 +10,11 @@ export function validPreviewPath(path: string) {
   if (!path.startsWith('/') || path.startsWith('//') || /[\\\r\n]/.test(path)) return false;
   try {
     const url = new URL(path, 'https://preview.invalid');
-    if (url.origin !== 'https://preview.invalid' || url.pathname !== '/') return false;
+    if (
+      url.origin !== 'https://preview.invalid' ||
+      !['/', '/preview', '/preview/'].includes(url.pathname)
+    )
+      return false;
     if (
       [...url.searchParams.keys()].some(
         (key) => !['album', 'review', 'campus', 'sanity-preview-perspective'].includes(key),
@@ -18,6 +22,7 @@ export function validPreviewPath(path: string) {
     )
       return false;
     const perspective = url.searchParams.get('sanity-preview-perspective');
+    if (url.searchParams.getAll('sanity-preview-perspective').length > 1) return false;
     if (perspective && !['drafts', 'published'].includes(perspective)) return false;
     return ['album', 'review', 'campus'].every(
       (key) =>
@@ -28,6 +33,18 @@ export function validPreviewPath(path: string) {
   } catch {
     return false;
   }
+}
+
+// Accept old Studio bookmarks, but activate only the dedicated preview page.
+export function previewDestination(path: string) {
+  if (!validPreviewPath(path)) return null;
+  const url = new URL(path, 'https://preview.invalid');
+  return `/preview${url.search}${url.hash}`;
+}
+
+export function requestsPreview(request: Request) {
+  const values = new URL(request.url).searchParams.getAll('preview');
+  return values.length === 1 && values[0] === '1';
 }
 
 export function sameOriginRequest(request: Request) {

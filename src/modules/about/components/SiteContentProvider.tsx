@@ -25,6 +25,7 @@ export function SiteContentProvider({
   const metadata = useRef(JSON.stringify([initial.settings.name, initial.settings.seo]));
   const router = useRouter();
   const params = new URLSearchParams();
+  params.set('preview', '1');
   if (selection.review) params.set('review', selection.review);
   if (selection.campus) params.set('campus', selection.campus);
   const endpoint = `/api/content/site?${params}`;

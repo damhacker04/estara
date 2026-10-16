@@ -1,10 +1,10 @@
 import { getSiteContent } from '@/sanity/content/server';
 import { previewState } from '@/sanity/preview/server';
-import { privateHeaders } from '@/sanity/preview/security';
+import { privateHeaders, requestsPreview } from '@/sanity/preview/security';
 import { previewSelection } from '@/sanity/preview/selection';
 
 export async function GET(request: Request) {
-  const { enabled, drafts } = await previewState();
+  const { enabled, drafts } = await previewState(requestsPreview(request));
   if (!enabled) return new Response('Unauthorized', { status: 401, headers: privateHeaders });
   const params = new URL(request.url).searchParams;
   const selection = previewSelection(enabled, {

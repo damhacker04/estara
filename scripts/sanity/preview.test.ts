@@ -2,7 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { editAttribute, itemPath } from '../../src/sanity/preview/attributes';
 import { previewSelection, applyPreviewSelection } from '../../src/sanity/preview/selection';
-import { validPreviewPath } from '../../src/sanity/preview/security';
+import {
+  validPreviewPath,
+  previewDestination,
+  requestsPreview,
+} from '../../src/sanity/preview/security';
 import { mapAbout, mapSettings } from '../../src/sanity/content/site-mappers';
 
 const photo = { asset: { _ref: 'image-0123456789abcdef-1200x1800-jpg' }, alt: 'Ilustrasi' };
@@ -16,6 +20,46 @@ const review = {
 const campus = { _id: 'campus-one', name: 'Kampus contoh', logo: photo };
 const settings = mapSettings(null);
 const site = { settings, about: mapAbout({ testimonials: { items: [review] } }, settings) };
+
+test('Studio destinations stay on the explicit preview page, preserving selection and anchors', () => {
+  assert.equal(previewDestination('/'), '/preview');
+  assert.equal(previewDestination('/?album=album-one'), '/preview?album=album-one');
+  assert.equal(
+    previewDestination('/preview?review=review-one#testimoni'),
+    '/preview?review=review-one#testimoni',
+  );
+  assert.equal(
+    previewDestination('/preview/?sanity-preview-perspective=published'),
+    '/preview?sanity-preview-perspective=published',
+  );
+  for (const path of [
+    '//evil.test',
+    '/preview/../studio',
+    '/preview?token=secret',
+    '/preview?album=a&album=b',
+    '/preview?sanity-preview-perspective=drafts&sanity-preview-perspective=published',
+  ]) {
+    assert.equal(previewDestination(path), null);
+  }
+});
+
+test('content requests require explicit preview intent; cookies and perspective alone cannot select drafts', () => {
+  const request = (query: string) =>
+    new Request(`https://estara.test/api/content/albums/album-one${query}`, {
+      headers: { Cookie: '__prerender_bypass=existing-session; sanity-preview-perspective=drafts' },
+    });
+  for (const query of [
+    '',
+    '?sanity-preview-perspective=drafts',
+    '?preview=true',
+    '?preview=0',
+    '?preview=1&preview=1',
+    '?preview=1&preview=0',
+  ]) {
+    assert.equal(requestsPreview(request(query)), false);
+  }
+  assert.equal(requestsPreview(request('?preview=1')), true);
+});
 
 test('edit targets use document identity and stable array keys; local fallback is not editable', () => {
   const path = itemPath('photos', 'friends');
