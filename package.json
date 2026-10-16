@@ -13,7 +13,9 @@
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "security:check": "node scripts/security/check.mjs",
+    "security:test": "node --test scripts/security/*.test.mjs"
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "^5.2.0",

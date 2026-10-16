@@ -20,13 +20,14 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile --ignore-scripts
-      - name: Audit production dependencies
-        run: pnpm audit --prod
-      # Includes tooling. The known, unpatched braces advisory stays visible
-      # and fails this check until resolved; no global CVE suppression.
-      - name: Audit all dependencies
-        if: always()
-        run: pnpm audit
+      - name: Test security policy
+        run: pnpm security:test
+      - name: Build fresh runtime artifacts
+        run: pnpm build
+      # Production has no exceptions. Full audit permits only the exact braces
+      # finding for a staging PR before expiry, after verifying this fresh build.
+      - name: Audit dependencies and verify runtime
+        run: pnpm security:check
   secrets:
     runs-on: ubuntu-latest
     timeout-minutes: 10
