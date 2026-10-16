@@ -60,11 +60,13 @@ export function Album({
       const figures = gsap.utils.toArray<HTMLElement>('[data-album-photo]', ref.current);
       busy.current = false;
       if (opened.current || reduced || !selection.rect || !figures.length) return;
-      opened.current = true;
       const origin = selection.rect;
       busy.current = true;
       const tl = gsap.timeline({
         onComplete: () => {
+          // React development cleanup can cancel the first setup. Only a completed
+          // entrance should prevent a later CMS update from replaying it.
+          opened.current = true;
           busy.current = false;
         },
       });
@@ -150,6 +152,7 @@ export function Album({
     <dialog
       ref={ref}
       className={styles.album}
+      data-album-ready
       aria-label={`Album ${album.title}`}
       onCancel={(e) => {
         e.preventDefault();

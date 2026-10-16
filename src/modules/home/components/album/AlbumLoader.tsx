@@ -56,10 +56,7 @@ export function AlbumLoader({ preview, ...props }: Props) {
     <AlbumLoadState
       error={state.id === id ? state.error : undefined}
       retry={() => setAttempt((value) => value + 1)}
-      close={() => {
-        props.onCloseStart();
-        props.onClose();
-      }}
+      close={() => props.onClose()}
     />
   );
 }
@@ -94,9 +91,11 @@ function AlbumLoadState({
         close();
       }}
     >
-      <p role="status">{error || 'Memuat album…'}</p>
-      {error && <button onClick={retry}>Coba lagi</button>}
-      <button onClick={close}>Kembali</button>
+      <div className={styles.loadPanel}>
+        <p role="status">{error || 'Memuat album…'}</p>
+        {error && <button onClick={retry}>Coba lagi</button>}
+        <button onClick={close}>{error ? 'Kembali' : 'Batal'}</button>
+      </div>
     </dialog>
   );
 }

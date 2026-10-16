@@ -43,14 +43,18 @@ export function animateMobileAlbumOpening(
     { opacity: 0, y: 10, duration: 0.5, ease: 'power2.out' },
     0.55,
   );
-  timeline.from(
-    root.querySelectorAll('[data-album-word]'),
-    { opacity: 0, y: 5, duration: 0.45, stagger: 0.025, ease: 'power2.out' },
-    0.65,
-  );
-  timeline.from(
-    root.querySelectorAll('[data-album-info]'),
-    { opacity: 0, y: 8, duration: 0.45, stagger: 0.07, ease: 'power2.out' },
-    0.75,
-  );
+  const words = root.querySelectorAll('[data-album-word]');
+  if (words.length)
+    timeline.from(
+      words,
+      { opacity: 0, y: 5, duration: 0.45, stagger: 0.025, ease: 'power2.out' },
+      0.65,
+    );
+  const info = root.querySelectorAll('[data-album-info]');
+  if (info.length)
+    timeline.from(
+      info,
+      { opacity: 0, y: 8, duration: 0.45, stagger: 0.07, ease: 'power2.out' },
+      0.75,
+    );
 }

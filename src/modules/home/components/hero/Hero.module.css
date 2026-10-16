@@ -488,14 +488,14 @@
   }
 }
 
-.hero[data-album-hidden='true'] {
+:global(body:has(dialog[data-album-ready])) .hero[data-album-hidden='true'] {
   visibility: hidden;
 }
 .mobileCaption {
   display: none;
 }
 @media (max-width: 600px) {
-  .hero[data-album-hidden='true'] {
+  :global(body:has(dialog[data-album-ready])) .hero[data-album-hidden='true'] {
     visibility: visible;
   }
   .nav,
