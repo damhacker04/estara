@@ -303,6 +303,55 @@ Verifikasi lokal memakai build produksi: pengunjung mobile 390 px menghasilkan 6
 
 Empat tes resource menambahkan cakupan deduplikasi request, penggunaan ulang, kedaluwarsa/polling, perubahan ukuran/gambar, retry, isolasi draft, dan cleanup/remount. Total 45 tes Sanity, typecheck, lint, format, dan build lolos. Tidak ada perubahan konten Sanity, commit, push, atau deployment.
 
+## Pemeriksaan ulang staging — 20 Oktober 2026
+
+Target pemeriksaan adalah `https://estara-staging.vercel.app`, project Sanity `f8vgb7ax`, dataset `staging`. Pemeriksaan ini belum menutup tahap 9 dan tidak merupakan persetujuan peluncuran produksi.
+
+### Versi dan pemeriksaan lokal
+
+- Working tree bersih sebelum pemeriksaan. HEAD dan branch remote `staging` sama-sama `50b5aab1f34b040589487e9d14d6161d42f859ad` (pramuat album).
+- GitHub mencatat deployment Vercel sukses untuk SHA tersebut pada environment Production proyek **estara-staging** dan Preview. Nama environment Production Vercel tidak berarti dataset Sanity production. Workflow **Security checks** run `39363534066` berhasil, termasuk build dan audit runtime.
+- Pemetaan domain ke SHA belum dapat dibuktikan melalui dashboard: kredensial CLI Vercel tidak valid dan browser meminta login. HTML domain saat diperiksa memuat deployment marker `dpl_GMp5DDcZMYKP5gWY9ZGvgii4wZEm`; marker ini belum dipetakan ke commit. Jangan menyamakan status deployment GitHub dengan bukti alias domain.
+- Bundle album yang dilayani domain memiliki teks aksesibilitas `Menyiapkan album` dan tidak lagi memuat `Memuat album`. Ini membuktikan perubahan indikator tersedia, tetapi bukan pengganti verifikasi SHA.
+- Pemeriksaan lokal ulang: **45 tes Sanity, typecheck, lint, dan format:check lolos**. Tidak ada perubahan kode aplikasi; build lokal tidak diulang. Quality checks penuh otomatis hanya terpicu push `main` atau pull request menurut konfigurasi CI saat pemeriksaan.
+
+### Hasil browser dan akses HTTP
+
+| Pemeriksaan                                         | Hasil                                                                                                                                                                                                                                             |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pengunjung desktop 1280 × 720                       | 40 sampel pembukaan album, semuanya mempunyai lima foto termuat; 30 transform berbeda. Tidak ada tulisan loading album yang teramati.                                                                                                             |
+| Pengunjung pada panel 667 × 871                     | Empat sampel album siap dari 25 sampel pembukaan, semuanya mempunyai lima foto termuat; sampel sebelumnya masih menunggu. Grid, zoom, kembali dari zoom, dan CLOSE berhasil. CLOSE menghasilkan tujuh style berbeda dalam 20 sampel.              |
+| Preview ponsel bawaan Presentation, viewport 375 px | 41 dari 45 sampel sudah memasuki animasi, seluruhnya lima foto termuat dan 41 transform berbeda. Tidak ada tulisan loading album. Lebar area konten setelah scrollbar 360 px tanpa overflow horizontal pada pemeriksaan About.                    |
+| Klik edit dan toolbar ponsel                        | Klik judul QA memfokuskan field Judul album. Saat album mode tenang diperiksa, judul mulai pada y=235 dan toolbar berakhir y=148,5, sehingga tidak menutup judul.                                                                                 |
+| Navigasi dan konten demo                            | Menu ponsel → ABOUT menutup menu dan menuju bagian About. Review berikutnya berganti ke item 2/3, label contoh tetap tampil. Tautan WhatsApp sesuai konfigurasi; tidak mengirim pesan.                                                            |
+| Pemisahan preview                                   | Halaman pengunjung pada browser yang memiliki sesi preview tetap tanpa toolbar pengelola. Anonymous `/preview` redirect 307 ke `/`; API home/site/album dengan `preview=1` tanpa sesi ditolak 401 dan no-store. Secret preview palsu ditolak 401. |
+| Endpoint dan header                                 | Studio 200/noindex, route tidak dikenal 404, GET webhook 405, POST webhook tanpa signature 401. CSP respons yang diperiksa tidak memiliki unsafe-eval.                                                                                            |
+| Error browser                                       | Tidak ada error yang tertangkap pada dua tab pengunjung dan Studio saat log diperiksa. Ini bukan jaminan tidak ada error di semua perangkat/kondisi.                                                                                              |
+
+Ukuran browser yang diminta melalui alat tidak diterapkan konsisten; angka di tabel berasal dari ukuran DOM aktual. Pengujian ponsel di atas adalah iframe Presentation, **bukan pengujian browser ponsel pengunjung langsung**. Simulasi jaringan lambat dan preferensi sistem reduced motion belum dijalankan pada sesi ini. Mode tenang editor bukan pengganti uji reduced motion sistem.
+
+### Edit, preview, publish, dan unpublish
+
+Uji webhook API diulang dengan skrip `remote-smoke.ts`: draft tersembunyi, create/update/delete masing-masing mendapat delivery 200 tanpa kegagalan; pembacaan pengunjung berubah sesuai operasi. Dokumen sementara dibersihkan dan revisi seluruh dokumen/aset awal identik.
+
+Uji tombol Studio memakai album terpisah `qa-studio-10c7e1be-7099-483e-be84-336ea5c6cdfd`, tanpa referensi Beranda/About dan memakai aset contoh yang sudah tersedia:
+
+1. Judul A diubah melalui form menjadi B; preview menampilkan B, pengunjung 404, tanpa delivery draft.
+2. Publish melalui tombol Studio menghasilkan versi publik B (200), delivery create `msg-3KwSAMO7TzQalwmhNPd84OoZc5p` sukses 200.
+3. Edit draft menjadi C memperbarui preview; versi publik tetap B.
+4. Publish kedua menghasilkan versi publik C (200), delivery update `msg-3KwSG7DWNc960hdvGCq5oi7cju4` sukses 200.
+5. Published → Unpublish → Unpublish now menyisakan draft C dan mengembalikan pengunjung ke 404; delivery delete `msg-3KwSVl6BEpBrBACMEBGtrVspQqv` sukses 200 tanpa kegagalan.
+
+Pembersihan kedua ID draft/published QA terverifikasi. Seluruh 18 draft konten dan 10 aset awal tetap memiliki ID/revisi yang sama; tidak ada konten utama published. Halaman pengunjung masih memakai fallback demo. Tidak ada foto baru diunggah atau konten pengguna diterbitkan.
+
+### Temuan dan pekerjaan tersisa
+
+- Karena singleton Beranda belum published, perpindahan Presentation ke perspektif Published masih memunculkan `Missing a main document for /preview`. Album QA dapat dipilih kembali dan unpublish berhasil. Alur lengkap Published dengan singleton dan referensi siap belum teruji.
+- Konfirmasi alias Vercel → SHA memerlukan akses dashboard yang aktif. Uji pengunjung ponsel langsung, koneksi lambat, reduced motion, dan pembaruan seluruh dependency About/testimoni/kampus/kontak/SEO masih terbuka.
+- Konten resmi, keputusan publish singleton, konfigurasi produksi, hak akses pengelola, pencabutan akses, backup/restore, dan panduan serah terima tetap mengikuti rencana tahap 9–10.
+
+Bukti lokal yang diabaikan Git: `.sanity/verification/studio-oct20.json`, `webhook-remote.json`, `staging-oct20-browser.json`, `staging-oct20-published.png`, `staging-oct20-mobile.png`, dan `staging-oct20-album.png`. Agent tidak commit, push, atau deploy. Perubahan tracked pada pemeriksaan ini hanya laporan ini.
+
 ## Perbaikan dependency — 16 Oktober 2026
 
 Tiga temuan awal sudah ditangani: UUID diperbarui ke 11.1.1, parser YAML bermigrasi ke 4.3.2, dan seluruh jalur braces dihapus dengan migrasi pencarian file/watcher. Patch paket tersimpan di folder `patches/` dan otomatis diterapkan pnpm; bukan perubahan manual node_modules yang hilang saat install ulang.
