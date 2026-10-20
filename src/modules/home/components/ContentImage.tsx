@@ -1,6 +1,6 @@
 'use client';
 
-import Image, { type ImageProps, type ImageLoaderProps } from 'next/image';
+import Image, { getImageProps, type ImageProps, type ImageLoaderProps } from 'next/image';
 import { dataset, projectId } from '@/sanity/env';
 
 const prefix = `https://cdn.sanity.io/images/${projectId}/${dataset}/`;
@@ -11,7 +11,16 @@ export function sanityImageLoader({ src, width, quality }: ImageLoaderProps) {
   return url.toString();
 }
 
-export function ContentImage(props: ImageProps) {
+function contentImageProps(props: ImageProps): ImageProps {
   const isSanity = typeof props.src === 'string' && props.src.startsWith(prefix);
-  return <Image {...props} alt={props.alt} loader={isSanity ? sanityImageLoader : undefined} />;
+  return { ...props, loader: isSanity ? sanityImageLoader : undefined };
+}
+
+// Preloading and rendering must select the same responsive URL, including local assets.
+export function getContentImageProps(props: ImageProps) {
+  return getImageProps(contentImageProps(props)).props;
+}
+
+export function ContentImage(props: ImageProps) {
+  return <Image {...contentImageProps(props)} alt={props.alt} />;
 }

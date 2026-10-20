@@ -13,6 +13,7 @@ import { MobileNavigation, type MobileDestination } from '../navigation/MobileNa
 import { animateMobileAlbumOpening } from '../../motion/album.motion';
 import { useEditor, useEdit, itemPath } from '@/sanity/preview/EditorProvider';
 import { waitForAlbumImages } from './image-readiness';
+import { albumImageSizes } from './album-image-props';
 
 gsap.registerPlugin(Flip);
 export interface AlbumSelection {
@@ -262,7 +263,7 @@ export function Album({
                     src={photo.src}
                     alt={photo.alt}
                     fill
-                    sizes={grid ? '(max-width:600px) 91vw, 15vw' : '(max-width:600px) 91vw, 55vw'}
+                    sizes={grid ? '(max-width:600px) 91vw, 15vw' : albumImageSizes}
                     loading="eager"
                     style={{
                       objectFit: 'cover',

@@ -9,6 +9,7 @@ import { Intro } from '../intro/Intro';
 import type { AlbumSelection } from '../album/Album';
 import { AlbumLoader } from '../album/AlbumLoader';
 import { useHomeContent } from '../../hooks/useHomeContent';
+import { useAlbumPreload } from '../../hooks/useAlbumPreload';
 import type { HomeContent } from '../../types';
 import { PreviewTools } from '@/sanity/preview/PreviewTools';
 import { useSound } from '../../motion/useSound';
@@ -37,6 +38,7 @@ export function Hero({
   previewError?: string;
 }) {
   const { content, error } = useHomeContent(initialContent, preview, previewError);
+  const { resource: albums, warm: warmAlbum } = useAlbumPreload(content.cards, preview);
   const { quiet } = useEditor();
   const editHome = useEdit('homePage', 'homePage', content.source === 'sanity');
   const { error: siteError } = useSiteContent();
@@ -147,6 +149,7 @@ export function Hero({
           mode={mode}
           reducedMotion={reducedMotion}
           onScrollSound={sound.scroll}
+          onPrepare={warmAlbum}
           onSelect={(photo, element) => {
             const rect = element.getBoundingClientRect();
 
@@ -197,6 +200,7 @@ export function Hero({
         <AlbumLoader
           key={selection.id}
           preview={preview}
+          resource={albums}
           selection={selection}
           onSound={sound.play}
           onScrollSound={sound.scroll}

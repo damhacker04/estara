@@ -14,9 +14,17 @@ interface Props {
   reducedMotion: boolean;
   onScrollSound: () => void;
   onSelect: (photo: AlbumCard, element: HTMLButtonElement) => void;
+  onPrepare: (id: string) => void;
 }
 
-export function HeroGallery({ photos, mode, reducedMotion, onSelect, onScrollSound }: Props) {
+export function HeroGallery({
+  photos,
+  mode,
+  reducedMotion,
+  onSelect,
+  onScrollSound,
+  onPrepare,
+}: Props) {
   const { quiet } = useEditor();
   const scope = useRef<HTMLDivElement>(null);
   const contentKey = photos
@@ -75,6 +83,9 @@ export function HeroGallery({ photos, mode, reducedMotion, onSelect, onScrollSou
                   }
                   tabIndex={copy === 1 ? 0 : -1}
                   onClick={(event) => onSelect(photo, event.currentTarget)}
+                  onPointerEnter={() => onPrepare(photo.id)}
+                  onPointerDown={() => onPrepare(photo.id)}
+                  onFocus={() => onPrepare(photo.id)}
                   aria-label={`Lihat foto ${photo.title}`}
                 >
                   <ContentImage

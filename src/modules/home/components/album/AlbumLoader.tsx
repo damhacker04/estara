@@ -11,12 +11,14 @@ import {
 import { Album } from './Album';
 import type { AlbumDetail } from '../../types';
 import styles from './Album.module.css';
+import type { AlbumResource } from './album-resource';
 
 type Props = Omit<ComponentProps<typeof Album>, 'album' | 'onPrepared' | 'onPreparationError'> & {
   preview: boolean;
+  resource: AlbumResource;
 };
 
-export function AlbumLoader({ preview, ...props }: Props) {
+export function AlbumLoader({ preview, resource, ...props }: Props) {
   const id = props.selection.id;
   const [state, setState] = useState<{ id: string; album?: AlbumDetail; error?: string }>({ id });
   const [attempt, setAttempt] = useState(0);
@@ -29,23 +31,10 @@ export function AlbumLoader({ preview, ...props }: Props) {
   useEffect(() => {
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout>;
-    async function load() {
+    async function load(fresh = false) {
       try {
         if (preview && document.hidden) return;
-        const response = await fetch(
-          `/api/content/albums/${encodeURIComponent(id)}${preview ? '?preview=1' : ''}`,
-          {
-            cache: 'no-store',
-            signal: controller.signal,
-          },
-        );
-        if (!response.ok)
-          throw new Error(
-            response.status === 404
-              ? 'Album ini belum tersedia.'
-              : 'Album belum dapat dimuat. Silakan coba lagi.',
-          );
-        const album: AlbumDetail = await response.json();
+        const album = await resource.get(id, fresh || attempt > 0);
         if (!controller.signal.aborted)
           setState((current) =>
             current.id === id && !current.error && current.album?.revision === album.revision
@@ -61,7 +50,7 @@ export function AlbumLoader({ preview, ...props }: Props) {
           });
         }
       } finally {
-        if (preview && !controller.signal.aborted) timer = setTimeout(load, 3000);
+        if (preview && !controller.signal.aborted) timer = setTimeout(() => void load(true), 3000);
       }
     }
     void load();
@@ -69,7 +58,7 @@ export function AlbumLoader({ preview, ...props }: Props) {
       controller.abort();
       clearTimeout(timer);
     };
-  }, [id, preview, attempt]);
+  }, [id, preview, attempt, resource]);
 
   return (
     <>
@@ -102,11 +91,6 @@ function AlbumLoadState({
   close: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const [showFeedback, setShowFeedback] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => setShowFeedback(true), 600);
-    return () => clearTimeout(timer);
-  }, []);
   useLayoutEffect(() => {
     const dialog = ref.current!;
     dialog.showModal();
@@ -121,22 +105,24 @@ function AlbumLoadState({
     <dialog
       ref={ref}
       className={styles.loadState}
-      aria-label="Memuat album"
+      aria-label="Menyiapkan album"
       onCancel={(event) => {
         event.preventDefault();
         close();
       }}
     >
-      {!error && !showFeedback && (
+      {!error && (
         <p className="sr-only" role="status">
           Menyiapkan album…
         </p>
       )}
-      <div className={styles.loadPanel} hidden={!error && !showFeedback}>
-        <p role="status">{error || 'Memuat album…'}</p>
-        {error && <button onClick={retry}>Coba lagi</button>}
-        <button onClick={close}>{error ? 'Kembali' : 'Batal'}</button>
-      </div>
+      {error && (
+        <div className={styles.loadPanel}>
+          <p role="alert">{error}</p>
+          <button onClick={retry}>Coba lagi</button>
+          <button onClick={close}>Kembali</button>
+        </div>
+      )}
     </dialog>
   );
 }
